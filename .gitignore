@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+site/node_modules/
+
+# Next.js build
+.next/
+site/.next/
+out/
+site/out/
+
+# TypeScript build cache
+*.tsbuildinfo
+site/tsconfig.tsbuildinfo
+
+# Env files
+.env*.local
+.env
+site/.env*.local
+site/.env
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,124 @@
+/*
+ * The Shipyard — Design Tokens
+ * Sunny Maritime: Swedish skärgård meets age-of-sail adventure
+ *
+ * Palette direction: bright, warm, sunlit harbor. Turquoise water,
+ * blue sky, white sails, golden light. Inviting, not moody.
+ *
+ * Color naming: semantic, not visual.
+ * Every token maps to a function, not a color name.
+ */
+
+/* ========== LIGHT MODE (Primary — sunny maritime) ========== */
+:root {
+  /* Surfaces */
+  --background: #F0F6FF;             /* Pale sky blue — open air, bright day */
+  --surface: #FFFFFF;                 /* White — sails, clean deck */
+  --surface-elevated: #FFFFFF;        /* Cards, modals */
+  --surface-overlay: rgba(240, 246, 255, 0.85); /* Backdrop overlays */
+
+  /* Brand */
+  --gold: #C8952E;                   /* Rich maritime gold — brass fittings, warm sun */
+  --gold-muted: #B0821F;            /* Gold hover/active */
+  --gold-subtle: rgba(200, 149, 46, 0.1); /* Gold tint for backgrounds */
+  --teal: #0891B2;                   /* Ocean teal — the water itself */
+  --teal-muted: #0E7490;            /* Deeper water */
+  --teal-subtle: rgba(8, 145, 178, 0.08); /* Teal tint for backgrounds */
+  --ocean: #0EA5E9;                  /* Bright sky-blue — sky reflection on water */
+  --ocean-deep: #0369A1;            /* Deep ocean — for the 3D wireframe grid */
+  --red: #DC2626;                    /* Weathered red — errors, critical, ship hull */
+  --red-subtle: rgba(220, 38, 38, 0.08);
+  --amber: #F59E0B;                  /* Warning / sunset amber */
+  --amber-subtle: rgba(245, 158, 11, 0.08);
+  --green: #16A34A;                  /* Success — safe harbor */
+  --green-subtle: rgba(22, 163, 74, 0.08);
+
+  /* Sky gradient values (for hero/scene backgrounds) */
+  --sky-top: #87CEEB;               /* Clear sky blue */
+  --sky-mid: #B8E0F7;               /* Lighter toward horizon */
+  --sky-horizon: #E8F4FD;           /* Almost white at horizon */
+  --water-surface: #38BDF8;         /* Bright turquoise water */
+  --water-deep: #0C4A6E;            /* Deep blue under the surface */
+
+  /* Text */
+  --text-primary: #0C1B33;          /* Dark navy — readable on light backgrounds */
+  --text-secondary: #475569;         /* Slate — secondary info */
+  --text-tertiary: #94A3B8;         /* Muted — timestamps, hints */
+  --text-inverse: #FFFFFF;          /* White text on dark/colored backgrounds */
+  --text-on-gold: #1A0E00;         /* Near-black on gold buttons */
+
+  /* Borders */
+  --border: #CBD5E1;                /* Light slate border */
+  --border-subtle: #E2E8F0;        /* Very subtle dividers */
+  --border-focus: var(--ocean);     /* Focus rings — ocean blue */
+
+  /* Interaction */
+  --hover: rgba(0, 0, 0, 0.04);
+  --active: rgba(0, 0, 0, 0.08);
+
+  /* Shadows — warm, soft, sunlit */
+  --shadow-sm: 0 1px 3px rgba(12, 27, 51, 0.06);
+  --shadow-md: 0 4px 12px rgba(12, 27, 51, 0.08);
+  --shadow-lg: 0 12px 40px rgba(12, 27, 51, 0.1);
+  --shadow-gold: 0 4px 20px rgba(200, 149, 46, 0.15);
+  --shadow-ocean: 0 4px 20px rgba(14, 165, 233, 0.12);
+
+  /* Spacing scale (8px base) */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-7: 3rem;     /* 48px */
+  --space-8: 4rem;     /* 64px */
+  --space-9: 6rem;     /* 96px */
+  --space-10: 8rem;    /* 128px */
+
+  /* Radii */
+  --radius-sm: 0.375rem;  /* 6px */
+  --radius-md: 0.5rem;    /* 8px */
+  --radius-lg: 0.75rem;   /* 12px */
+  --radius-xl: 1rem;      /* 16px */
+  --radius-full: 9999px;  /* Pills, avatars */
+
+  /* Typography */
+  --font-heading: 'Bitter', 'Playfair Display', 'Libre Baskerville', Georgia, serif;
+  --font-body: 'Inter', 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+
+  /* Transitions */
+  --duration-fast: 100ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ========== DARK MODE (Available but secondary) ========== */
+.dark {
+  --background: #0C1B33;
+  --surface: #142640;
+  --surface-elevated: #1C3254;
+  --surface-overlay: rgba(12, 27, 51, 0.85);
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-tertiary: #64748B;
+  --text-inverse: #0C1B33;
+  --text-on-gold: #1A0E00;
+
+  --border: #2D4A6F;
+  --border-subtle: #1C3254;
+
+  --hover: rgba(255, 255, 255, 0.04);
+  --active: rgba(255, 255, 255, 0.08);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --shadow-gold: 0 4px 20px rgba(200, 149, 46, 0.2);
+  --shadow-ocean: 0 4px 20px rgba(14, 165, 233, 0.15);
+}
