@@ -1,412 +1,260 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Menu, X, Anchor, ChevronDown, LogOut, User, RefreshCw } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Anchor,
+  Compass,
+  Users,
+  Ship,
+  Sparkles,
+  Menu,
+  X,
+  Radio,
+  Settings,
+  ShieldCheck,
+  ExternalLink,
+} from "lucide-react";
 import { cn } from "@/lib/utils/cn";
-import { useShipyardStore } from "@/lib/store";
-
-function NavLink({
-  href,
-  label,
-  onClick,
-}: {
-  href: string;
-  label: string;
-  onClick?: () => void;
-}) {
-  const [active, setActive] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const handleClick = useCallback(() => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-
-    setActive(true);
-    timeoutRef.current = setTimeout(() => setActive(false), 100);
-    onClick?.();
-  }, [onClick]);
-
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, []);
-
-  return (
-    <a
-      href={href}
-      onClick={handleClick}
-      className={cn(
-        "group relative text-sm font-medium",
-        "text-[var(--text-secondary)]",
-        "transition-colors duration-150 ease-out",
-        "hover:text-[var(--text-primary)]",
-        "focus-visible:outline-none focus-visible:rounded-[var(--radius-sm)]",
-        "focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
-      )}
-    >
-      {label}
-
-      <span
-        className={cn(
-          "absolute bottom-[-4px] left-0 h-px w-full",
-          "origin-left bg-[var(--gold)]",
-          "transition-[transform,opacity]",
-          "duration-200",
-          "ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-          "scale-x-0 opacity-0",
-          "group-hover:scale-x-100 group-hover:opacity-100",
-          active && "scale-x-100 opacity-60"
-        )}
-        aria-hidden="true"
-      />
-    </a>
-  );
-}
+import { useCommunityStore } from "@/lib/store";
 
 export function TopNav() {
-  const router = useRouter();
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const shouldReduce = useReducedMotion();
-
-  const user = useShipyardStore((state) => state.user);
-  const switchRole = useShipyardStore((state) => state.switchRole);
-  const signOut = useShipyardStore((state) => state.signOut);
-
-  useEffect(() => {
-    useShipyardStore.persist.rehydrate();
-    setMounted(true);
-  }, []);
+  const currentMember = useCommunityStore((state) => state.getCurrentMember());
+  const toggleCollaboration = useCommunityStore((state) => state.toggleCollaboration);
+  const isRoleSyncing = useCommunityStore((state) => state.isRoleSyncing);
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 100);
+      setScrolled(window.scrollY > 20);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleSignOut = () => {
-    signOut();
-    setDropdownOpen(false);
-    setMobileOpen(false);
-    router.push("/");
-  };
-
-  const handleSwitchRole = () => {
-    switchRole();
-    setDropdownOpen(false);
-    setMobileOpen(false);
-    
-    const updatedUser = useShipyardStore.getState().user;
-    if (updatedUser) {
-      router.push(updatedUser.currentRole === "builder" ? "/builder-dashboard" : "/client-dashboard");
-    }
-  };
-
-  const toggleMobile = useCallback(() => setMobileOpen((prev) => !prev), []);
-  const closeMobile = useCallback(() => setMobileOpen(false), []);
-
-  const getNavLinks = () => {
-    if (!mounted || !user) {
-      return [
-        { href: "/jobs", label: "Jobs" },
-        { href: "/builders", label: "Builders" },
-        { href: "/scans", label: "Scans" },
-        { href: "#how-it-works", label: "How It Works" },
-      ];
-    }
-
-    if (user.currentRole === "client") {
-      return [
-        { href: "/client-dashboard", label: "Captain's Deck" },
-        { href: "/post-job", label: "Chart a Course" },
-        { href: "/builders", label: "Discover Builders" },
-        { href: "/scans", label: "Scans Overview" },
-      ];
-    } else {
-      return [
-        { href: "/builder-dashboard", label: "Workshop" },
-        { href: "/jobs", label: "Discover Voyages" },
-        { href: "/builder-dashboard#applications", label: "My Applications" },
-        { href: "/builder-dashboard#earnings", label: "Earnings" },
-      ];
-    }
-  };
-
-  const links = getNavLinks();
+  const navLinks = [
+    { href: "/medlemmar", label: "Varvskatalogen", icon: Users },
+    { href: "/hackathons", label: "Hackathons & Lag", icon: Compass },
+    { href: "/om-integritet", label: "GDPR & Integritet", icon: ShieldCheck },
+  ];
 
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50",
-        "backdrop-blur-md",
-        "border-b border-[var(--border-subtle)]",
-        "transition-[background-color,box-shadow] duration-300 ease-out",
+        "sticky top-0 z-50 w-full transition-all duration-200",
         scrolled
-          ? "bg-[var(--surface-overlay)] shadow-[var(--shadow-md)]"
-          : "bg-[rgba(240,246,255,0.82)] shadow-none"
+          ? "border-b border-[#1b253b] bg-[#070b12]/85 backdrop-blur-md shadow-lg shadow-black/40"
+          : "border-b border-transparent bg-gradient-to-b from-[#070b12]/90 to-transparent"
       )}
     >
-      <nav
-        className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4"
-        aria-label="Main navigation"
-      >
-        <a
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Brand / Logo */}
+        <Link
           href="/"
-          className={cn(
-            "group flex items-center gap-2 no-underline",
-            "text-[var(--text-primary)]",
-            "rounded-[var(--radius-sm)]",
-            "transition-opacity duration-150 ease-out",
-            "hover:opacity-90",
-            "focus-visible:outline-none focus-visible:ring-2",
-            "focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
-          )}
-          aria-label="The Shipyard — Home"
+          className="group flex items-center gap-3 transition-opacity hover:opacity-90"
         >
-          <span
-            className={cn(
-              "flex items-center",
-              "transition-transform duration-[250ms] ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-              "group-hover:rotate-[15deg]",
-              "group-active:rotate-0 group-active:duration-[80ms] group-active:ease-out"
-            )}
-          >
-            <Anchor
-              className="h-6 w-6 text-[var(--gold)]"
-              strokeWidth={2.5}
-              aria-hidden="true"
-            />
-          </span>
-          <span className="font-heading text-lg font-bold tracking-tight">
-            The Shipyard
-          </span>
-        </a>
+          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 via-cyan-500/10 to-transparent border border-emerald-500/30 shadow-inner shadow-emerald-500/10">
+            <Anchor className="h-5 w-5 text-emerald-400 transition-transform duration-300 group-hover:rotate-12" />
+            <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#070b12]" />
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5 font-bold tracking-tight text-white text-base">
+              <span>The Shipyard</span>
+              <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400 border border-emerald-500/20">
+                OpenSverige
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400 tracking-wide">
+              Varvet för AI-byggare & samarbete
+            </p>
+          </div>
+        </Link>
 
-        <ul className="hidden items-center gap-8 md:flex" role="list">
-          {links.map((link) => (
-            <li key={link.href}>
-              <NavLink href={link.href} label={link.label} />
-            </li>
-          ))}
-        </ul>
-
-        <div className="hidden items-center gap-3 md:flex">
-          {mounted && user ? (
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setDropdownOpen((v) => !v)}
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+          {navLinks.map((link) => {
+            const Icon = link.icon;
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
                 className={cn(
-                  "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all border border-[var(--border-subtle)] cursor-pointer",
-                  "bg-[var(--surface)] hover:bg-[var(--surface-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+                  "flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-150",
+                  isActive
+                    ? "bg-slate-800/60 text-white shadow-sm border border-slate-700/50"
+                    : "text-slate-300 hover:bg-slate-800/30 hover:text-white"
                 )}
-                aria-expanded={dropdownOpen}
               >
-                <div className="w-5 h-5 rounded-full bg-[var(--gold-muted)] flex items-center justify-center text-[10px]">
-                  {user.name.slice(0, 1).toUpperCase()}
-                </div>
-                <span>{user.name}</span>
-                <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", dropdownOpen && "rotate-180")} />
+                <Icon className={cn("h-4 w-4", isActive ? "text-emerald-400" : "text-slate-400")} />
+                <span>{link.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* User Identity & Quick Status Controls */}
+        <div className="hidden sm:flex items-center gap-3">
+          {currentMember && (
+            <>
+              {/* Quick Status Toggle ("Öppen för samarbete") */}
+              <button
+                type="button"
+                onClick={() => toggleCollaboration(currentMember.id)}
+                title="Klicka för att växla samarbetsstatus och synka Discord-roller"
+                className={cn(
+                  "group flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all border",
+                  currentMember.isOpenForCollaboration
+                    ? "bg-emerald-950/40 border-emerald-500/30 text-emerald-300 hover:bg-emerald-900/50 shadow-sm shadow-emerald-500/10"
+                    : "bg-slate-900/80 border-slate-800 text-slate-400 hover:bg-slate-800"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-2 w-2 rounded-full",
+                    currentMember.isOpenForCollaboration
+                      ? "bg-emerald-400 animate-pulse"
+                      : "bg-slate-500"
+                  )}
+                />
+                <span>
+                  {currentMember.isOpenForCollaboration
+                    ? "Öppen för samarbete"
+                    : "Upptagen / Bygger"}
+                </span>
+                {isRoleSyncing && (
+                  <span className="text-[10px] text-cyan-400 font-mono animate-spin">
+                    ⟳
+                  </span>
+                )}
               </button>
 
-              <AnimatePresence>
-                {dropdownOpen && (
-                  <motion.div
-                    initial={shouldReduce ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.95 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="absolute right-0 mt-2 w-56 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-1.5 shadow-xl"
-                  >
-                    <div className="px-3 py-2 border-b border-[var(--border-subtle)] mb-1">
-                      <p className="text-xs text-[var(--text-tertiary)] uppercase font-semibold">Role</p>
-                      <p className="text-sm font-bold mt-0.5">
-                        {user.currentRole === "client" ? "Captain" : "Builder"}
-                      </p>
-                    </div>
+              {/* Profile Avatar / Studio Link */}
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+                <Link
+                  href={`/u/${currentMember.discordUsername}`}
+                  className="group flex items-center gap-2 rounded-lg p-1 hover:bg-slate-800/40 transition-colors"
+                  title="Gå till din profil"
+                >
+                  <img
+                    src={currentMember.discordAvatar}
+                    alt={currentMember.displayName}
+                    className="h-8 w-8 rounded-full object-cover ring-1 ring-slate-700 group-hover:ring-emerald-400 transition-all"
+                  />
+                  <div className="hidden lg:block text-left text-xs">
+                    <p className="font-semibold text-white leading-tight">
+                      {currentMember.displayName}
+                    </p>
+                    <p className="text-[10px] text-slate-400 leading-tight">
+                      @{currentMember.discordUsername}
+                    </p>
+                  </div>
+                </Link>
 
-                    <button
-                      onClick={handleSwitchRole}
-                      className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover)] transition-colors cursor-pointer"
-                    >
-                      <RefreshCw className="h-4 w-4" />
-                      <span>Switch to {user.currentRole === "client" ? "Builder" : "Client"}</span>
-                    </button>
-
-                    <button
-                      onClick={handleSignOut}
-                      className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-[var(--text-secondary)] hover:text-red-600 hover:bg-[var(--hover)] transition-colors cursor-pointer border-t border-[var(--border-subtle)] mt-1"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      <span>Sign Out</span>
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          ) : (
-            <>
-              <a
-                href="/sign-in"
-                className={cn(
-                  "rounded-[var(--radius-md)] px-4 py-2 text-sm font-medium",
-                  "text-[var(--text-secondary)]",
-                  "transition-colors duration-150 ease-out",
-                  "hover:text-[var(--text-primary)]",
-                  "active:opacity-70",
-                  "focus-visible:outline-none focus-visible:ring-2",
-                  "focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
-                )}
-              >
-                Sign In
-              </a>
-              <a
-                href="/sign-up"
-                className={cn(
-                  "rounded-[var(--radius-md)] px-5 py-2.5 text-sm font-semibold",
-                  "bg-[var(--gold)] text-[var(--text-on-gold)]",
-                  "shadow-[0_4px_20px_rgba(200,149,46,0.15)]",
-                  "transition-all duration-[140ms] ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-                  "hover:bg-[var(--gold-muted)]",
-                  "hover:shadow-[0_8px_40px_rgba(200,149,46,0.28)]",
-                  "hover:-translate-y-px",
-                  "active:scale-[0.98] active:translate-y-0",
-                  "active:shadow-[0_2px_8px_rgba(200,149,46,0.12)]",
-                  "focus-visible:outline-none focus-visible:ring-2",
-                  "focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
-                )}
-              >
-                Get Started
-              </a>
+                <Link
+                  href="/profil/installningar"
+                  className="rounded-lg p-2 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
+                  title="Båtbyggarstudion & Inställningar"
+                >
+                  <Settings className="h-4 w-4" />
+                </Link>
+              </div>
             </>
           )}
+
+          {/* Join Discord CTA */}
+          <a
+            href="https://discord.gg/opensverige"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-lg bg-indigo-600/90 hover:bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-indigo-500/20"
+          >
+            <span>Discord</span>
+            <ExternalLink className="h-3 w-3 opacity-70" />
+          </a>
         </div>
 
-        <button
-          className={cn(
-            "flex items-center justify-center rounded-[var(--radius-md)] p-2",
-            "text-[var(--text-secondary)] md:hidden",
-            "transition-colors duration-150 ease-out",
-            "hover:text-[var(--text-primary)]",
-            "active:scale-95 active:duration-[80ms] active:ease-out",
-            "focus-visible:outline-none focus-visible:ring-2",
-            "focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
+        {/* Mobile menu trigger */}
+        <div className="flex md:hidden items-center gap-2">
+          {currentMember && (
+            <button
+              onClick={() => toggleCollaboration(currentMember.id)}
+              className={cn(
+                "p-1.5 rounded-full border text-xs",
+                currentMember.isOpenForCollaboration
+                  ? "border-emerald-500/40 text-emerald-400 bg-emerald-950/30"
+                  : "border-slate-800 text-slate-400 bg-slate-900"
+              )}
+            >
+              <Radio className="h-4 w-4" />
+            </button>
           )}
-          onClick={toggleMobile}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-        >
-          {mobileOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          )}
-        </button>
-      </nav>
 
-      <AnimatePresence mode="wait">
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="rounded-lg p-2 text-slate-400 hover:text-white hover:bg-slate-800"
+            aria-label="Öppna meny"
+          >
+            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={shouldReduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{
-              duration: shouldReduce ? 0.01 : 0.15,
-              ease: [0, 0, 0.2, 1],
-            }}
-            className={cn(
-              "border-b border-[var(--border-subtle)]",
-              "bg-[var(--surface)] px-6 pb-6 md:hidden"
-            )}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="md:hidden border-b border-slate-800 bg-[#070b12] px-4 pt-2 pb-6 space-y-3"
           >
-            <ul className="flex flex-col gap-1 pt-2" role="list">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <a
+            <div className="flex flex-col space-y-1">
+              {navLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <Link
+                    key={link.href}
                     href={link.href}
-                    className={cn(
-                      "block rounded-[var(--radius-md)] px-3 py-3",
-                      "text-base font-medium text-[var(--text-secondary)]",
-                      "transition-colors duration-150 ease-out",
-                      "hover:bg-[var(--hover)] hover:text-[var(--text-primary)]",
-                      "active:bg-[var(--active)] active:scale-[0.99]",
-                      "focus-visible:outline-none focus-visible:ring-2",
-                      "focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2"
-                    )}
-                    onClick={closeMobile}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
                   >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-4 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-4">
-              {mounted && user ? (
-                <>
-                   <button
-                    onClick={handleSwitchRole}
-                    className="w-full flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold border border-[var(--border-subtle)]"
-                  >
-                    <RefreshCw className="h-4 w-4" />
-                    Switch to {user.currentRole === "client" ? "Builder" : "Client"}
-                  </button>
-                  <button
-                    onClick={handleSignOut}
-                    className="w-full flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold bg-[var(--hover)]"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Sign Out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <a
-                    href="/sign-in"
-                    className={cn(
-                      "rounded-[var(--radius-md)] px-4 py-3 text-center text-sm font-medium",
-                      "text-[var(--text-secondary)]",
-                      "transition-colors duration-150 ease-out",
-                      "hover:text-[var(--text-primary)]",
-                      "active:opacity-70"
-                    )}
-                    onClick={closeMobile}
-                  >
-                    Sign In
-                  </a>
-                  <a
-                    href="/sign-up"
-                    className={cn(
-                      "rounded-[var(--radius-md)] px-5 py-3 text-center text-sm font-semibold",
-                      "bg-[var(--gold)] text-[var(--text-on-gold)]",
-                      "shadow-[0_4px_20px_rgba(200,149,46,0.15)]",
-                      "transition-all duration-[140ms] ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-                      "hover:bg-[var(--gold-muted)]",
-                      "active:scale-[0.98]"
-                    )}
-                    onClick={closeMobile}
-                  >
-                    Get Started
-                  </a>
-                </>
-              )}
+                    <Icon className="h-4 w-4 text-emerald-400" />
+                    <span>{link.label}</span>
+                  </Link>
+                );
+              })}
             </div>
+
+            {currentMember && (
+              <div className="pt-3 border-t border-slate-800 space-y-2">
+                <Link
+                  href={`/u/${currentMember.discordUsername}`}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white hover:bg-slate-800"
+                >
+                  <img
+                    src={currentMember.discordAvatar}
+                    alt={currentMember.displayName}
+                    className="h-7 w-7 rounded-full object-cover"
+                  />
+                  <span>Min profil ({currentMember.displayName})</span>
+                </Link>
+
+                <Link
+                  href="/profil/installningar"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-slate-800"
+                >
+                  <Settings className="h-4 w-4 text-slate-400" />
+                  <span>Båtbyggarstudion & GDPR</span>
+                </Link>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

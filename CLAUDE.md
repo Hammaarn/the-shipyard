@@ -1,54 +1,40 @@
-# The Shipyard
+# The Shipyard — OpenSverige Matchmaking & Member Profiles (v2)
 
-VibeCoder marketplace + AI character scan packages.
-Operated by Helios Apps AB (Sweden).
+Community matchmaking, member profiles, and hackathon crew builder for the Swedish developer ecosystem (OpenSverige).
+Operated in partnership with non-profit community associations.
 
-## Stack
-- Next.js 15 (App Router) + TypeScript strict
-- Supabase (PostgreSQL + Auth + RLS + Realtime)
-- Stripe Connect Express (Phase 2)
-- Vercel (deploy when frontend ready)
-- Encryption: Application-level AES-256-GCM (key in Vercel env)
+## The Core Metaphor & Theme
+- **The Shipyard (Varvet):** The harbor where AI builders gather to build and assist each other on projects.
+- **A Boat is a Project (Skeppet):** Every project or hackathon build is a vessel in the dry dock being assembled.
+- **Crew (Besättningen):** Builders finding their teammates (frontend, backend, design, AI/systems).
+- **Setting Sail (Sätt segel!):** When a project is completed and shipped, the vessel launches and sets sail across the ocean.
+- **Vibe:** Clean, vibrant, warm Scandinavian maritime craft with delightful, memorable nautical micro-interactions.
 
-## Phase Status
-- Phase 0: Legal/Compliance analysis — DONE (Session #104)
-- Phase 1: Core Engine (backend) — SPECCED + PANEL REVIEWED, ready to build
-- Phase 2: Payments, Communication & Trust — direction set, spec not written
-- Phase 3: Scan Packages (the moat) — direction set, spec not written
-- Phase 4: Compliance Hardening — direction set, spec not written
-- Phase 5: Frontend & Design — direction set, spec not written
+## Stack & Design Arsenal
+- **Framework:** Next.js 15/16 (App Router), React 19, TypeScript strict
+- **Styling & Kinetic UI:** Tailwind CSS v4, Motion (motion.dev), ReactBits (reactbits.dev), KokonutUI (kokonutui.com), 21st.dev
+- **Primitives & Components:** shadcn/ui (ui.shadcn.com), Radix UI (radix-ui.com), Tabler Icons (tabler.io/icons), Uiverse (uiverse.io)
+- **3D & Water Engine:** vgpu.sh (WebGPU inverse FFT volumetric water & particle waves), Three.js / R3F fallback, Meshy AI (meshy.ai) 3D vessel models
+- **Database & Auth:** PostgreSQL (Supabase / Postgres), Discord OAuth2 + Discord Bot Interactions API
+- **MCP Tooling:** vgpu MCP configured in `mcp_config.json` for WebGPU docs and verified shader examples
 
-## Legal Constraints (Non-Negotiable)
-1. Stripe Connect only — never touch funds directly (PSD2)
-2. Scanner = client product, NOT freelancer quality gate (Platform Work Directive)
-3. Builders set own prices, schedule, tools (LAS + EU directive)
-4. DAC7 KYC at onboarding — no tax ID = no marketplace access
-5. F-skatt verification for Swedish builders (quarterly re-check)
-6. Separate B2B and B2C terms of service
-7. ON DELETE RESTRICT, never CASCADE on compliance tables
-8. Admin role via app_metadata only (never raw_user_meta_data)
+## Strategic Pillars & Compliance (Non-Negotiable)
+1. **Strict Opt-In & Privacy First:** Inga profiler skapas automatiskt. Medlemmen väljer själv vad som visas och var (Discord eller publikt).
+2. **GDPR Brandvägg:** Föreningens medlemsregister (bokföring, legala medlemmar) hålls fysiskt och logiskt separerat från profildatabasen utan separat samtycke.
+3. **1-Klick Radering:** Komplett rätt till radering (GDPR Article 17) för användaren direkt i profilstudion.
+4. **Community Sync:** Automatisk synkronisering av Discord-roller för teknikområden och "Öppen för samarbete".
 
-## Roadmap (plans/ folder — numbered)
+## Core Commands & Routes
+- Web Directory: `/medlemmar` (Varvskatalogen — faceted search by skill & crew status)
+- Member Profile: `/u/[username]` (Skepparens profil)
+- Profile Studio: `/profil/installningar` (Båtbyggarstudion + GDPR privacy center)
+- Hackathon Matchmaking: `/hackathons` (Kölhalning & Teammatching)
+- Discord Slash Commands: `/hitta <teknik> [söker]`, `/profil`
+
+## Roadmap
 ```
 plans/
-├── 00-product-blueprint.md          — Full 5-phase roadmap, all decisions
-├── 01-core-engine.md                — Phase 1 spec (v2, panel reviewed, 42 findings)
-├── 02-payments-communication-trust.md — Phase 2 direction + scope
-├── 03-scan-packages.md              — Phase 3 direction + scope
-├── 04-compliance-hardening.md       — Phase 4 direction + scope
-└── 05-frontend-design.md            — Phase 5 direction + scope
+├── 06-community-matchmaking-profiles.md — Primary active roadmap & implementation plan
+├── PARKED_FEATURES.md                   — Archived pirate raids, 7-character scanners & marketplace escrow
+└── ... legacy plans (00-05) archived
 ```
-
-## Review Documents (docs/ folder)
-```
-docs/
-└── 01-review-synthesis.md           — Phase 1 panel findings (42 items)
-```
-
-## Architecture Conventions
-- Every API route: auth check → input validation → one lib/ call → response mapping
-- Two Supabase clients: `supabase` (user context, RLS) + `supabaseAdmin` (service role, bypasses RLS)
-- Service role ONLY for: audit_log writes, tax encryption, admin ops
-- All state transitions via Postgres functions (not application-level checks)
-- Typed audit events (types/audit-events.ts)
-- Soft deletes (deleted_at), never hard delete in application code

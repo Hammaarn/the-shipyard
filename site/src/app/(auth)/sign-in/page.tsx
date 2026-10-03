@@ -4,238 +4,96 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { cn } from "@/lib/utils/cn";
-import { useShipyardStore } from "@/lib/store";
-import {
-  Mail,
-  Lock,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Anchor,
-} from "lucide-react";
-
-// ─── Animation variants ───────────────────────────────────────────────────────
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.08, delayChildren: 0.1 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.4, 0, 0.2, 1] as const } },
-} as const;
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
+import { Anchor, ShieldCheck, ArrowRight, CheckCircle2 } from "lucide-react";
+import { DiscordIcon } from "@/components/ui/icons";
+import { useCommunityStore } from "@/lib/store";
 
 export default function SignInPage() {
   const router = useRouter();
-  const signIn = useShipyardStore((state) => state.signIn);
+  const members = useCommunityStore((state) => state.members);
+  const [selectedMemberId, setSelectedMemberId] = useState(members[0]?.id || "m-001");
+  const [gdprConsent, setGdprConsent] = useState(true);
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"client" | "builder">("client");
-  const [showPassword, setShowPassword] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !password) return;
-    signIn(email, role);
-    
-    if (role === "builder") {
-      router.push("/builder-dashboard");
-    } else {
-      router.push("/client-dashboard");
-    }
+  const handleDiscordLogin = () => {
+    if (!gdprConsent) return;
+    useCommunityStore.setState({ currentMemberId: selectedMemberId });
+    router.push("/profil/installningar");
   };
 
-  const isReady = email.length > 0 && password.length > 0;
-
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="space-y-6"
-    >
-      {/* Brand mark */}
-      <motion.div variants={itemVariants} className="flex flex-col items-center gap-2">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center"
-          style={{ background: "var(--teal)", boxShadow: "var(--shadow-ocean)" }}
-        >
-          <Anchor size={20} color="white" strokeWidth={2.5} />
-        </div>
-        <h1
-          className="text-2xl font-bold text-[var(--text-primary)] tracking-tight"
-          style={{ fontFamily: "var(--font-heading)" }}
-        >
-          Welcome Back, Captain
-        </h1>
-        <p className="text-sm text-[var(--text-secondary)]">
-          Your crew is waiting. Sign in to continue.
-        </p>
-      </motion.div>
-
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        {/* Role Toggle Selector */}
-        <motion.div variants={itemVariants} className="space-y-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-            Log In As
-          </label>
-          <div className="flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
-            <button
-              type="button"
-              onClick={() => setRole("client")}
-              className={cn(
-                "flex-1 py-2 text-xs font-semibold rounded-md transition-all cursor-pointer",
-                role === "client"
-                  ? "bg-[var(--gold)] text-[var(--text-inverse)] shadow-sm"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              )}
-            >
-              Captain (Client)
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole("builder")}
-              className={cn(
-                "flex-1 py-2 text-xs font-semibold rounded-md transition-all cursor-pointer",
-                role === "builder"
-                  ? "bg-[var(--gold)] text-[var(--text-inverse)] shadow-sm"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              )}
-            >
-              Crew (Builder)
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Email */}
-        <motion.div variants={itemVariants} className="space-y-1.5">
-          <label
-            htmlFor="email"
-            className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]"
-          >
-            Email
-          </label>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-[var(--text-tertiary)]">
-              <Mail size={16} />
-            </span>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@shipyard.dev"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={cn(
-                "w-full pl-9 pr-4 py-3 rounded-lg border text-sm text-[var(--text-primary)]",
-                "bg-[var(--surface)] border-[var(--border)]",
-                "placeholder:text-[var(--text-tertiary)]",
-                "focus:outline-none focus:ring-2 focus:border-[var(--ocean)]",
-                "transition-colors duration-150"
-              )}
-              style={{ "--tw-ring-color": "var(--border-focus)" } as React.CSSProperties}
-            />
-          </div>
-        </motion.div>
-
-        {/* Password */}
-        <motion.div variants={itemVariants} className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <label
-              htmlFor="password"
-              className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]"
-            >
-              Password
-            </label>
-            <Link
-              href="/forgot-password"
-              className="text-xs text-[var(--ocean)] hover:text-[var(--teal-muted)] transition-colors"
-            >
-              Forgot password?
-            </Link>
-          </div>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-[var(--text-tertiary)]">
-              <Lock size={16} />
-            </span>
-            <input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              placeholder="Your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={cn(
-                "w-full pl-9 pr-10 py-3 rounded-lg border text-sm text-[var(--text-primary)]",
-                "bg-[var(--surface)] border-[var(--border)]",
-                "placeholder:text-[var(--text-tertiary)]",
-                "focus:outline-none focus:ring-2 focus:border-[var(--ocean)]",
-                "transition-colors duration-150"
-              )}
-              style={{ "--tw-ring-color": "var(--border-focus)" } as React.CSSProperties}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              className="absolute inset-y-0 right-3 flex items-center text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition-colors"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-        </motion.div>
-
-        {/* CTA */}
-        <motion.button
-          variants={itemVariants}
-          type="submit"
-          className={cn(
-            "w-full flex items-center justify-center gap-2 mt-2",
-            "py-3.5 px-6 rounded-xl font-semibold text-sm",
-            "transition-all duration-200 focus:outline-none focus-visible:ring-2",
-            isReady
-              ? "bg-[var(--gold)] text-[var(--text-on-gold)] hover:bg-[var(--gold-muted)] shadow-[var(--shadow-gold)] hover:shadow-lg hover:-translate-y-0.5 cursor-pointer"
-              : "bg-[var(--border-subtle)] text-[var(--text-tertiary)] cursor-not-allowed"
-          )}
-          disabled={!isReady}
-          whileTap={{ scale: 0.98 }}
-        >
-          Sign In
-          <ArrowRight size={16} />
-        </motion.button>
-      </form>
-
-      {/* Divider */}
+    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <motion.div
-        variants={itemVariants}
-        className="relative flex items-center gap-3"
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-md rounded-3xl border border-slate-800 bg-[#0c121e] p-8 shadow-2xl space-y-6"
       >
-        <div className="flex-1 h-px bg-[var(--border-subtle)]" />
-        <span className="text-xs text-[var(--text-tertiary)] flex-shrink-0">or</span>
-        <div className="flex-1 h-px bg-[var(--border-subtle)]" />
-      </motion.div>
+        {/* Header */}
+        <div className="text-center space-y-2">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 mx-auto">
+            <Anchor className="h-6 w-6" />
+          </div>
+          <h1 className="text-2xl font-black text-white">Logga in på Varvet</h1>
+          <p className="text-xs text-slate-400">
+            Anslut med ditt Discord-konto för att hantera din profil och synkronisera roller.
+          </p>
+        </div>
 
-      {/* Sign up link */}
-      <motion.p
-        variants={itemVariants}
-        className="text-center text-sm text-[var(--text-secondary)]"
-      >
-        New here?{" "}
-        <Link
-          href="/sign-up"
-          className="text-[var(--ocean)] font-semibold hover:text-[var(--teal-muted)] transition-colors"
-        >
-          Create an account
-        </Link>
-      </motion.p>
-    </motion.div>
+        {/* Discord Login Button */}
+        <div className="space-y-4 pt-2">
+          <button
+            type="button"
+            onClick={handleDiscordLogin}
+            disabled={!gdprConsent}
+            className="w-full inline-flex items-center justify-center gap-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-5 py-3 text-sm font-bold text-white shadow-xl shadow-indigo-600/25 transition-all"
+          >
+            <DiscordIcon className="h-5 w-5" />
+            <span>Fortsätt med Discord</span>
+          </button>
+
+          {/* Persona quick-switch for pair programming / preview */}
+          <div className="rounded-xl border border-slate-800/80 bg-slate-900/60 p-3 space-y-1.5 text-xs">
+            <span className="text-[11px] font-semibold text-slate-400">
+              Välj testprofil för sessionen:
+            </span>
+            <select
+              value={selectedMemberId}
+              onChange={(e) => setSelectedMemberId(e.target.value)}
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-white focus:outline-none"
+            >
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.displayName} (@{m.discordUsername}) — {m.skills.slice(0, 2).join(", ")}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* GDPR Consent Checkbox (Strict Opt-in) */}
+          <label className="flex items-start gap-2.5 text-xs text-slate-400 cursor-pointer select-none pt-2">
+            <input
+              type="checkbox"
+              checked={gdprConsent}
+              onChange={(e) => setGdprConsent(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-700 bg-slate-900 text-emerald-500 focus:ring-emerald-500"
+            />
+            <span className="text-[11px] leading-relaxed">
+              Jag samtycker till att OpenSverige sparar mina angivna profiluppgifter enligt mina valda synlighetsinställningar. Föreningens medlemsregister samkörs inte utan godkännande.
+            </span>
+          </label>
+        </div>
+
+        {/* Security & Firewall Assurance */}
+        <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+          <span className="flex items-center gap-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+            <span>GDPR Art. 6(1)(a) Samtycke</span>
+          </span>
+
+          <Link href="/om-integritet" className="text-emerald-400 hover:underline">
+            Integritetspolicy
+          </Link>
+        </div>
+      </motion.div>
+    </div>
   );
 }
