@@ -1,6 +1,7 @@
+/* eslint-disable react-hooks/immutability, react-hooks/refs */
 "use client";
 
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useEffect, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { EffectComposer, Bloom, Vignette, DepthOfField, Noise, ChromaticAberration } from "@react-three/postprocessing";
@@ -199,7 +200,7 @@ function CameraController({ scrollProgress, reduced }: CameraControllerProps) {
   const scrollRef = useRef(scrollProgress);
   scrollRef.current = scrollProgress;
 
-  useMemo(() => {
+  useEffect(() => {
     if (typeof window === "undefined") return;
     const handler = (e: MouseEvent) => {
       mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;

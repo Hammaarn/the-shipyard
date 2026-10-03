@@ -17,7 +17,7 @@
  *   <motion.div style={{ y: parallaxDepth }} />
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   useScroll,
   useTransform,
@@ -195,12 +195,10 @@ export function useInViewAnimation<T extends Element = HTMLDivElement>(
 ): { ref: React.RefObject<T | null>; isVisible: boolean } {
   const { threshold = 0.2, rootMargin = "0px", triggerOnce = true } = options;
   const ref = useRef<T | null>(null);
-  const isVisibleValue = useMotionValue(false);
-
   // We return a plain boolean via a tiny subscription.
   // This is intentionally a simple boolean, not a MotionValue,
   // because component render decisions should go through React state.
-  const [isVisible, setIsVisible] = require("react").useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -250,7 +248,6 @@ export function useNumberCounter({
   duration = 800,
   easing = easeOut,
 }: NumberCounterOptions): number {
-  const { useState, useEffect } = require("react");
   const [count, setCount] = useState(0);
 
   useEffect(() => {
