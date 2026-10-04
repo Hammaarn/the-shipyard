@@ -291,7 +291,7 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
       },
     }),
     {
-      name: "the-shipyard-community-v2",
+      name: "the-shipyard-community-v3",
     }
   )
 );

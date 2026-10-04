@@ -306,7 +306,7 @@ export default function HomePage() {
           {members.slice(0, 3).map((member) => (
             <div
               key={member.id}
-              className="rounded-2xl border border-slate-800 bg-[#0c121e] p-6 shadow-md flex flex-col justify-between"
+              className="rounded-2xl border border-white/[0.08] bg-[#0c121e] p-6 shadow-md flex flex-col justify-between hover:border-cyan-500/40 transition-all"
             >
               <div>
                 <div className="flex items-center gap-3 mb-3">
@@ -373,6 +373,86 @@ export default function HomePage() {
               </div>
             </div>
           ))}
+
+          {/* Invitation Berth 1: Join as Builder */}
+          <div className="rounded-2xl border border-dashed border-emerald-500/30 bg-gradient-to-b from-emerald-950/15 via-[#0c121e]/40 to-[#070b12] p-6 shadow-sm flex flex-col justify-between hover:border-emerald-500/50 transition-all">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="h-10 w-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                  <Anchor className="h-5 w-5" />
+                </div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                  Ledig båtplats
+                </span>
+              </div>
+              <h4 className="font-bold text-white text-base mb-1">
+                Mönstra på som byggare
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                Varvet väntar på din båt. Skapa din profil på 15 sekunder via Discord och synliggör dina tekniska färdigheter.
+              </p>
+              <div className="space-y-1 text-[11px] text-emerald-300/90 mb-4">
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Strikt opt-in (full GDPR-kontroll)</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Sökbar i Discord med /hitta</span>
+                </div>
+              </div>
+            </div>
+            <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              <span className="text-slate-500 text-[11px]">Gratis för alla</span>
+              <Link
+                href="/profil/installningar"
+                className="font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1"
+              >
+                <span>Skapa profil</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Invitation Berth 2: Hackathon Crew Callout */}
+          <div className="rounded-2xl border border-dashed border-cyan-500/30 bg-gradient-to-b from-cyan-950/15 via-[#0c121e]/40 to-[#070b12] p-6 shadow-sm flex flex-col justify-between hover:border-cyan-500/50 transition-all">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="h-10 w-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                  <Users className="h-5 w-5" />
+                </div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 bg-cyan-950/60 border border-cyan-500/20 px-2 py-0.5 rounded-full">
+                  Hackathon-sökes
+                </span>
+              </div>
+              <h4 className="font-bold text-white text-base mb-1">
+                Sök besättning till lag
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                Ska du delta i Hack for Sweden eller AI Sweden Hackathon? Hitta kompletterande utvecklare och designers i nätverket.
+              </p>
+              <div className="space-y-1 text-[11px] text-cyan-300/90 mb-4">
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400" />
+                  <span>3 aktiva svenska hackathons</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-cyan-400" />
+                  <span>Matchning mot specifika roller</span>
+                </div>
+              </div>
+            </div>
+            <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              <span className="text-slate-500 text-[11px]">Höst 2026</span>
+              <Link
+                href="/hackathons"
+                className="font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1"
+              >
+                <span>Utforska lag</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 

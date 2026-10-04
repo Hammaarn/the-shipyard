@@ -149,19 +149,13 @@ export function VesselBlueprint({
 
       {/* Main Drafting Canvas Area */}
       <div className="relative p-5 sm:p-6 min-h-[220px]">
-        {/* Subtle Drafting Watermark Coordinate Axes */}
-        <div className="pointer-events-none absolute right-4 top-3 font-mono text-[9px] text-cyan-500/30 text-right">
-          POS: 59°19&apos;42&quot;N 18°04&apos;12&quot;E<br />
-          DATUM: WGS84 • GRID: 8M
-        </div>
-
         {activeTab === "profile" && (
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             {/* Vector Hull Schematic */}
             <div className="relative w-full max-w-md h-40 sm:h-44 flex items-center justify-center">
               {/* Dynamic SVG Blueprint Hull */}
               <svg
-                viewBox="0 0 420 160"
+                viewBox="0 0 440 160"
                 className="w-full h-full stroke-cyan-400/80 fill-none"
                 style={{ filter: "drop-shadow(0 0 6px rgba(14, 165, 233, 0.25))" }}
               >
@@ -450,7 +444,7 @@ export function VesselBlueprint({
       <div className="flex flex-wrap items-center justify-between border-t border-cyan-500/20 bg-[#040c17]/90 px-4 py-2 font-mono text-[10px] text-cyan-400/60 backdrop-blur-sm">
         <div>OPENSVERIGE MARITIMA KONSTRUKTIONSKONTOR</div>
         <div className="hidden sm:block">
-          SKALA: 1:50 [METRISK] • AUKTORISERAD GENOM SAMTYCKE
+          POS: 59°19&apos;N 18°04&apos;E • SKALA: 1:50 [METRISK] • AUKTORISERAD GENOM SAMTYCKE
         </div>
       </div>
     </div>

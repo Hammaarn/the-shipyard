@@ -236,7 +236,7 @@ export default function MedlemmarDirectoryPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
-              className="group relative flex flex-col justify-between rounded-2xl border border-cyan-500/20 card-glass-nautical p-5 shadow-lg hover:border-cyan-500/50 hover:shadow-cyan-950/30 transition-all duration-150"
+              className="group relative flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0c121e] p-5 shadow-lg hover:border-cyan-500/40 hover:shadow-cyan-950/20 transition-all duration-150"
             >
               <div>
                 {/* Member Header */}
@@ -416,6 +416,93 @@ export default function MedlemmarDirectoryPage() {
               </div>
             </motion.div>
           ))}
+
+          {/* Invitation Berth 1: Join the Shipyard */}
+          <div className="relative flex flex-col justify-between rounded-2xl border border-dashed border-emerald-500/30 bg-gradient-to-b from-emerald-950/15 via-[#0a121e]/40 to-[#070b12] p-6 shadow-sm hover:border-emerald-500/50 transition-all">
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="h-10 w-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                  <Anchor className="h-5 w-5" />
+                </div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                  Ledig docka
+                </span>
+              </div>
+
+              <h3 className="text-base font-bold text-white mb-1.5">
+                Plats reserverad för din båt
+              </h3>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                Är du med i OpenSverige? Koppla ditt konto via Discord på 15 sekunder. Välj dina tekniker och gör dig sökbar för hackathons och samarbete.
+              </p>
+
+              <div className="space-y-1.5 text-xs text-slate-300 mb-6">
+                <div className="flex items-center gap-2 text-[11px] text-emerald-300">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Strikt opt-in & GDPR-brandvägg</span>
+                </div>
+                <div className="flex items-center gap-2 text-[11px] text-emerald-300">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Automatiska Discord-roller</span>
+                </div>
+                <div className="flex items-center gap-2 text-[11px] text-emerald-300">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Sökbar med /hitta i chatten</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-slate-800/60 flex items-center justify-between">
+              <span className="text-[11px] text-slate-500">Gratis för alla medlemmar</span>
+              <Link
+                href="/profil/installningar"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-3.5 py-1.5 font-bold text-slate-950 text-xs shadow-md shadow-emerald-500/20 transition-all btn-tactile"
+              >
+                <span>Mönstra på</span>
+                <Sparkles className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Invitation Berth 2: Discord Bot /hitta Info */}
+          <div className="relative flex flex-col justify-between rounded-2xl border border-dashed border-cyan-500/30 bg-gradient-to-b from-cyan-950/15 via-[#0a121e]/40 to-[#070b12] p-6 shadow-sm hover:border-cyan-500/50 transition-all">
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="h-10 w-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                  <Compass className="h-5 w-5" />
+                </div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 bg-cyan-950/60 border border-cyan-500/20 px-2 py-0.5 rounded-full">
+                  Discord Bot
+                </span>
+              </div>
+
+              <h3 className="text-base font-bold text-white mb-1.5">
+                Sök direkt i Discord-servern
+              </h3>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                Du behöver inte alltid besöka webbplatsen. Använd botens snabbkommando för att hitta lagkamrater i realtid.
+              </p>
+
+              <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3 font-mono text-xs text-cyan-300 space-y-1.5 mb-6">
+                <p className="text-slate-500 text-[10px]">{"// Exempel i valfri kanal:"}</p>
+                <p className="text-emerald-400 font-semibold">/hitta rust figma</p>
+                <p className="text-slate-400 text-[11px]">&gt; Matchade 2 byggare i Varvet</p>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-slate-800/60 flex items-center justify-between">
+              <span className="text-[11px] text-slate-500">Kommando: /hitta</span>
+              <a
+                href="https://discord.gg/opensverige"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-1.5 font-semibold text-white text-xs transition-colors btn-tactile"
+              >
+                <span>Öppna Discord</span>
+                <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+              </a>
+            </div>
+          </div>
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed border-slate-800 p-12 text-center my-8">

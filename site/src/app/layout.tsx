@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Bitter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,10 +8,11 @@ const inter = Inter({
   display: "swap",
 });
 
-const bitter = Bitter({
+const interHeading = Inter({
   variable: "--font-heading",
   subsets: ["latin"],
   display: "swap",
+  weight: ["500", "600", "700", "800"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -21,9 +22,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "The Shipyard — Freelance Marketplace for Vibe-Coders",
+  title: "The Shipyard • OpenSverige — Matchmaking & Medlemsprofiler",
   description:
-    "Assemble your crew, ship with confidence. The freelance marketplace for AI-assisted developers with pirate-themed code scanning.",
+    "Skeppsvarvet för svenska AI- och mjukvarubyggare. Synliggör kompetenser, mönstra på projekt och sätt segel tillsammans.",
 };
 
 export default function RootLayout({
@@ -34,7 +35,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${bitter.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${interHeading.variable} ${jetbrainsMono.variable}`}
     >
       <body>
         <a href="#main-content" className="skip-nav">

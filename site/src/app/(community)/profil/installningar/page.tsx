@@ -159,7 +159,7 @@ export default function ProfilInstallningarPage() {
   };
 
   return (
-    <div className="relative min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+    <div className="relative min-h-screen py-10 pb-36 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
       {/* Studio Header */}
       <div className="mb-8 pb-6 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -173,13 +173,24 @@ export default function ProfilInstallningarPage() {
           </p>
         </div>
 
-        <Link
-          href={`/u/${currentMember.discordUsername}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl transition-colors self-start sm:self-auto"
-        >
-          <span>Visa min publika profil</span>
-          <ExternalLink className="h-3.5 w-3.5 opacity-70" />
-        </Link>
+        <div className="flex items-center gap-3 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={handleSaveProfile}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 transition-all btn-tactile"
+          >
+            <Save className="h-3.5 w-3.5" />
+            <span>{saveSuccess ? "Sparad!" : "Spara ändringar"}</span>
+          </button>
+
+          <Link
+            href={`/u/${currentMember.discordUsername}`}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl transition-colors"
+          >
+            <span>Visa min publika profil</span>
+            <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+          </Link>
+        </div>
       </div>
 
       <form onSubmit={handleSaveProfile} className="space-y-8">
@@ -657,28 +668,6 @@ export default function ProfilInstallningarPage() {
           </div>
         </div>
 
-        {/* Save Bar */}
-        <div className="sticky bottom-4 z-20 flex items-center justify-between gap-4 p-4 rounded-2xl border border-slate-800 bg-[#070b12]/95 backdrop-blur-md shadow-2xl">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            {saveSuccess ? (
-              <span className="text-emerald-400 font-semibold flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4" />
-                <span>Profilen har sparats!</span>
-              </span>
-            ) : (
-              <span>Kom ihåg att spara dina ändringar</span>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-6 py-2.5 text-xs sm:text-sm font-bold text-slate-950 shadow-md shadow-emerald-500/20 transition-all"
-          >
-            <Save className="h-4 w-4" />
-            <span>Spara ändringar</span>
-          </button>
-        </div>
-
         {/* Section 8: GDPR Privacy Center (Data Portability & Erasure) */}
         <div className="rounded-2xl border border-rose-900/30 bg-rose-950/10 p-6 shadow-sm">
           <div className="flex items-center gap-2 text-rose-400 font-bold text-base mb-1">
@@ -699,7 +688,7 @@ export default function ProfilInstallningarPage() {
             <button
               type="button"
               onClick={handleExportJson}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition-colors whitespace-nowrap btn-tactile"
             >
               <Download className="h-4 w-4" />
               <span>Ladda ned JSON</span>
@@ -715,12 +704,34 @@ export default function ProfilInstallningarPage() {
             <button
               type="button"
               onClick={() => setShowDeleteModal(true)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-500/40 px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-500/40 px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap btn-tactile"
             >
               <Trash2 className="h-4 w-4" />
               <span>Radera min profil permanent</span>
             </button>
           </div>
+        </div>
+
+        {/* Floating Save Dock (Fixed Bottom Bar with high-contrast glass pill) */}
+        <div className="fixed bottom-6 inset-x-4 max-w-xl mx-auto z-30 flex items-center justify-between gap-4 p-3.5 px-5 rounded-2xl border border-white/10 bg-[#070b14]/92 backdrop-blur-xl shadow-2xl shadow-cyan-950/40">
+          <div className="flex items-center gap-2 text-xs text-slate-300">
+            {saveSuccess ? (
+              <span className="text-emerald-400 font-semibold flex items-center gap-1.5 animate-fadeIn">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Profilen har sparats!</span>
+              </span>
+            ) : (
+              <span className="text-slate-400">Glöm inte att spara dina ändringar</span>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-950 shadow-md shadow-emerald-500/20 transition-all btn-tactile"
+          >
+            <Save className="h-4 w-4" />
+            <span>Spara ändringar</span>
+          </button>
         </div>
       </form>
 
