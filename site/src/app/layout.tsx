@@ -27,6 +27,9 @@ export const metadata: Metadata = {
     "Skeppsvarvet för svenska AI- och mjukvarubyggare. Synliggör kompetenser, mönstra på projekt och sätt segel tillsammans.",
 };
 
+import { Toaster } from "sonner";
+import "sonner/dist/styles.css";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -34,7 +37,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="sv"
       className={`${inter.variable} ${interHeading.variable} ${jetbrainsMono.variable}`}
     >
       <body>
@@ -42,6 +45,17 @@ export default function RootLayout({
           Skip to content
         </a>
         <main id="main-content">{children}</main>
+        <Toaster
+          theme="dark"
+          position="bottom-right"
+          toastOptions={{
+            style: {
+              background: "#0c121e",
+              border: "1px solid rgba(255, 255, 255, 0.08)",
+              color: "#e2e8f0",
+            },
+          }}
+        />
       </body>
     </html>
   );

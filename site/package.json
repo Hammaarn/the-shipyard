@@ -9,9 +9,13 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@radix-ui/react-dialog": "^1.1.23",
+    "@radix-ui/react-tabs": "^1.1.21",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.5.0",
     "@react-three/postprocessing": "^3.0.4",
+    "@tabler/icons-react": "^3.48.0",
+    "@tailwindcss/typography": "^0.5.20",
     "@types/three": "^0.183.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -21,8 +25,11 @@
     "next": "16.2.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "sonner": "^2.0.8",
     "tailwind-merge": "^3.5.0",
     "three": "^0.183.2",
+    "vaul": "^1.1.2",
+    "vgpu": "^0.5.0",
     "zustand": "^5.0.12"
   },
   "devDependencies": {

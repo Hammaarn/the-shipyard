@@ -65,37 +65,37 @@ export function TopNav() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-200",
+        "sticky top-0 z-50 w-full transition-all duration-200 border-b",
         scrolled
-          ? "border-b border-[#1b253b] bg-[#070b12]/85 backdrop-blur-md shadow-lg shadow-black/40"
-          : "border-b border-transparent bg-gradient-to-b from-[#070b12]/90 to-transparent"
+          ? "border-white/[0.08] bg-[#05080e]/90 backdrop-blur-md shadow-lg shadow-black/30"
+          : "border-white/[0.04] bg-[#05080e]/60 backdrop-blur-md"
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand / Logo */}
         <Link
           href="/"
-          className="group flex items-center gap-3 transition-opacity hover:opacity-90"
+          className="group flex items-center gap-3 shrink-0 whitespace-nowrap transition-opacity hover:opacity-90"
         >
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 via-cyan-500/10 to-transparent border border-emerald-500/30 shadow-inner shadow-emerald-500/10">
-            <Anchor className="h-5 w-5 text-emerald-400 transition-transform duration-300 group-hover:rotate-12" />
+          <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] shadow-sm">
+            <Anchor className="h-4.5 w-4.5 text-emerald-400 transition-transform duration-300 group-hover:rotate-12" />
             <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#070b12]" />
           </div>
-          <div>
-            <div className="flex items-center gap-1.5 font-bold tracking-tight text-white text-base">
+          <div className="shrink-0">
+            <div className="flex items-center gap-1.5 font-bold tracking-tight text-white text-sm">
               <span>The Shipyard</span>
-              <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400 border border-emerald-500/20">
+              <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-mono text-emerald-400 border border-emerald-500/20">
                 OpenSverige
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 tracking-wide">
+            <p className="text-[10px] text-slate-400 tracking-wide font-mono">
               Varvet för AI-byggare & samarbete
             </p>
           </div>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+        <nav className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => {
             const Icon = link.icon;
             const isActive = pathname === link.href;
@@ -104,13 +104,13 @@ export function TopNav() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-150",
+                  "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150",
                   isActive
-                    ? "bg-slate-800/60 text-white shadow-sm border border-slate-700/50"
-                    : "text-slate-300 hover:bg-slate-800/30 hover:text-white"
+                    ? "bg-white/[0.08] text-white shadow-sm"
+                    : "text-slate-300 hover:bg-white/[0.04] hover:text-white"
                 )}
               >
-                <Icon className={cn("h-4 w-4", isActive ? "text-emerald-400" : "text-slate-400")} />
+                <Icon className={cn("h-3.5 w-3.5", isActive ? "text-emerald-400" : "text-slate-400")} />
                 <span>{link.label}</span>
               </Link>
             );
@@ -121,18 +121,18 @@ export function TopNav() {
         <button
           type="button"
           onClick={() => setCommandOpen(true)}
-          className="hidden lg:flex items-center gap-2 rounded-xl bg-slate-900/80 border border-white/10 px-3 py-1.5 text-xs text-slate-400 hover:text-white hover:border-emerald-500/40 transition-all btn-tactile cursor-pointer"
+          className="hidden lg:flex items-center gap-2 rounded-lg bg-white/[0.03] border border-white/[0.06] px-2.5 py-1.5 text-xs text-slate-400 hover:text-white hover:border-white/[0.12] transition-all cursor-pointer"
           title="Sök i hela varvet (⌘K eller /)"
         >
-          <Search className="h-3.5 w-3.5 text-emerald-400" />
+          <Search className="h-3 w-3 text-emerald-400" />
           <span>Snabbkommando...</span>
-          <kbd className="font-mono text-[10px] bg-slate-800 border border-slate-700 px-1 py-0.2 rounded text-slate-400">
+          <kbd className="font-mono text-[10px] bg-white/[0.06] border border-white/[0.08] px-1 py-0.2 rounded text-slate-400">
             ⌘K
           </kbd>
         </button>
 
         {/* User Identity & Quick Status Controls */}
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden sm:flex items-center gap-2.5">
           {currentMember && (
             <>
               {/* Quick Status Toggle ("Öppen för samarbete") */}
@@ -141,10 +141,10 @@ export function TopNav() {
                 onClick={() => toggleCollaboration(currentMember.id)}
                 title="Klicka för att växla samarbetsstatus och synka Discord-roller"
                 className={cn(
-                  "group flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all border btn-tactile",
+                  "group flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all border cursor-pointer",
                   currentMember.isOpenForCollaboration
-                    ? "bg-emerald-950/40 border-emerald-500/30 text-emerald-300 hover:bg-emerald-900/50 shadow-sm shadow-emerald-500/10"
-                    : "bg-slate-900/80 border-slate-800 text-slate-400 hover:bg-slate-800"
+                    ? "bg-emerald-950/30 border-emerald-500/20 text-emerald-300 hover:bg-emerald-900/40"
+                    : "bg-white/[0.03] border-white/[0.06] text-slate-400 hover:bg-white/[0.06] hover:text-slate-200"
                 )}
               >
                 <span
