@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -16,6 +16,14 @@ import {
   Filter,
   MessageSquare,
   SlidersHorizontal,
+  LayoutGrid,
+  List,
+  Code2,
+  Cpu,
+  Palette,
+  Cloud,
+  X,
+  MapPin,
 } from "lucide-react";
 import { GithubIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils/cn";
@@ -31,6 +39,21 @@ export default function MedlemmarDirectoryPage() {
   const [onlyOpenForCollab, setOnlyOpenForCollab] = useState(true);
   const [selectedIntent, setSelectedIntent] = useState<string>("all");
   const [selectedLocation, setSelectedLocation] = useState<string>("all");
+  const [viewMode, setViewMode] = useState<"grid" | "manifest">("grid");
+  const [activeCategory, setActiveCategory] = useState<string>("all");
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName || "")) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, []);
 
   const topSkills = useMemo(
     () => CANONICAL_SKILLS.filter((s) => s.isTopLevel).map((s) => s.displayName),
@@ -73,6 +96,22 @@ export default function MedlemmarDirectoryPage() {
         if (!hasAllSkills) return false;
       }
 
+      // Filter: Category
+      if (activeCategory !== "all") {
+        const categoryMap: Record<string, string[]> = {
+          ai: ["llm & ai agents", "pytorch", "computer vision"],
+          systems: ["rust", "c++", "go", "c# / .net", "embedded / iot"],
+          web: ["typescript", "next.js", "react", "tailwind css", "postgresql", "supabase"],
+          design: ["figma", "ui/ux design", "design systems", "product design"],
+          cloud: ["docker", "kubernetes", "graphql", "node.js"],
+        };
+        const allowed = categoryMap[activeCategory];
+        if (allowed) {
+          const hasCategorySkill = member.skills.some((s) => allowed.includes(s.toLowerCase()));
+          if (!hasCategorySkill) return false;
+        }
+      }
+
       // Free text search (Name, Headline, Bio, Discord Username, Skills)
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
@@ -89,7 +128,7 @@ export default function MedlemmarDirectoryPage() {
 
       return true;
     });
-  }, [members, onlyOpenForCollab, selectedIntent, selectedLocation, selectedSkills, searchQuery]);
+  }, [members, onlyOpenForCollab, selectedIntent, selectedLocation, selectedSkills, searchQuery, activeCategory]);
 
   return (
     <div className="relative min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -121,17 +160,66 @@ export default function MedlemmarDirectoryPage() {
           </div>
         </div>
 
-        {/* Search Bar & Primary Filters */}
+        {/* Search Bar & Primary Filters (Fitts & Hick's Law) */}
         <div className="mt-8 space-y-4">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-500" />
             <input
+              ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Sök på teknik, namn eller inriktning (t.ex. 'rust figma', 'erik', 'ai agent')..."
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 pl-11 pr-4 py-3 text-sm text-white placeholder-slate-500 shadow-inner focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
+              className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 pl-11 pr-24 py-3 text-sm text-white placeholder-slate-500 shadow-inner focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
             />
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="p-1 rounded-md text-slate-400 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+              <kbd className="hidden sm:inline-block rounded bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-[10px] font-mono text-slate-400">
+                /
+              </kbd>
+            </div>
+          </div>
+
+          {/* Category Quick Tabs (Hick's Law Chunking) */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            {[
+              { id: "all", label: "Alla områden", icon: Sparkles },
+              { id: "ai", label: "AI & LLM", icon: Cpu },
+              { id: "systems", label: "Rust & System", icon: Code2 },
+              { id: "web", label: "Fullstack & Webb", icon: Globe },
+              { id: "design", label: "Design & UX", icon: Palette },
+              { id: "cloud", label: "DevOps & Cloud", icon: Cloud },
+            ].map((cat) => {
+              const Icon = cat.icon;
+              const active = activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory(cat.id);
+                    setSelectedSkills([]);
+                  }}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer border",
+                    active
+                      ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300 shadow-sm"
+                      : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{cat.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Quick Skill Chips */}
@@ -148,7 +236,7 @@ export default function MedlemmarDirectoryPage() {
                   type="button"
                   onClick={() => toggleSkill(skill)}
                   className={cn(
-                    "rounded-lg px-2.5 py-1 text-xs font-medium transition-all border",
+                    "rounded-lg px-2.5 py-1 text-xs font-medium transition-all border cursor-pointer",
                     active
                       ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300 shadow-sm"
                       : "bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200"
@@ -163,7 +251,7 @@ export default function MedlemmarDirectoryPage() {
               <button
                 type="button"
                 onClick={() => setSelectedSkills([])}
-                className="text-xs text-rose-400 hover:text-rose-300 underline ml-2"
+                className="text-xs text-rose-400 hover:text-rose-300 underline ml-2 cursor-pointer"
               >
                 Rensa tekniker
               </button>
@@ -172,7 +260,7 @@ export default function MedlemmarDirectoryPage() {
         </div>
       </div>
 
-      {/* Filter Toolbar & Results Count */}
+      {/* Filter Toolbar & Results Count & View Toggle */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800/60 text-xs">
         <div className="flex flex-wrap items-center gap-4">
           {/* Toggle: Open for collaboration */}
@@ -222,13 +310,205 @@ export default function MedlemmarDirectoryPage() {
           </div>
         </div>
 
-        <div className="text-slate-400 font-mono">
-          Visar {filteredMembers.length} {filteredMembers.length === 1 ? "byggare" : "byggare"}
+        {/* View Mode Toggle & Counter */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/80 p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              className={cn(
+                "p-1.5 rounded-lg transition-colors cursor-pointer",
+                viewMode === "grid" ? "bg-slate-800 text-emerald-400" : "text-slate-500 hover:text-slate-300"
+              )}
+              title="Kortvy (Grid)"
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("manifest")}
+              className={cn(
+                "p-1.5 rounded-lg transition-colors cursor-pointer",
+                viewMode === "manifest" ? "bg-slate-800 text-emerald-400" : "text-slate-500 hover:text-slate-300"
+              )}
+              title="Nautiskt Manifest (Tabellvy)"
+            >
+              <List className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="text-slate-400 font-mono">
+            Visar {filteredMembers.length} {filteredMembers.length === 1 ? "byggare" : "byggare"}
+          </div>
         </div>
       </div>
 
-      {/* Directory Grid */}
+      {/* Directory Content: Manifest Table or Cards Grid */}
       {filteredMembers.length > 0 ? (
+        viewMode === "manifest" ? (
+          <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#0c121e] shadow-xl mb-12">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-white/[0.08] bg-slate-900/80 font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                  <th className="py-3.5 px-4 font-semibold">Byggare</th>
+                  <th className="py-3.5 px-4 font-semibold">Status & Intention</th>
+                  <th className="py-3.5 px-4 font-semibold">Aktivt Skepp</th>
+                  <th className="py-3.5 px-4 font-semibold">Teknisk Rigg</th>
+                  <th className="py-3.5 px-4 font-semibold text-center">Sjöduglig</th>
+                  <th className="py-3.5 px-4 font-semibold text-right">Åtgärd</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.04]">
+                {filteredMembers.map((member) => (
+                  <tr
+                    key={member.id}
+                    className="hover:bg-slate-800/40 transition-colors group"
+                  >
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={member.discordAvatar}
+                          alt={member.displayName}
+                          className="h-9 w-9 rounded-lg object-cover ring-1 ring-slate-700 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <Link
+                              href={`/u/${member.discordUsername}`}
+                              className="font-semibold text-white hover:text-cyan-400 transition-colors truncate"
+                            >
+                              {member.displayName}
+                            </Link>
+                            {member.isAssociationMember && (
+                              <span
+                                className="text-[10px] text-amber-300 bg-amber-500/10 border border-amber-500/20 px-1 rounded"
+                                title="Föreningsmedlem"
+                              >
+                                🌟
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-slate-400 font-mono truncate">
+                            @{member.discordUsername} • {member.location}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={cn(
+                              "h-2 w-2 rounded-full shrink-0",
+                              member.isOpenForCollaboration
+                                ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]"
+                                : "bg-slate-600"
+                            )}
+                          />
+                          <span
+                            className={cn(
+                              "text-[11px] font-medium whitespace-nowrap",
+                              member.isOpenForCollaboration ? "text-emerald-400" : "text-slate-500"
+                            )}
+                          >
+                            {member.isOpenForCollaboration ? "Öppen för samarbete" : "Ej tillgänglig"}
+                          </span>
+                        </div>
+                        {member.seeking.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {member.seeking.map((intent) => {
+                              const labels: Record<string, string> = {
+                                team: "Team",
+                                mentor: "Mentor",
+                                mentee: "Adept",
+                                project: "Projekt",
+                                co_founder: "Co-founder",
+                              };
+                              return (
+                                <span
+                                  key={intent}
+                                  className="text-[10px] bg-slate-800 text-slate-300 border border-slate-700/60 rounded px-1.5 py-0.2 whitespace-nowrap"
+                                >
+                                  {labels[intent] || intent}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4 max-w-[200px]">
+                      {member.activeVessel ? (
+                        <div>
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-cyan-300 truncate">
+                            <Ship className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{member.activeVessel.name}</span>
+                          </div>
+                          <p className="text-[11px] text-slate-400 truncate">
+                            {member.activeVessel.description}
+                          </p>
+                        </div>
+                      ) : (
+                        <span className="text-slate-600 font-mono text-[11px]">Ingen båt i docka</span>
+                      )}
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <div className="flex flex-wrap gap-1 max-w-[220px]">
+                        {member.skills.slice(0, 3).map((skill) => (
+                          <span
+                            key={skill}
+                            className="rounded bg-slate-800/80 px-1.5 py-0.5 text-[10px] text-slate-300 border border-slate-700/40 whitespace-nowrap"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                        {member.skills.length > 3 && (
+                          <span className="text-[10px] text-slate-500">
+                            +{member.skills.length - 3}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4 text-center">
+                      {member.hasVerifiedBacklink ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-950/40 border border-emerald-500/30 px-2 py-0.5 rounded-full whitespace-nowrap">
+                          <CheckCircle2 className="h-3 w-3" />
+                          <span>Sjöduglig</span>
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-slate-600 font-mono">—</span>
+                      )}
+                    </td>
+
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Link
+                          href={`/u/${member.discordUsername}`}
+                          className="rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-colors btn-tactile whitespace-nowrap"
+                        >
+                          Profil
+                        </Link>
+                        <a
+                          href={`https://discord.com/users/${member.discordUserId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-semibold transition-colors btn-tactile inline-flex items-center gap-1 whitespace-nowrap"
+                        >
+                          <MessageSquare className="h-3 w-3" />
+                          <span>Mönstra</span>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredMembers.map((member) => (
             <motion.div
@@ -504,6 +784,7 @@ export default function MedlemmarDirectoryPage() {
             </div>
           </div>
         </div>
+      )
       ) : (
         <div className="rounded-2xl border border-dashed border-slate-800 p-12 text-center my-8">
           <Compass className="h-10 w-10 text-slate-600 mx-auto mb-3" />

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShieldCheck, Anchor, CheckCircle2, ExternalLink, X } from "lucide-react";
+import { ShieldCheck, Anchor, CheckCircle2, ExternalLink, X, Copy } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 interface SeaworthySealProps {
@@ -19,6 +19,14 @@ export function SeaworthySeal({
   size = "md",
 }: SeaworthySealProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyBadge = () => {
+    const badgeMarkdown = `[![The Shipyard Sjöduglig](https://opensverige.se/badge/seaworthy.svg)](https://opensverige.se)`;
+    navigator.clipboard.writeText(badgeMarkdown);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const sizeClasses = {
     sm: "h-9 px-2.5 text-xs gap-1.5",
@@ -133,12 +141,43 @@ export function SeaworthySeal({
                     <span className="text-slate-300">SSRF-härdad HTML Crawler</span>
                   </div>
                 </div>
+
+                {/* Reciprocal Backlink Embed Code for Developers */}
+                <div className="pt-3 border-t border-amber-900/50 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-amber-200">
+                      GitHub README / Webbplats-badge:
+                    </span>
+                    {copied ? (
+                      <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-mono">
+                        <CheckCircle2 className="h-3 w-3" />
+                        <span>Kopierad!</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleCopyBadge}
+                        className="text-[10px] text-amber-300 hover:text-white flex items-center gap-1 font-mono transition-colors"
+                      >
+                        <Copy className="h-3 w-3" />
+                        <span>Kopiera kod</span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="rounded-lg bg-black/60 p-2 text-[10px] text-amber-300/80 font-mono overflow-x-auto select-all border border-amber-900/40">
+                    {`[![The Shipyard Sjöduglig](https://opensverige.se/badge/seaworthy.svg)](https://opensverige.se)`}
+                  </div>
+                </div>
               </div>
 
-              <div className="mt-6 flex justify-end">
+              <div className="mt-6 flex items-center justify-between">
+                <span className="font-mono text-[10px] text-amber-500/70">
+                  ID: OS-SEAWORTHY-{(memberDisplayName || "DEV").toUpperCase()}
+                </span>
                 <button
+                  type="button"
                   onClick={() => setIsOpen(false)}
-                  className="rounded-xl bg-amber-500 hover:bg-amber-400 px-5 py-2 font-mono text-xs font-bold text-slate-950 transition-colors btn-tactile"
+                  className="rounded-xl bg-amber-500 hover:bg-amber-400 px-5 py-2 font-mono text-xs font-bold text-slate-950 transition-colors btn-tactile cursor-pointer"
                 >
                   Stäng certifikat
                 </button>

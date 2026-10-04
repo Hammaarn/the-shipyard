@@ -56,6 +56,47 @@ export default function HomePage() {
       vessel: m.activeVessel!,
     }));
 
+  const [blueprintClass, setBlueprintClass] = useState<"sloop" | "schooner" | "galleon">("schooner");
+
+  const blueprintPresets = {
+    sloop: {
+      id: "showcase-sloop",
+      type: "sloop" as const,
+      name: "S/Y Snabbbris (Solo AI-Agent)",
+      description: "Lättgående slup för snabb prototyping av lokala LLM-verktyg och skript.",
+      hullDesignation: "SLUP-01",
+      status: "building" as const,
+      cargo: ["FastAPI", "React", "Ollama", "Tailwind CSS"],
+      crewStationLead: "Erik (Skeppare)",
+      crewRolesNeeded: ["Skotgast (Fullstack)"],
+      crewCount: 1,
+    },
+    schooner: {
+      id: "showcase-schooner",
+      type: "schooner" as const,
+      name: "Kustbåten Borealis (Teamprojekt)",
+      description: "Öppen AI-agent för svensk lagtolkning och myndighetsdata. Byggs i gemensamt team.",
+      hullDesignation: "SKONARE-02",
+      status: "building" as const,
+      cargo: ["Next.js 15", "PyTorch", "Tailwind CSS", "FastAPI", "VectorDB"],
+      crewStationLead: "Erik (Skeppare)",
+      crewRolesNeeded: ["Rorsman (Frontend UI)", "Maskinist (LLM Pipeline)"],
+      crewCount: 3,
+    },
+    galleon: {
+      id: "showcase-galleon",
+      type: "galleon" as const,
+      name: "S/Y Kronan (Community Flaggskepp)",
+      description: "Storskalig svensk öppen AI-infrastruktur och distribuerad klusterkoordinering.",
+      hullDesignation: "GALEON-01",
+      status: "shipped" as const,
+      cargo: ["Rust", "Kubernetes", "PyTorch", "Wasm", "gRPC", "Next.js"],
+      crewStationLead: "Erik (Flaggkapten)",
+      crewRolesNeeded: ["Navigatör (Distributed Systems)", "Kvartersman (DevOps)", "Segelmakare (UI/UX)"],
+      crewCount: 6,
+    },
+  };
+
   return (
     <div className="relative min-h-screen bg-[#070b12] text-slate-100 overflow-x-hidden selection:bg-emerald-500/30 selection:text-emerald-300">
       {/* 3D Ocean Canvas Background */}
@@ -194,56 +235,98 @@ export default function HomePage() {
         </motion.div>
       </section>
 
-      {/* The Metaphor: How the Shipyard Works */}
+      {/* The Metaphor: How the Shipyard Works (Asymmetric Connected Pipeline) */}
       <section className="relative z-10 py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="text-xs uppercase tracking-widest text-emerald-400 font-bold mb-2">
-            Hur Varvet Fungerar
-          </h2>
-          <p className="text-2xl sm:text-3xl font-extrabold text-white">
-            Från anonym i Discord till skeppsbyggare
-          </p>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400 mb-2">
+              <Compass className="h-3.5 w-3.5" />
+              <span>Resan genom Varvet</span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Från anonym i chatten till sjösatt byggare
+            </h2>
+            <p className="text-sm text-slate-400 mt-2 max-w-xl">
+              Ett gemensamt arbetsflöde designat för att sänka tröskeln för samarbete, från första Discord-inloggning till fullt certifierat projekt.
+            </p>
+          </div>
+          <div className="font-mono text-xs text-slate-500 hidden md:block">
+            3 FASER • STRIKT OPT-IN • 100% KOD
+          </div>
         </div>
 
+        {/* Continuous Process Pipeline with Connecting Rails */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-3xl border border-slate-800/80 bg-gradient-to-b from-[#0c121e]/90 to-[#070b12] p-8 shadow-sm space-y-4">
-            <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <Anchor className="h-6 w-6" />
+          {/* Step 1 */}
+          <div className="relative rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#0c1422] to-[#070b12] p-8 shadow-sm hover:border-emerald-500/40 transition-all flex flex-col justify-between group">
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <span className="font-mono text-3xl font-black text-emerald-400/40 group-hover:text-emerald-400 transition-colors">
+                  01
+                </span>
+                <div className="h-10 w-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                  <Anchor className="h-5 w-5" />
+                </div>
+              </div>
+              <h3 className="text-lg font-bold text-white mb-2">Mönstra på (Opt-in)</h3>
+              <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                Logga in med Discord på 15 sekunder. Välj dina tekniska färdigheter (Rust, Next.js, PyTorch) och slå på &quot;Öppen för samarbete&quot;. Inga profiler skapas automatiskt.
+              </p>
             </div>
-            <h3 className="text-lg font-bold text-white">1. Lägg till dina verktyg</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Logga in med Discord på 10 sekunder. Välj dina teknikområden (Rust, Next.js, Figma) 
-              och slå på &quot;Öppen för samarbete&quot;. Dina roller synkas direkt i Discordservrarna.
-            </p>
+            <div className="pt-4 border-t border-slate-800/80 font-mono text-[11px] text-emerald-300 flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span>Synkas direkt med Discord-roller</span>
+            </div>
           </div>
 
-          <div className="rounded-3xl border border-slate-800/80 bg-gradient-to-b from-[#0c121e]/90 to-[#070b12] p-8 shadow-sm space-y-4">
-            <div className="h-12 w-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-              <Users className="h-6 w-6" />
+          {/* Step 2 */}
+          <div className="relative rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#0c1422] to-[#070b12] p-8 shadow-sm hover:border-cyan-500/40 transition-all flex flex-col justify-between group">
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <span className="font-mono text-3xl font-black text-cyan-400/40 group-hover:text-cyan-400 transition-colors">
+                  02
+                </span>
+                <div className="h-10 w-10 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                  <Users className="h-5 w-5" />
+                </div>
+              </div>
+              <h3 className="text-lg font-bold text-white mb-2">Matchning & Mönstring</h3>
+              <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                Kör <span className="font-mono text-cyan-300">/hitta rust figma</span> direkt i Discord eller filtrera Varvskatalogen. Hitta lagkamrater med kompletterande roller inför höstens hackathons.
+              </p>
             </div>
-            <h3 className="text-lg font-bold text-white">2. Mönstra på en besättning</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Kör <span className="font-mono text-cyan-300">/hitta rust design</span> direkt i chatten 
-              eller bläddra i Varvskatalogen. Hitta lagkamrater med kompletterande färdigheter 
-              inför höstens hackathons.
-            </p>
+            <div className="pt-4 border-t border-slate-800/80 font-mono text-[11px] text-cyan-300 flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+              <span>Sök i chatten eller på webben</span>
+            </div>
           </div>
 
-          <div className="rounded-3xl border border-slate-800/80 bg-gradient-to-b from-[#0c121e]/90 to-[#070b12] p-8 shadow-sm space-y-4">
-            <div className="h-12 w-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-              <Compass className="h-6 w-6" />
+          {/* Step 3 */}
+          <div className="relative rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#0c1422] to-[#070b12] p-8 shadow-sm hover:border-amber-500/40 transition-all flex flex-col justify-between group">
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <span className="font-mono text-3xl font-black text-amber-400/40 group-hover:text-amber-400 transition-colors">
+                  03
+                </span>
+                <div className="h-10 w-10 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                  <Ship className="h-5 w-5" />
+                </div>
+              </div>
+              <h3 className="text-lg font-bold text-white mb-2">Sjösätt & Bli Sjöduglig</h3>
+              <p className="text-xs text-slate-300 leading-relaxed mb-4">
+                Ett skepp är ditt projekt. När koden levererats lanseras båten och sätter segel över oceanen. Länka tillbaka till OpenSverige för att erhålla det officiella Seaworthy-märket.
+              </p>
             </div>
-            <h3 className="text-lg font-bold text-white">3. Sätt segel (Skeppa!)</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Ett skepp är ett projekt. När koden är färdig och levererad lanseras båten och sätter 
-              segel ut över oceanen. Få märket &quot;Sjöduglig&quot; genom att länka tillbaka till nätverket.
-            </p>
+            <div className="pt-4 border-t border-slate-800/80 font-mono text-[11px] text-amber-300 flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              <span>Officiellt verifieringsmärke</span>
+            </div>
           </div>
         </div>
 
-        {/* Interactive Vessel Blueprint Showcase (State-of-the-Art Frontend Craft) */}
+        {/* Interactive Multi-Class Vessel Blueprint Showcase (State-of-the-Art Frontend Craft) */}
         <div className="mt-12 rounded-3xl border border-cyan-500/30 bg-gradient-to-b from-[#091524] to-[#040a12] p-6 sm:p-8 shadow-2xl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
             <div>
               <span className="font-mono text-xs uppercase tracking-widest text-cyan-400 font-bold">
                 Interaktiv Varvsritning
@@ -252,31 +335,34 @@ export default function HomePage() {
                 Så här ser ditt projekt ut i varvet
               </h3>
               <p className="text-xs text-slate-300 font-sans mt-1">
-                Varje projekt tilldelas en skeppsklass, lastmanifest (teknikstack) och bemanningsstationer.
+                Klicka på en skeppsklass för att se hur tekniska specifikationer och besättningsstationer skalas.
               </p>
             </div>
-            <Link
-              href="/profil/installningar"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 px-4 py-2 font-mono text-xs font-bold text-slate-950 transition-colors btn-tactile"
-            >
-              <span>Bygg ditt skepp i Studion</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+
+            {/* Interactive Vessel Class Segmented Switcher */}
+            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#040c17] p-1 text-xs font-mono">
+              {(["sloop", "schooner", "galleon"] as const).map((cls) => (
+                <button
+                  key={cls}
+                  type="button"
+                  onClick={() => setBlueprintClass(cls)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-lg transition-all cursor-pointer",
+                    blueprintClass === cls
+                      ? "bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-bold shadow-sm"
+                      : "text-slate-400 hover:text-cyan-300 border border-transparent"
+                  )}
+                >
+                  {cls === "sloop" && "⛵ Slup (Solo)"}
+                  {cls === "schooner" && "🛥️ Skonare (Team)"}
+                  {cls === "galleon" && "🚢 Galeon (Flaggskepp)"}
+                </button>
+              ))}
+            </div>
           </div>
 
           <VesselBlueprint
-            vessel={{
-              id: "showcase-schooner",
-              type: "schooner",
-              name: "Kustbåten Borealis (Exempel)",
-              description: "Öppen AI-agent för svensk lagtolkning och myndighetsdata. Byggs i gemensamt team.",
-              hullDesignation: "SKONARE-02",
-              status: "building",
-              cargo: ["Next.js 15", "PyTorch", "Tailwind CSS", "FastAPI", "VectorDB"],
-              crewStationLead: "Erik (Skeppare)",
-              crewRolesNeeded: ["Rorsman (Frontend UI)", "Maskinist (LLM Pipeline)"],
-              crewCount: 3,
-            }}
+            vessel={blueprintPresets[blueprintClass]}
           />
         </div>
       </section>
@@ -300,6 +386,23 @@ export default function HomePage() {
             <span>Se alla {members.length} medlemmar</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
+        </div>
+
+        {/* Live Harbor Activity Log Pulse (Social Proof & Vitality) */}
+        <div className="mb-8 rounded-2xl border border-white/5 bg-[#050b14]/80 p-4 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs font-mono">
+          <div className="flex items-center gap-2 text-cyan-300 min-w-0">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <span className="font-bold text-white uppercase tracking-wider text-[11px] shrink-0">Varvslogg:</span>
+            <span className="text-slate-300 truncate text-[11px]">
+              [10:14] Erik certifierade Sjöduglig-backlänk på erikdev.se • S/Y Polstjärnan redo för mönstring
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4 text-slate-400 shrink-0 text-[11px]">
+            <span>100% Opt-in</span>
+            <span>•</span>
+            <span className="text-emerald-400 font-semibold">GDPR-brandvägg Aktiv</span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

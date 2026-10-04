@@ -16,14 +16,17 @@ import {
   Settings,
   ShieldCheck,
   ExternalLink,
+  Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
+import { CommandPalette } from "@/components/navigation/command-palette";
 
 export function TopNav() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const currentMember = useCommunityStore((state) => state.getCurrentMember());
   const toggleCollaboration = useCommunityStore((state) => state.toggleCollaboration);
   const isRoleSyncing = useCommunityStore((state) => state.isRoleSyncing);
@@ -34,6 +37,23 @@ export function TopNav() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      } else if (
+        e.key === "/" &&
+        !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName || "")
+      ) {
+        e.preventDefault();
+        setCommandOpen(true);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   const navLinks = [
@@ -96,6 +116,20 @@ export function TopNav() {
             );
           })}
         </nav>
+
+        {/* Quick Command Palette Trigger (Keyboard / Fitts Law) */}
+        <button
+          type="button"
+          onClick={() => setCommandOpen(true)}
+          className="hidden lg:flex items-center gap-2 rounded-xl bg-slate-900/80 border border-white/10 px-3 py-1.5 text-xs text-slate-400 hover:text-white hover:border-emerald-500/40 transition-all btn-tactile cursor-pointer"
+          title="Sök i hela varvet (⌘K eller /)"
+        >
+          <Search className="h-3.5 w-3.5 text-emerald-400" />
+          <span>Snabbkommando...</span>
+          <kbd className="font-mono text-[10px] bg-slate-800 border border-slate-700 px-1 py-0.2 rounded text-slate-400">
+            ⌘K
+          </kbd>
+        </button>
 
         {/* User Identity & Quick Status Controls */}
         <div className="hidden sm:flex items-center gap-3">
@@ -258,6 +292,12 @@ export function TopNav() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Global Command Palette (⌘K) */}
+      <CommandPalette
+        isOpen={commandOpen}
+        onClose={() => setCommandOpen(false)}
+      />
     </header>
   );
 }

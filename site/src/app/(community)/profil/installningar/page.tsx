@@ -158,10 +158,61 @@ export default function ProfilInstallningarPage() {
     router.push("/medlemmar");
   };
 
+  // Completion metrics (Zeigarnik Effect & Goal-Gradient Effect)
+  const completionItems = [
+    {
+      id: "discord",
+      label: "Discord-konto anslutet",
+      targetId: "sektion-identitet",
+      isComplete: Boolean(currentMember.discordUserId),
+      points: 20,
+    },
+    {
+      id: "bio",
+      label: "Rubrik & biografi ifylld",
+      targetId: "sektion-identitet",
+      isComplete: Boolean(headline.trim() && bio.trim()),
+      points: 20,
+    },
+    {
+      id: "skills",
+      label: "Minst 3 tekniker valda",
+      targetId: "sektion-fardigheter",
+      isComplete: skills.length >= 3,
+      points: 20,
+    },
+    {
+      id: "vessel",
+      label: "Skepp/Projekt i docka",
+      targetId: "sektion-skepp",
+      isComplete: Boolean(vesselName.trim() && vesselDescription.trim()),
+      points: 20,
+    },
+    {
+      id: "backlink",
+      label: "Sjöduglig-backlänk verifierad",
+      targetId: "sektion-radar",
+      isComplete: Boolean(currentMember.hasVerifiedBacklink),
+      points: 20,
+    },
+  ];
+
+  const seaworthinessScore = completionItems.reduce(
+    (acc, item) => (item.isComplete ? acc + item.points : acc),
+    0
+  );
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <div className="relative min-h-screen py-10 pb-36 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
       {/* Studio Header */}
-      <div className="mb-8 pb-6 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="mb-6 pb-6 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400 mb-2">
             <Anchor className="h-3.5 w-3.5" />
@@ -193,9 +244,117 @@ export default function ProfilInstallningarPage() {
         </div>
       </div>
 
+      {/* Seaworthiness Meter Card (Zeigarnik Effect & Goal Gradient) */}
+      <div className="mb-6 rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/30 via-[#0c121e] to-emerald-950/20 p-5 shadow-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+              <Compass className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs uppercase tracking-wider text-cyan-400 font-bold">
+                  Sjöduglighetsmätare
+                </span>
+                <span className="rounded-full bg-cyan-500/20 border border-cyan-500/40 px-2 py-0.5 text-xs font-mono font-bold text-cyan-300">
+                  {seaworthinessScore}% Sjöduglig
+                </span>
+              </div>
+              <p className="text-xs text-slate-300 mt-0.5">
+                {seaworthinessScore === 100
+                  ? "Skeppet är fullt riggat och redo för vilken ocean som helst!"
+                  : seaworthinessScore >= 80
+                  ? "Sjösättningsklar! Nästan alla moduler är besiktade."
+                  : "Under konstruktion i torrdockan — slutför stegen nedan för bästa matchning."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Progress Bar Track */}
+        <div className="h-2 w-full rounded-full bg-slate-800/80 overflow-hidden mb-3">
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${seaworthinessScore}%` }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="h-full bg-gradient-to-r from-cyan-500 via-teal-400 to-emerald-400 shadow-[0_0_12px_rgba(45,212,191,0.5)]"
+          />
+        </div>
+
+        {/* Milestone Checklist Chips */}
+        <div className="flex flex-wrap gap-2 pt-1">
+          {completionItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => scrollToSection(item.targetId)}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer",
+                item.isComplete
+                  ? "bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-950/60"
+                  : "bg-slate-900/60 border border-slate-700/60 text-slate-400 hover:border-slate-500 hover:text-slate-200"
+              )}
+            >
+              {item.isComplete ? (
+                <CheckCircle2 className="h-3 w-3 text-emerald-400 shrink-0" />
+              ) : (
+                <span className="h-2 w-2 rounded-full bg-slate-600 shrink-0" />
+              )}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Sticky Section Navigation Rail (Jakob's & Fitts's Law) */}
+      <div className="sticky top-16 z-20 -mx-4 sm:mx-0 px-4 sm:px-0 py-2 bg-[#070b14]/90 backdrop-blur-md border-b border-white/[0.06] mb-6 overflow-x-auto flex items-center gap-2 no-scrollbar">
+        <button
+          type="button"
+          onClick={() => scrollToSection("sektion-identitet")}
+          className="rounded-lg bg-slate-800/60 hover:bg-slate-700/80 px-2.5 py-1 text-[11px] font-mono font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap"
+        >
+          1. Identitet
+        </button>
+        <button
+          type="button"
+          onClick={() => scrollToSection("sektion-fardigheter")}
+          className="rounded-lg bg-slate-800/60 hover:bg-slate-700/80 px-2.5 py-1 text-[11px] font-mono font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap"
+        >
+          2. Färdigheter
+        </button>
+        <button
+          type="button"
+          onClick={() => scrollToSection("sektion-skepp")}
+          className="rounded-lg bg-slate-800/60 hover:bg-slate-700/80 px-2.5 py-1 text-[11px] font-mono font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap"
+        >
+          3. Skepp i Docka
+        </button>
+        <button
+          type="button"
+          onClick={() => scrollToSection("sektion-radar")}
+          className="rounded-lg bg-slate-800/60 hover:bg-slate-700/80 px-2.5 py-1 text-[11px] font-mono font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap"
+        >
+          4. Sjöduglig-Radar
+        </button>
+        <button
+          type="button"
+          onClick={() => scrollToSection("sektion-synlighet")}
+          className="rounded-lg bg-slate-800/60 hover:bg-slate-700/80 px-2.5 py-1 text-[11px] font-mono font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap"
+        >
+          5. Synlighet
+        </button>
+        <button
+          type="button"
+          onClick={() => scrollToSection("sektion-gdpr")}
+          className="rounded-lg bg-slate-800/60 hover:bg-slate-700/80 px-2.5 py-1 text-[11px] font-mono font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap"
+        >
+          6. GDPR Integritet
+        </button>
+      </div>
+
       <form onSubmit={handleSaveProfile} className="space-y-8">
         {/* Section 1: Discord Identity & Collaboration Toggle */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0c121e] p-6 shadow-sm">
+        <div id="sektion-identitet" className="rounded-2xl border border-slate-800 bg-[#0c121e] p-6 shadow-sm scroll-mt-28">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-slate-800/80">
             <div className="flex items-center gap-4">
               <img
@@ -306,7 +465,7 @@ export default function ProfilInstallningarPage() {
         </div>
 
         {/* Section 2: Skills & Competencies */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0c121e] p-6 shadow-sm">
+        <div id="sektion-fardigheter" className="rounded-2xl border border-slate-800 bg-[#0c121e] p-6 shadow-sm scroll-mt-28">
           <h2 className="text-base font-bold text-white mb-1">
             Kompetenser & Teknikområden
           </h2>
@@ -418,7 +577,7 @@ export default function ProfilInstallningarPage() {
         </div>
 
         {/* Section 4: The Vessel Builder (A Boat is a Project!) */}
-        <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/20 via-[#0c121e] to-[#070b12] p-6 shadow-sm">
+        <div id="sektion-skepp" className="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/20 via-[#0c121e] to-[#070b12] p-6 shadow-sm scroll-mt-28">
           <div className="flex items-center justify-between gap-4 mb-2">
             <div className="flex items-center gap-2 text-cyan-300 font-bold text-base">
               <Ship className="h-5 w-5 text-cyan-400" />
@@ -505,7 +664,7 @@ export default function ProfilInstallningarPage() {
         </div>
 
         {/* Section 5: Links & Backlink Verification */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0c121e] p-6 shadow-sm">
+        <div id="sektion-radar" className="rounded-2xl border border-slate-800 bg-[#0c121e] p-6 shadow-sm scroll-mt-28">
           <h2 className="text-base font-bold text-white mb-1">
             Länkar & &quot;Sjöduglig&quot; Backlink
           </h2>
@@ -581,7 +740,7 @@ export default function ProfilInstallningarPage() {
         </div>
 
         {/* Section 6: Visibility Settings */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0c121e] p-6 shadow-sm">
+        <div id="sektion-synlighet" className="rounded-2xl border border-slate-800 bg-[#0c121e] p-6 shadow-sm scroll-mt-28">
           <h2 className="text-base font-bold text-white mb-1">
             Synlighetsinställningar
           </h2>
@@ -669,7 +828,7 @@ export default function ProfilInstallningarPage() {
         </div>
 
         {/* Section 8: GDPR Privacy Center (Data Portability & Erasure) */}
-        <div className="rounded-2xl border border-rose-900/30 bg-rose-950/10 p-6 shadow-sm">
+        <div id="sektion-gdpr" className="rounded-2xl border border-rose-900/30 bg-rose-950/10 p-6 shadow-sm scroll-mt-28">
           <div className="flex items-center gap-2 text-rose-400 font-bold text-base mb-1">
             <ShieldCheck className="h-5 w-5" />
             <span>GDPR Integritetscenter & Dina Rättigheter</span>
