@@ -22,6 +22,8 @@ import {
 import { GithubIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
+import { VesselBlueprint } from "@/components/vessel/vessel-blueprint";
+import { SeaworthySeal } from "@/components/vessel/seaworthy-seal";
 
 export default function MemberProfilePage({
   params,
@@ -180,13 +182,14 @@ export default function MemberProfilePage({
                 >
                   <Globe className="h-3.5 w-3.5" />
                   <span>{new URL(member.websiteUrl).hostname}</span>
-                  {member.hasVerifiedBacklink && (
-                    <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.2 text-[10px] text-emerald-400 font-bold flex items-center gap-0.5">
-                      <CheckCircle2 className="h-3 w-3" />
-                      <span>Sjöduglig</span>
-                    </span>
-                  )}
                 </a>
+                {member.hasVerifiedBacklink && (
+                  <SeaworthySeal
+                    memberDisplayName={member.displayName}
+                    websiteUrl={member.websiteUrl}
+                    size="sm"
+                  />
+                )}
               </>
             )}
 
@@ -220,54 +223,23 @@ export default function MemberProfilePage({
                 </p>
               </div>
 
-              {/* Active Vessel / Boat in Dry Dock */}
+              {/* Active Vessel Technical Blueprint (State-of-the-Art Frontend Craft) */}
               {member.activeVessel && (
-                <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/20 via-slate-900 to-[#070b12] p-5 shadow-inner">
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <div className="flex items-center gap-2 text-cyan-300 font-bold text-sm">
-                      <Ship className="h-4 w-4" />
-                      <span>Aktivt skepp i varvet</span>
-                    </div>
-
-                    <span
-                      className={cn(
-                        "rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider border",
-                        member.activeVessel.status === "shipped"
-                          ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
-                          : "bg-cyan-500/20 border-cyan-500/40 text-cyan-300"
-                      )}
-                    >
-                      {member.activeVessel.status === "shipped"
-                        ? "Satt segel (Lanserat)"
-                        : "Under konstruktion"}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
+                      Skepp i Torrdocka / Till Sjöss
+                    </h2>
+                    <span className="font-mono text-xs text-cyan-400">
+                      {member.activeVessel.hullDesignation || "VARV-01"}
                     </span>
                   </div>
-
-                  <h3 className="text-lg font-bold text-white mt-1">
-                    {member.activeVessel.name}
-                  </h3>
-                  <p className="text-sm text-slate-300 mt-1 leading-relaxed">
-                    {member.activeVessel.description}
-                  </p>
-
-                  {member.activeVessel.crewRolesNeeded &&
-                    member.activeVessel.crewRolesNeeded.length > 0 && (
-                      <div className="mt-4 pt-3 border-t border-cyan-900/40">
-                        <p className="text-xs font-semibold text-cyan-300 mb-2">
-                          Söker besättning till detta skepp:
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {member.activeVessel.crewRolesNeeded.map((role) => (
-                            <span
-                              key={role}
-                              className="rounded-lg bg-cyan-900/40 border border-cyan-500/30 px-2.5 py-1 text-xs text-cyan-200"
-                            >
-                              ⚓ {role}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                  <VesselBlueprint
+                    vessel={member.activeVessel}
+                    onRoleClick={(role) => {
+                      window.open(`https://discord.com/users/${member.discordUserId}`, "_blank");
+                    }}
+                  />
                 </div>
               )}
 

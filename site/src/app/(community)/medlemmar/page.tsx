@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
 import { CANONICAL_SKILLS } from "@/lib/data/community-data";
 import { CollaborationIntent } from "@/types/member";
+import { SeaworthySeal } from "@/components/vessel/seaworthy-seal";
 
 export default function MedlemmarDirectoryPage() {
   const members = useCommunityStore((state) => state.members);
@@ -235,7 +236,7 @@ export default function MedlemmarDirectoryPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
-              className="group relative flex flex-col justify-between rounded-2xl border border-slate-800/80 bg-gradient-to-b from-[#0c121e]/90 to-[#070b12] p-5 shadow-sm hover:border-slate-700 hover:shadow-xl hover:shadow-emerald-500/5 transition-all"
+              className="group relative flex flex-col justify-between rounded-2xl border border-cyan-500/20 card-glass-nautical p-5 shadow-lg hover:border-cyan-500/50 hover:shadow-cyan-950/30 transition-all duration-150"
             >
               <div>
                 {/* Member Header */}
@@ -276,6 +277,14 @@ export default function MedlemmarDirectoryPage() {
                       </p>
                     </div>
                   </div>
+
+                  {member.hasVerifiedBacklink && (
+                    <SeaworthySeal
+                      memberDisplayName={member.displayName}
+                      websiteUrl={member.websiteUrl}
+                      size="sm"
+                    />
+                  )}
                 </div>
 
                 {/* Headline */}
@@ -388,7 +397,7 @@ export default function MedlemmarDirectoryPage() {
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/u/${member.discordUsername}`}
-                    className="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 font-medium text-slate-200 transition-colors text-xs"
+                    className="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 font-medium text-slate-200 transition-colors text-xs btn-tactile"
                   >
                     Se profil
                   </Link>
@@ -397,7 +406,7 @@ export default function MedlemmarDirectoryPage() {
                     href={`https://discord.com/users/${member.discordUserId}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 font-semibold transition-colors text-xs"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 font-semibold transition-colors text-xs btn-tactile"
                     title="Skicka meddelande i Discord"
                   >
                     <MessageSquare className="h-3.5 w-3.5" />

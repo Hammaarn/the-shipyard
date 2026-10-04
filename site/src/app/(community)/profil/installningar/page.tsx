@@ -27,6 +27,8 @@ import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
 import { CANONICAL_SKILLS } from "@/lib/data/community-data";
 import { CollaborationIntent, ProfileVisibility, VesselType } from "@/types/member";
+import { VesselBlueprint } from "@/components/vessel/vessel-blueprint";
+import { SonarRadar } from "@/components/vessel/sonar-radar";
 
 export default function ProfilInstallningarPage() {
   const router = useRouter();
@@ -467,6 +469,27 @@ export default function ProfilInstallningarPage() {
                 className="w-full rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none"
               />
             </div>
+
+            {/* Live Interactive Blueprint Preview (State-of-the-Art Frontend Craft) */}
+            <div className="sm:col-span-3 mt-2 pt-4 border-t border-cyan-900/40">
+              <span className="block text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-bold mb-2">
+                Realtidsförhandsvisning av Varvsritning:
+              </span>
+              <VesselBlueprint
+                vessel={{
+                  id: currentMember.activeVessel?.id || "preview-vessel",
+                  name: vesselName.trim() || "Namnlöst Skepp",
+                  type: vesselType,
+                  description: vesselDescription.trim() || "Ingen projektbeskrivning angiven än.",
+                  hullDesignation: currentMember.activeVessel?.hullDesignation || "DOCKA-01",
+                  status: currentMember.activeVessel?.status || "building",
+                  cargo: skills.length > 0 ? skills : ["Ingen last lastad"],
+                  crewStationLead: `${displayName || currentMember.displayName} (Skeppare)`,
+                  crewRolesNeeded: currentMember.activeVessel?.crewRolesNeeded || ["Rorsman", "Maskinist"],
+                  crewCount: currentMember.activeVessel?.crewCount || 1,
+                }}
+              />
+            </div>
           </div>
         </div>
 
@@ -527,22 +550,20 @@ export default function ProfilInstallningarPage() {
                 type="button"
                 onClick={handleTestBacklink}
                 disabled={isVerifyingBacklink}
-                className="rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 whitespace-nowrap"
+                className="rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3.5 py-2 text-xs font-semibold transition-colors disabled:opacity-50 whitespace-nowrap btn-tactile"
               >
                 {isVerifyingBacklink ? "Undersöker sajt..." : "Testa backlänk nu"}
               </button>
             </div>
 
-            {backlinkResult && (
-              <div
-                className={cn(
-                  "sm:col-span-2 p-3 rounded-xl text-xs font-medium border",
-                  backlinkResult.success
-                    ? "bg-emerald-950/30 border-emerald-500/40 text-emerald-300"
-                    : "bg-rose-950/30 border-rose-500/40 text-rose-300"
-                )}
-              >
-                {backlinkResult.message}
+            {/* Radar Sonar Visualizer (State-of-the-Art Frontend Craft) */}
+            {(isVerifyingBacklink || backlinkResult) && (
+              <div className="sm:col-span-2 mt-2">
+                <SonarRadar
+                  isScanning={isVerifyingBacklink}
+                  isVerified={backlinkResult?.success}
+                  error={backlinkResult && !backlinkResult.success ? backlinkResult.message : null}
+                />
               </div>
             )}
           </div>

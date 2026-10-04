@@ -203,7 +203,7 @@ export default function HackathonsPage() {
           {filteredTeams.map((team) => (
             <div
               key={team.id}
-              className="rounded-2xl border border-slate-800/80 bg-[#0c121e] p-6 shadow-md flex flex-col justify-between"
+              className="rounded-2xl border border-cyan-500/20 card-glass-nautical p-6 shadow-xl flex flex-col justify-between hover:border-cyan-500/40 transition-all duration-150"
             >
               <div>
                 {/* Header */}
@@ -293,7 +293,7 @@ export default function HackathonsPage() {
                                   joinTeamRole(team.id, role.id, currentMember.id);
                                 }
                               }}
-                              className="rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 font-semibold text-xs transition-colors whitespace-nowrap"
+                              className="rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 font-semibold text-xs transition-colors whitespace-nowrap btn-tactile"
                             >
                               Mönstra på
                             </button>

@@ -23,6 +23,7 @@ import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
 import { CANONICAL_SKILLS } from "@/lib/data/community-data";
+import { VesselBlueprint } from "@/components/vessel/vessel-blueprint";
 
 // Dynamic import with ssr: false — WebGL Canvas mounts client-side only
 const OceanCanvas = dynamic(
@@ -138,7 +139,7 @@ export default function HomePage() {
               <Link
                 key={skill}
                 href={`/medlemmar?q=${encodeURIComponent(skill)}`}
-                className="rounded-lg bg-slate-900/80 border border-slate-800 px-2.5 py-1 text-slate-300 hover:border-emerald-500/40 hover:text-emerald-300 transition-all backdrop-blur-sm"
+                className="rounded-lg bg-slate-900/80 border border-slate-800 px-2.5 py-1 text-slate-300 hover:border-emerald-500/40 hover:text-emerald-300 transition-all backdrop-blur-sm btn-tactile"
               >
                 {skill}
               </Link>
@@ -146,12 +147,46 @@ export default function HomePage() {
           </div>
         </motion.div>
 
+        {/* Archipelagic Sensor Telemetry Ticker (State-of-the-Art Frontend Craft) */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.35 }}
+          className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-xl border border-cyan-500/20 bg-[#040d18]/70 px-4 py-1.5 font-mono text-[11px] text-cyan-300/80 backdrop-blur-md shadow-sm"
+        >
+          <span className="flex items-center gap-1 text-cyan-200">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span>STOCKHOLMS SKÄRGÅRD 59°19&apos;N 18°04&apos;E</span>
+          </span>
+          <span className="text-cyan-600 hidden sm:inline">•</span>
+          <span>TIDVATTEN: +12 CM</span>
+          <span className="text-cyan-600 hidden sm:inline">•</span>
+          <span>VATTENTEMP: 14°C</span>
+          <span className="text-cyan-600 hidden sm:inline">•</span>
+          <span>VIND: NO 4.2 M/S</span>
+          <span className="text-cyan-600 hidden sm:inline">•</span>
+          <span className="text-emerald-400 font-bold">VARVET ÖPPET</span>
+        </motion.div>
+
+        {/* Fleet Readiness Counter */}
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px]">
+          <span className="rounded-full bg-slate-900/80 border border-slate-800 px-3 py-1 text-slate-300">
+            ⛵ <strong className="text-white">12 Slupar</strong> i dockan
+          </span>
+          <span className="rounded-full bg-slate-900/80 border border-slate-800 px-3 py-1 text-slate-300">
+            🛥️ <strong className="text-white">5 Skonare</strong> till sjöss
+          </span>
+          <span className="rounded-full bg-slate-900/80 border border-slate-800 px-3 py-1 text-slate-300">
+            🚢 <strong className="text-white">2 Galeoner</strong> under kölsträckning
+          </span>
+        </div>
+
         {/* Live Shipped Vessel Ticker */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.4 }}
-          className="mt-14 inline-flex items-center gap-3 rounded-full border border-cyan-500/30 bg-cyan-950/30 px-5 py-2 text-xs text-cyan-200 backdrop-blur-md shadow-inner"
+          className="mt-6 inline-flex items-center gap-3 rounded-full border border-cyan-500/30 bg-cyan-950/30 px-5 py-2 text-xs text-cyan-200 backdrop-blur-md shadow-inner"
         >
           <Ship className="h-4 w-4 text-cyan-400 animate-bounce" />
           <span className="font-semibold text-white">Sjösatta skepp:</span>
@@ -204,6 +239,45 @@ export default function HomePage() {
               segel ut över oceanen. Få märket &quot;Sjöduglig&quot; genom att länka tillbaka till nätverket.
             </p>
           </div>
+        </div>
+
+        {/* Interactive Vessel Blueprint Showcase (State-of-the-Art Frontend Craft) */}
+        <div className="mt-12 rounded-3xl border border-cyan-500/30 bg-gradient-to-b from-[#091524] to-[#040a12] p-6 sm:p-8 shadow-2xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <span className="font-mono text-xs uppercase tracking-widest text-cyan-400 font-bold">
+                Interaktiv Varvsritning
+              </span>
+              <h3 className="text-xl sm:text-2xl font-bold text-white mt-0.5">
+                Så här ser ditt projekt ut i varvet
+              </h3>
+              <p className="text-xs text-slate-300 font-sans mt-1">
+                Varje projekt tilldelas en skeppsklass, lastmanifest (teknikstack) och bemanningsstationer.
+              </p>
+            </div>
+            <Link
+              href="/profil/installningar"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 px-4 py-2 font-mono text-xs font-bold text-slate-950 transition-colors btn-tactile"
+            >
+              <span>Bygg ditt skepp i Studion</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <VesselBlueprint
+            vessel={{
+              id: "showcase-schooner",
+              type: "schooner",
+              name: "Kustbåten Borealis (Exempel)",
+              description: "Öppen AI-agent för svensk lagtolkning och myndighetsdata. Byggs i gemensamt team.",
+              hullDesignation: "SKONARE-02",
+              status: "building",
+              cargo: ["Next.js 15", "PyTorch", "Tailwind CSS", "FastAPI", "VectorDB"],
+              crewStationLead: "Erik (Skeppare)",
+              crewRolesNeeded: ["Rorsman (Frontend UI)", "Maskinist (LLM Pipeline)"],
+              crewCount: 3,
+            }}
+          />
         </div>
       </section>
 

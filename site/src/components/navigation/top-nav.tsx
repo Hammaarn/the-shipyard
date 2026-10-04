@@ -107,7 +107,7 @@ export function TopNav() {
                 onClick={() => toggleCollaboration(currentMember.id)}
                 title="Klicka för att växla samarbetsstatus och synka Discord-roller"
                 className={cn(
-                  "group flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all border",
+                  "group flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all border btn-tactile",
                   currentMember.isOpenForCollaboration
                     ? "bg-emerald-950/40 border-emerald-500/30 text-emerald-300 hover:bg-emerald-900/50 shadow-sm shadow-emerald-500/10"
                     : "bg-slate-900/80 border-slate-800 text-slate-400 hover:bg-slate-800"
@@ -137,7 +137,7 @@ export function TopNav() {
               <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
                 <Link
                   href={`/u/${currentMember.discordUsername}`}
-                  className="group flex items-center gap-2 rounded-lg p-1 hover:bg-slate-800/40 transition-colors"
+                  className="group flex items-center gap-2 rounded-lg p-1 hover:bg-slate-800/40 transition-colors btn-tactile"
                   title="Gå till din profil"
                 >
                   <img
@@ -157,7 +157,7 @@ export function TopNav() {
 
                 <Link
                   href="/profil/installningar"
-                  className="rounded-lg p-2 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
+                  className="rounded-lg p-2 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors btn-tactile"
                   title="Båtbyggarstudion & Inställningar"
                 >
                   <Settings className="h-4 w-4" />
@@ -171,7 +171,7 @@ export function TopNav() {
             href="https://discord.gg/opensverige"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-lg bg-indigo-600/90 hover:bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-indigo-500/20"
+            className="flex items-center gap-1.5 rounded-lg bg-indigo-600/90 hover:bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-indigo-500/20 btn-tactile"
           >
             <span>Discord</span>
             <ExternalLink className="h-3 w-3 opacity-70" />

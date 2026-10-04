@@ -16,6 +16,9 @@ export interface Vessel {
   type: VesselType;
   status: VesselStatus;
   description: string;
+  hullDesignation?: string;
+  cargo?: string[];
+  crewStationLead?: string;
   repoUrl?: string;
   websiteUrl?: string;
   crewRolesNeeded?: string[];
