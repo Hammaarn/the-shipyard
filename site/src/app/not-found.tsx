@@ -83,45 +83,44 @@ export default function NotFoundPage() {
               {/* Hull */}
               <path
                 d="M40 80 Q100 92 160 80 L150 96 Q100 106 50 96 Z"
-                fill="var(--text-primary)"
-                opacity="0.85"
+                fill="#0b1729"
+                stroke="#38bdf8"
+                strokeWidth="1.5"
               />
               {/* Hull highlight */}
               <path
                 d="M55 84 Q100 90 145 84"
-                stroke="var(--surface)"
+                stroke="#7dd3fc"
                 strokeWidth="1.5"
-                opacity="0.3"
+                opacity="0.45"
               />
               {/* Mast */}
               <line
                 x1="100" y1="80"
                 x2="100" y2="18"
-                stroke="var(--text-primary)"
+                stroke="#cbd5e1"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
               {/* Main sail — billowed slightly to the right (wind from left) */}
               <path
                 d="M100,22 Q128,42 122,74 L100,78 Z"
-                fill="var(--surface)"
-                stroke="var(--border)"
+                fill="rgba(241, 245, 249, 0.9)"
+                stroke="#94a3b8"
                 strokeWidth="1"
-                opacity="0.95"
               />
               {/* Fore sail */}
               <path
                 d="M100,28 Q80,46 84,72 L100,76 Z"
-                fill="var(--surface)"
-                stroke="var(--border)"
+                fill="rgba(226, 232, 240, 0.78)"
+                stroke="#94a3b8"
                 strokeWidth="0.75"
-                opacity="0.8"
               />
               {/* Boom */}
               <line
                 x1="100" y1="74"
                 x2="126" y2="80"
-                stroke="var(--text-primary)"
+                stroke="#94a3b8"
                 strokeWidth="1.5"
                 strokeLinecap="round"
               />
@@ -129,7 +128,7 @@ export default function NotFoundPage() {
               <path
                 d="M100,18 L118,24 L100,30 Z"
                 fill="var(--gold)"
-                opacity="0.9"
+                opacity="0.95"
               />
             </svg>
           </motion.div>

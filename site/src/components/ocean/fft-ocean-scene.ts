@@ -6,25 +6,29 @@ import {
   sampler,
   storage,
   target,
+  type Draw,
   type Gpu,
 } from "vgpu";
 import { sphere } from "vgpu/scene";
+import type { ShippedVessel, VesselType } from "@/types/member";
 
 import bakeShader from "./shaders/bake.wgsl";
 import compositeWgsl from "./shaders/composite.wgsl";
 import fftColWgsl from "./shaders/fft-col.wgsl";
 import fftRowWgsl from "./shaders/fft-row.wgsl";
 import oceanSurfaceWgsl from "./shaders/ocean-surface.wgsl";
+import shipSurfaceWgsl from "./shaders/ship-surface.wgsl";
 import skydomeWgsl from "./shaders/skydome.wgsl";
 import spectrumInitWgsl from "./shaders/spectrum-init.wgsl";
 import spectrumUpdateWgsl from "./shaders/spectrum-update.wgsl";
+import { buildShipMeshSet, type MeshBuffers } from "./ship-mesh";
 
 export const OCEAN_CAMERA = {
-  fov: 46,
+  fov: 44,
   near: 1,
   far: 8000,
-  position: [0, 22, 130] as const,
-  target: [0, 4, 0] as const,
+  position: [0, 17, 118] as const,
+  target: [0, 2.2, 0] as const,
 };
 
 export const DEFAULT_PARAMS = {
@@ -44,6 +48,32 @@ export type OceanParams = typeof DEFAULT_PARAMS;
 type Destroyable = { destroy(): void };
 type Size = readonly [number, number];
 
+export interface ProjectedShipAnchor {
+  id: string;
+  mastX: number;
+  mastY: number;
+  hullX: number;
+  hullY: number;
+  isForeground: boolean;
+  visible: boolean;
+}
+
+interface ShipEntity {
+  vessel: ShippedVessel;
+  solidDraw: Draw;
+  sailsDraw: Draw;
+  laneZ: number;
+  halfSpanX: number;
+  phaseOffset: number;
+  scale: number;
+  draftOffset: number;
+  mastHeightLocal: number;
+  heading: number;
+  hullAccent: [number, number, number];
+  worldX: number;
+  worldZ: number;
+}
+
 const N = 256;
 const COMPLEX_BYTES = N * N * 2 * 4;
 const VEC4_BYTES = N * N * 4 * 4;
@@ -52,6 +82,35 @@ const WORLD_SIZE = 1000;
 const SKY_RADIUS = 6000;
 const DEG = Math.PI / 180;
 const CLEAR = [0.015, 0.02, 0.04, 1] as const;
+
+const LTR_LANES = [
+  { z: 24, halfSpanX: 78, phase: 0.14 },
+  { z: -6, halfSpanX: 96, phase: 0.48 },
+  { z: -34, halfSpanX: 114, phase: 0.81 },
+] as const;
+
+const RTL_LANES = [
+  { z: 52, halfSpanX: 62, phase: 0.36 },
+  { z: 42, halfSpanX: 68, phase: 0.72 },
+] as const;
+
+const CLASS_ACCENT: Record<VesselType, [number, number, number]> = {
+  sloop: [0.22, 0.74, 0.97],
+  schooner: [0.18, 0.82, 0.58],
+  galleon: [0.92, 0.68, 0.24],
+};
+
+const CLASS_SCALE: Record<VesselType, number> = {
+  sloop: 6.4,
+  schooner: 7.6,
+  galleon: 8.8,
+};
+
+const CLASS_MAST_LOCAL: Record<VesselType, number> = {
+  sloop: 2.08,
+  schooner: 2.32,
+  galleon: 2.52,
+};
 
 export function buildOcean(gpu: Gpu, size: Size) {
   const resources = new Set<object>();
@@ -141,6 +200,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
       shader: skydomeWgsl,
       geometry: skyGeometry,
       cull: "front",
+      depth: { write: false, compare: "always" },
       set: { u: skyUniform(identity, [0, 0, 0]) },
     });
     const ocean = draw(gpu, {
@@ -154,6 +214,148 @@ export function buildOcean(gpu: Gpu, size: Size) {
         dispSamp: displacementSampler,
       },
     });
+
+    // Build shared 3D GPU geometries for each vessel hull class once
+    const uploadMesh = (mesh: MeshBuffers, label: string) =>
+      own(
+        geometry(gpu, {
+          label,
+          buffers: [
+            {
+              attributes: {
+                position: "float32x3",
+                normal: "float32x3",
+                color: "float32x3",
+                matInfo: "float32x2",
+              },
+              data: mesh.vertexData as Float32Array<ArrayBuffer>,
+            },
+          ],
+          indices: mesh.indices as Uint32Array<ArrayBuffer>,
+        })
+      );
+
+    const meshSets = {
+      sloop: (() => {
+        const m = buildShipMeshSet("sloop");
+        return {
+          solid: uploadMesh(m.solid, "ship-sloop-solid"),
+          sails: uploadMesh(m.sails, "ship-sloop-sails"),
+        };
+      })(),
+      schooner: (() => {
+        const m = buildShipMeshSet("schooner");
+        return {
+          solid: uploadMesh(m.solid, "ship-schooner-solid"),
+          sails: uploadMesh(m.sails, "ship-schooner-sails"),
+        };
+      })(),
+      galleon: (() => {
+        const m = buildShipMeshSet("galleon");
+        return {
+          solid: uploadMesh(m.solid, "ship-galleon-solid"),
+          sails: uploadMesh(m.sails, "ship-galleon-sails"),
+        };
+      })(),
+    };
+
+    let shipEntities: ShipEntity[] = [];
+
+    function shipUniform(
+      viewProj: Float32Array,
+      camPos: readonly [number, number, number],
+      entity: Pick<
+        ShipEntity,
+        "scale" | "heading" | "hullAccent" | "worldX" | "worldZ" | "draftOffset"
+      >,
+      time: number,
+      sun = sunDir()
+    ) {
+      return {
+        viewProj,
+        camPos,
+        shipScale: entity.scale,
+        sunDir: sun,
+        heading: entity.heading,
+        hullAccent: entity.hullAccent,
+        time,
+        shipXZ: [entity.worldX, entity.worldZ] as const,
+        worldSize: WORLD_SIZE,
+        patchSize: params.patchSize,
+        heightScale: params.heightScale,
+        choppyScale: params.choppyScale,
+        draftOffset: entity.draftOffset,
+        _pad: 0,
+      };
+    }
+
+    function setShips(vessels: readonly ShippedVessel[]) {
+      let ltrCount = 0;
+      let rtlCount = 0;
+      shipEntities = vessels.slice(0, 8).map((vessel) => {
+        const dirRight = vessel.direction !== "right-to-left";
+        const lane = dirRight
+          ? LTR_LANES[ltrCount++ % LTR_LANES.length]
+          : RTL_LANES[rtlCount++ % RTL_LANES.length];
+        const laneZ = lane.z;
+        const halfSpanX = lane.halfSpanX;
+        const heading = dirRight ? -0.14 : Math.PI + 0.14;
+        const scale = CLASS_SCALE[vessel.type] ?? 7.4;
+        const draftOffset = -0.11;
+        const hullAccent = CLASS_ACCENT[vessel.type] ?? [0.2, 0.8, 0.6];
+        const phaseOffset = lane.phase;
+        const geomSet = meshSets[vessel.type] ?? meshSets.schooner;
+
+        const initState = {
+          scale,
+          heading,
+          hullAccent,
+          worldX: 0,
+          worldZ: laneZ,
+          draftOffset,
+        };
+
+        const solidDraw = draw(gpu, {
+          shader: shipSurfaceWgsl,
+          geometry: geomSet.solid,
+          cull: "back",
+          label: `ship-solid-${vessel.id}`,
+          set: {
+            u: shipUniform(identity, [0, 0, 0], initState, 0),
+            disp: displacementTarget,
+            dispSamp: displacementSampler,
+          },
+        });
+
+        const sailsDraw = draw(gpu, {
+          shader: shipSurfaceWgsl,
+          geometry: geomSet.sails,
+          cull: "none",
+          label: `ship-sails-${vessel.id}`,
+          set: {
+            u: shipUniform(identity, [0, 0, 0], initState, 0),
+            disp: displacementTarget,
+            dispSamp: displacementSampler,
+          },
+        });
+
+        return {
+          vessel,
+          solidDraw,
+          sailsDraw,
+          laneZ,
+          halfSpanX,
+          phaseOffset,
+          scale,
+          draftOffset,
+          mastHeightLocal: CLASS_MAST_LOCAL[vessel.type] ?? 2.3,
+          heading,
+          hullAccent,
+          worldX: 0,
+          worldZ: laneZ,
+        };
+      });
+    }
 
     let hdr = own(
       target(gpu, {
@@ -170,6 +372,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
       set: { src: hdr, samp: linearSampler },
     });
     let simTime = 0;
+    let realTime = 0;
     let destroyed = false;
 
     initPass.set({ sim: simUniform(0) });
@@ -182,8 +385,16 @@ export function buildOcean(gpu: Gpu, size: Size) {
       },
       skydome,
       ocean,
+      get shipDraws(): readonly Draw[] {
+        const list: Draw[] = [];
+        for (const s of shipEntities) {
+          list.push(s.solidDraw, s.sailsDraw);
+        }
+        return list;
+      },
       composite,
       clear: CLEAR,
+      setShips,
       rebuildSpectrum() {
         const nextH0 = own(storage(gpu, VEC4_BYTES, "read-write"));
         try {
@@ -200,12 +411,23 @@ export function buildOcean(gpu: Gpu, size: Size) {
         release(previous);
       },
       simulate(dt: number) {
+        realTime += dt;
         simTime += dt * params.timeScale;
         updatePass.set({ sim: simUniform(simTime) });
         updatePass.dispatch(N / 8, N / 8);
         rowPass.dispatch(N, 1);
         colPass.dispatch(N, 1);
         bake.draw(displacementTarget);
+
+        // Advance ship course positions along ocean lanes with synchronized convoy spacing
+        for (const s of shipEntities) {
+          const loopSec = 64;
+          const progress = ((realTime / loopSec) + s.phaseOffset) % 1;
+          const dir = s.vessel.direction !== "right-to-left" ? 1 : -1;
+          const x = dir * (-s.halfSpanX + progress * (s.halfSpanX * 2));
+          s.worldX = x;
+          s.worldZ = s.laneZ + Math.sin(progress * Math.PI * 2) * 2.0;
+        }
       },
       updateCamera(viewProj: Float32Array, camPos: Float32Array) {
         const position: [number, number, number] = [
@@ -216,6 +438,40 @@ export function buildOcean(gpu: Gpu, size: Size) {
         const sun = sunDir();
         skydome.set({ u: skyUniform(viewProj, position, sun) });
         ocean.set({ u: oceanUniform(viewProj, position, sun) });
+
+        for (const s of shipEntities) {
+          const u = shipUniform(viewProj, position, s, realTime, sun);
+          s.solidDraw.set({ u });
+          s.sailsDraw.set({ u });
+        }
+      },
+      projectShipAnchors(
+        viewProj: Float32Array,
+        width: number,
+        height: number
+      ): ProjectedShipAnchor[] {
+        return shipEntities.map((s) => {
+          const mastWorldY = (s.mastHeightLocal + s.draftOffset) * s.scale;
+          const hullWorldY = (0.35 + s.draftOffset) * s.scale;
+
+          const mastProj = projectPoint(viewProj, s.worldX, mastWorldY, s.worldZ, width, height);
+          const hullProj = projectPoint(viewProj, s.worldX, hullWorldY, s.worldZ, width, height);
+
+          return {
+            id: s.vessel.id,
+            mastX: mastProj.x,
+            mastY: mastProj.y,
+            hullX: hullProj.x,
+            hullY: hullProj.y,
+            isForeground: s.laneZ >= 38,
+            visible:
+              mastProj.visible &&
+              mastProj.x >= 48 &&
+              mastProj.x <= width - 48 &&
+              mastProj.y >= 20 &&
+              mastProj.y <= height - 20,
+          };
+        });
       },
       resize(newSize: Size) {
         if (hdr.size[0] === newSize[0] && hdr.size[1] === newSize[1]) return;
@@ -264,6 +520,29 @@ export function buildOcean(gpu: Gpu, size: Size) {
   } catch (error) {
     rethrow(error, () => destroyResources([...resources].reverse()));
   }
+}
+
+function projectPoint(
+  m: Float32Array,
+  wx: number,
+  wy: number,
+  wz: number,
+  width: number,
+  height: number
+) {
+  const cx = m[0] * wx + m[4] * wy + m[8] * wz + m[12];
+  const cy = m[1] * wx + m[5] * wy + m[9] * wz + m[13];
+  const cw = m[3] * wx + m[7] * wy + m[11] * wz + m[15];
+  if (cw <= 0.1) {
+    return { x: -1000, y: -1000, visible: false };
+  }
+  const ndcX = cx / cw;
+  const ndcY = cy / cw;
+  return {
+    x: (ndcX * 0.5 + 0.5) * width,
+    y: (0.5 - ndcY * 0.5) * height,
+    visible: ndcX >= -1.2 && ndcX <= 1.2 && ndcY >= -1.2 && ndcY <= 1.2,
+  };
 }
 
 export type OceanScene = ReturnType<typeof buildOcean>;

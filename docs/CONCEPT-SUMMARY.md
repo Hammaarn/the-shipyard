@@ -1,12 +1,22 @@
-# The Shipyard — Concept Summary
+# The Shipyard — Concept Summary (v1 Historical Archive)
 
-## What Is It?
+> [!NOTE]
+> **Evolution Notice:** This document represents the initial v1 commercial concept (Helios Apps AB / Stripe Connect escrow). The project has since evolved into **v2 (OpenSverige Community Matchmaking)** and **v3 (Scandinavian Developer Marketplace & Sailing Fleet)**.
+> For the current architecture, see:
+> - Root Overview: [`README.md`](../README.md)
+> - Operational Guide: [`CLAUDE.md`](../CLAUDE.md)
+> - v3 Master Blueprint: [`plans/07-marketplace-sailing-fleet-v3.md`](../plans/07-marketplace-sailing-fleet-v3.md)
+> - Session Handoff: [`docs/SESSION-HANDOFF-2026-10-09.md`](./SESSION-HANDOFF-2026-10-09.md)
+
+---
+
+## What Was It (v1 Vision)?
 
 A freelance marketplace for **vibe-coders** (AI-assisted developers). Clients post jobs, verified builders apply, work gets delivered through milestones with secure payments. Think Upwork meets the age of sail.
 
-**Entity:** Helios Apps AB (Sweden)
-**Stack:** Next.js 15, Supabase, Stripe Connect, Vercel
-**URL:** theshipyard.dev (planned)
+**Entity:** Helios Apps AB (Sweden)  
+**Stack:** Next.js 15, Supabase, Stripe Connect, Vercel  
+**URL:** theshipyard.dev (planned)  
 
 ---
 

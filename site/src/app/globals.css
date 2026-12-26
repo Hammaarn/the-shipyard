@@ -23,9 +23,11 @@
   --color-text-secondary: var(--text-secondary);
   --color-text-tertiary: var(--text-tertiary);
 
-  --font-heading: var(--font-heading);
-  --font-body: var(--font-body);
-  --font-mono: var(--font-mono);
+  --font-display: var(--font-next-display), 'Newsreader', Georgia, serif;
+  --font-heading: var(--font-next-body), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: var(--font-next-body), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: var(--font-next-body), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: var(--font-next-mono), 'JetBrains Mono', ui-monospace, monospace;
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
@@ -35,7 +37,7 @@
 
 /* Base reset */
 * {
-  border-color: var(--border);
+  border-color: transparent;
 }
 
 body {
@@ -48,7 +50,11 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 code, pre, kbd {
@@ -164,6 +170,23 @@ body {
 @keyframes sail-left {
   from { transform: translateX(110vw); }
   to   { transform: translateX(-15vw); }
+}
+
+@keyframes sail-ltr {
+  from { transform: translateX(-25vw); }
+  to   { transform: translateX(115vw); }
+}
+
+@keyframes sail-rtl {
+  from { transform: translateX(115vw); }
+  to   { transform: translateX(-25vw); }
+}
+
+@keyframes ship-bobbing {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25%      { transform: translateY(-4px) rotate(-1.2deg); }
+  50%      { transform: translateY(1px) rotate(0.4deg); }
+  75%      { transform: translateY(3px) rotate(1.2deg); }
 }
 
 /* Seagull vertical bob — gentle rise and fall as they glide.

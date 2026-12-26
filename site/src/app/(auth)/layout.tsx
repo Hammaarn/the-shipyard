@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Anchor, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 // What this layout communicates via motion:
@@ -149,61 +149,28 @@ export default function AuthLayout({
             size={15}
             className="transition-transform duration-200 group-hover:-translate-x-0.5"
           />
-          Back to harbor
+          <span>Tillbaka till varvet</span>
         </Link>
       </motion.div>
 
-      {/* ── Auth card ────────────────────────────────────────────────────
-          spring-entrance communicates: "This form has weight. It settled."
-          The slight overshoot (y: -6px at 40%) installs the sense of mass.
-      ─────────────────────────────────────────────────────────────── */}
+      {/* ── Auth card ──────────────────────────────────────────────────── */}
       <motion.div
         className={cn(
-          "relative z-10 w-full max-w-md",
-          "bg-[color:var(--surface)] rounded-[var(--radius-xl)]",
+          "relative z-10 w-full max-w-2xl mt-8",
+          "bg-[color:var(--surface)]/95 backdrop-blur-xl rounded-[var(--radius-xl)]",
           "shadow-[var(--shadow-lg)]",
           "border border-[color:var(--border-subtle)]",
-          "px-8 py-10"
+          "px-6 sm:px-8 py-8"
         )}
-        initial={{ opacity: 0, y: 24, scale: 0.97 }}
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{
-          duration: 0.55,
+          duration: 0.45,
           ease: [0.22, 1, 0.36, 1],
-          delay: 0.1,
+          delay: 0.08,
         }}
       >
-        {/* Branding header */}
-        <motion.div
-          className="flex flex-col items-center gap-3 mb-8"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.22 }}
-        >
-          <div
-            className={cn(
-              "flex items-center justify-center",
-              "w-12 h-12 rounded-[var(--radius-lg)]",
-              "bg-[color:var(--gold-subtle)]",
-              "border border-[color:var(--gold)]/20"
-            )}
-          >
-            <Anchor
-              size={22}
-              className="text-[color:var(--gold)]"
-              strokeWidth={2}
-            />
-          </div>
-
-          <div className="text-center">
-            <p className="text-xs font-semibold tracking-widest uppercase text-[color:var(--text-tertiary)] mb-1">
-              The Shipyard
-            </p>
-            {/* page-level h1 comes from the child page */}
-          </div>
-        </motion.div>
-
-        {/* Child page content (sign-in / sign-up / etc.) */}
+        {/* Child page content */}
         {children}
       </motion.div>
 

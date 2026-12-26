@@ -1,16 +1,49 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { buildOcean, OCEAN_CAMERA } from "./fft-ocean-scene";
+import dynamic from "next/dynamic";
+import type { ShippedVessel } from "@/types/member";
+import {
+  buildOcean,
+  OCEAN_CAMERA,
+  type OceanScene,
+  type ProjectedShipAnchor,
+} from "./fft-ocean-scene";
+
+const WebglHarborFallback = dynamic(
+  () => import("./webgl-harbor-fallback").then((m) => m.WebglHarborFallback),
+  { ssr: false }
+);
 
 interface FftOceanCanvasProps {
   className?: string;
   intensity?: number;
+  vessels?: readonly ShippedVessel[];
+  onAnchorsUpdate?: (anchors: ProjectedShipAnchor[]) => void;
+  onSelectVessel?: (vessel: ShippedVessel) => void;
 }
 
-export function FftOceanCanvas({ className = "", intensity = 0.85 }: FftOceanCanvasProps) {
+export function FftOceanCanvas({
+  className = "",
+  intensity = 0.92,
+  vessels = [],
+  onAnchorsUpdate,
+  onSelectVessel,
+}: FftOceanCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef<OceanScene | null>(null);
+  const vesselsRef = useRef(vessels);
+  const anchorsCallbackRef = useRef(onAnchorsUpdate);
   const [hasWebGpu, setHasWebGpu] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    vesselsRef.current = vessels;
+    sceneRef.current?.setShips(vessels);
+  }, [vessels]);
+
+  useEffect(() => {
+    anchorsCallbackRef.current = onAnchorsUpdate;
+  }, [onAnchorsUpdate]);
 
   useEffect(() => {
     let disposed = false;
@@ -42,6 +75,9 @@ export function FftOceanCanvas({ className = "", intensity = 0.85 }: FftOceanCan
         const canvas = canvasRef.current;
         const output = surface(gpu, canvas, { dpr: [1, 1.5] });
         const scene = buildOcean(gpu, output.size);
+        sceneRef.current = scene;
+        scene.setShips(vesselsRef.current);
+
         const camera = perspectiveCamera({
           ...OCEAN_CAMERA,
           aspect: output.size[0] / output.size[1],
@@ -54,22 +90,22 @@ export function FftOceanCanvas({ className = "", intensity = 0.85 }: FftOceanCan
         };
         const unsubResize = output.onResize(resize);
 
-        // Subtle mouse parallax
         let mouseX = 0;
         let mouseY = 0;
         const handleMouseMove = (e: MouseEvent) => {
           const rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
           const x = (e.clientX - rect.left) / rect.width - 0.5;
           const y = (e.clientY - rect.top) / rect.height - 0.5;
-          mouseX = x * 15;
-          mouseY = y * 5;
+          mouseX = x * 10;
+          mouseY = y * 3.5;
         };
         window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
         const time = clock(gpu);
         const loop = frameLoop(gpu, (currentFrame) => {
           if (disposed || !output || !scene || !camera) return;
-          const dt = time.deltaTime;
+          const dt = Math.min(time.deltaTime, 0.05);
 
           camera.set({
             position: [
@@ -82,11 +118,22 @@ export function FftOceanCanvas({ className = "", intensity = 0.85 }: FftOceanCan
           scene.simulate(dt);
           scene.updateCamera(camera.viewProjection, camera.worldPosition);
 
-          currentFrame.pass({ target: scene.hdr, clear: scene.clear }, (pass) => {
-            pass.draw(scene!.skydome);
-            pass.draw(scene!.ocean);
-          });
+          currentFrame.pass(
+            { target: scene.hdr, clear: scene.clear, clearDepth: 1 },
+            (pass) => {
+              pass.draw(scene.skydome);
+              pass.draw(scene.ocean);
+              for (const shipDraw of scene.shipDraws) {
+                pass.draw(shipDraw);
+              }
+            }
+          );
           currentFrame.pass(output, scene.composite);
+
+          const cssW = canvas.clientWidth || output.size[0];
+          const cssH = canvas.clientHeight || output.size[1];
+          const anchors = scene.projectShipAnchors(camera.viewProjection, cssW, cssH);
+          anchorsCallbackRef.current?.(anchors);
         });
 
         setHasWebGpu(true);
@@ -95,11 +142,12 @@ export function FftOceanCanvas({ className = "", intensity = 0.85 }: FftOceanCan
           window.removeEventListener("mousemove", handleMouseMove);
           unsubResize();
           loop.stop();
+          sceneRef.current = null;
           scene.destroy();
           gpu.dispose();
         };
       } catch (err) {
-        console.warn("WebGPU initialization failed, falling back to ambient canvas:", err);
+        console.warn("WebGPU initialization failed, using WebGL 3D harbor fallback:", err);
         if (!disposed) setHasWebGpu(false);
       }
     }
@@ -113,19 +161,27 @@ export function FftOceanCanvas({ className = "", intensity = 0.85 }: FftOceanCan
   }, []);
 
   return (
-    <div className={`relative h-full w-full overflow-hidden bg-[#04070d] ${className}`}>
-      {/* Real WebGPU Canvas */}
-      <canvas
-        ref={canvasRef}
-        className={`block h-full w-full touch-none transition-opacity duration-1000 ${
-          hasWebGpu ? "opacity-100" : "opacity-0"
-        }`}
-        style={{ opacity: hasWebGpu ? intensity : 0 }}
-      />
+    <div className={`relative h-full w-full overflow-hidden bg-[#050912] ${className}`}>
+      {hasWebGpu === false ? (
+        <WebglHarborFallback
+          vessels={vessels}
+          onAnchorsUpdate={onAnchorsUpdate}
+          onSelectVessel={onSelectVessel}
+        />
+      ) : (
+        <canvas
+          ref={canvasRef}
+          data-renderer={hasWebGpu ? "webgpu" : "initializing"}
+          className={`block h-full w-full touch-none transition-opacity duration-700 ${
+            hasWebGpu ? "opacity-100" : "opacity-0"
+          }`}
+          style={{ opacity: hasWebGpu ? intensity : 0 }}
+        />
+      )}
 
-      {/* Atmospheric Nordic Sky & Ocean Vignette Gradients */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080e] via-transparent to-[#05080e]/80" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-transparent via-[#05080e]/40 to-[#05080e]" />
+      {/* Atmospheric Edge Vignette & Seamless Bedrock Fade */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050912] via-[#050912]/70 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#050912]/55 to-transparent" />
     </div>
   );
 }

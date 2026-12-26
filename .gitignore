@@ -8,9 +8,12 @@ site/.next/
 out/
 site/out/
 
-# TypeScript build cache
+# Vercel & TypeScript build cache
+.vercel
+site/.vercel
 *.tsbuildinfo
 site/tsconfig.tsbuildinfo
+site/next-env.d.ts
 
 # Env files
 .env*.local

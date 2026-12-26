@@ -525,7 +525,7 @@ CREATE TABLE public.member_guild_affiliations (
 ## 12. Detailed 5-Phase Implementation Roadmap
 
 ### Phase 1: Legacy Deconstruction & Parking (Current Sprint)
-- [x] Create [`PARKED_FEATURES.md`](file:///c:/Users/Erik/Documents/AntiGravity%20Projects/the-shipyard/PARKED_FEATURES.md) archiving pirate raid characters, scanner contracts, and 3D harbor assets.
+- [x] Create [`PARKED_FEATURES.md`](../PARKED_FEATURES.md) archiving pirate raid characters, scanner contracts, and 3D harbor assets.
 - [x] Initialize Git repository baseline snapshot.
 - [ ] Prune unused routes: `site/src/app/(scan)/*`, `site/src/app/(client)/*`, `site/src/app/(builder)/*`.
 - [ ] Remove pirate stylesheets (`pirate.css`) and Three.js harbor scenes from active bundle.

@@ -14,9 +14,9 @@ export function Footer() {
               <span>The Shipyard / OpenSverige</span>
             </div>
             <p className="max-w-md text-slate-400 leading-relaxed">
-              Ett gemensamt skeppsvarv för svenska utvecklare och AI-byggare. 
-              Här bygger vi skepp (projekt), mönstrar på som besättning (team), och sätter segel 
-              när koden är redo för världen.
+              Ett gemensamt skeppsvarv för svenska utvecklare och AI-byggare.
+              Matcha komplementär expertis, dela erfarenheter och sätt segel när
+              ert projekt är redo för öppet vatten.
             </p>
             <div className="flex items-center gap-4 pt-2">
               <a
@@ -47,18 +47,23 @@ export function Footer() {
             </p>
             <ul className="space-y-1.5">
               <li>
-                <Link href="/medlemmar" className="hover:text-emerald-400 transition-colors">
-                  Varvskatalogen (Sök kompetens)
+                <Link href="/home" className="hover:text-emerald-400 transition-colors">
+                  Torrdockan (Taktisk översikt)
                 </Link>
               </li>
               <li>
-                <Link href="/hackathons" className="hover:text-emerald-400 transition-colors">
-                  Hackathon-kalender & Lag
+                <Link href="/medlemmar" className="hover:text-emerald-400 transition-colors">
+                  Besättning (Varvskatalogen)
+                </Link>
+              </li>
+              <li>
+                <Link href="/uppdrag" className="hover:text-emerald-400 transition-colors">
+                  Uppdrag & Efterlysningar (Marknaden)
                 </Link>
               </li>
               <li>
                 <Link href="/profil/installningar" className="hover:text-emerald-400 transition-colors">
-                  Båtbyggarstudion
+                  Båtbyggarstudion & Rigging
                 </Link>
               </li>
             </ul>

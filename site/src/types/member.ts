@@ -42,6 +42,10 @@ export interface MemberProfile {
   seeking: CollaborationIntent[];
   offering: string[];
   skills: string[];
+  knowledgeWanted?: string[];
+  exchangeTopics?: string[];
+  commitment?: string;
+  llms?: string[];
   interests: string[];
   
   // Project / Vessel in dry dock
@@ -114,3 +118,62 @@ export interface HackathonTeam {
   discordChannel?: string;
   createdAt: string;
 }
+
+export type MissionCategory = "development" | "ai_agents" | "design" | "code_review" | "co_founder";
+export type MissionType = "request" | "offer" | "team_search";
+export type MissionCompensation =
+  | "bounty"
+  | "revenue_share"
+  | "open_source"
+  | "equity"
+  | "knowledge_swap";
+
+export interface MissionListing {
+  id: string;
+  title: string;
+  description: string;
+  category: MissionCategory;
+  type: MissionType;
+  vesselName?: string;
+  requiredSkills: string[];
+  targetLlms: string[];
+  compensation: MissionCompensation;
+  compensationDetails?: string;
+  authorId: string;
+  authorName: string;
+  authorDiscord: string;
+  authorAvatar: string;
+  status: "open" | "in_progress" | "completed";
+  applicantsCount: number;
+  createdAt: string;
+}
+
+export interface ShippedVessel {
+  id: string;
+  name: string;
+  type: VesselType;
+  description: string;
+  stack: string[];
+  llmsUsed: string[];
+  authorName: string;
+  shippedAgo: string;
+  direction: "left-to-right" | "right-to-left";
+  speedSeconds: number;
+  verticalPercent: number;
+}
+
+export type MatchConnectionMode = "co_founder" | "knowledge_swap" | "crew" | "mentor";
+
+export interface MatchConnection {
+  id: string;
+  targetMemberId: string;
+  targetMemberName: string;
+  targetDiscord: string;
+  missionId?: string;
+  offeredSkills: string[];
+  requestedSkills: string[];
+  mode: MatchConnectionMode;
+  note: string;
+  createdAt: string;
+}
+

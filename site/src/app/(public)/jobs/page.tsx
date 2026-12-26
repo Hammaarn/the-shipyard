@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function JobsRedirect() {
-  redirect("/hackathons");
+  redirect("/uppdrag");
 }

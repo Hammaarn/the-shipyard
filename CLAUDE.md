@@ -1,40 +1,42 @@
-# The Shipyard — OpenSverige Matchmaking & Member Profiles (v2)
+# The Shipyard — Architecture & Engineering Guide
 
-Community matchmaking, member profiles, and hackathon crew builder for the Swedish developer ecosystem (OpenSverige).
-Operated in partnership with non-profit community associations.
+Community matchmaking, builder harbor, and 3D WebGPU showcase for **OpenSverige** (`site/` Next.js 16 App Router workspace).
 
-## The Core Metaphor & Theme
-- **The Shipyard (Varvet):** The harbor where AI builders gather to build and assist each other on projects.
-- **A Boat is a Project (Skeppet):** Every project or hackathon build is a vessel in the dry dock being assembled.
-- **Crew (Besättningen):** Builders finding their teammates (frontend, backend, design, AI/systems).
-- **Setting Sail (Sätt segel!):** When a project is completed and shipped, the vessel launches and sets sail across the ocean.
-- **Vibe:** Clean, vibrant, warm Scandinavian maritime craft with delightful, memorable nautical micro-interactions.
+---
 
-## Stack & Design Arsenal
-- **Framework:** Next.js 15/16 (App Router), React 19, TypeScript strict
-- **Styling & Kinetic UI:** Tailwind CSS v4, Motion (motion.dev), ReactBits (reactbits.dev), KokonutUI (kokonutui.com), 21st.dev
-- **Primitives & Components:** shadcn/ui (ui.shadcn.com), Radix UI (radix-ui.com), Tabler Icons (tabler.io/icons), Uiverse (uiverse.io)
-- **3D & Water Engine:** vgpu.sh (WebGPU inverse FFT volumetric water & particle waves), Three.js / R3F fallback, Meshy AI (meshy.ai) 3D vessel models
-- **Database & Auth:** PostgreSQL (Supabase / Postgres), Discord OAuth2 + Discord Bot Interactions API
-- **MCP Tooling:** vgpu MCP configured in `mcp_config.json` for WebGPU docs and verified shader examples
+## 1. Typography & Visual Direction
+- **Fonts:** Editorial serif `Newsreader` (`.font-display`) for monumental display headings, `Plus Jakarta Sans` (`--font-heading` & `--font-body`) for clean scannable headings and body text, and `JetBrains Mono` (`--font-mono`) for telemetry, coordinates, and model tags.
+- **Palette (`site/src/styles/tokens.css`):** Tinted midnight void (`#050912` / `#0a1120`), brass gold (`#d49b35`), fjord emerald (`#10b981`), and ocean cyan (`#0ea5e9`).
 
-## Strategic Pillars & Compliance (Non-Negotiable)
-1. **Strict Opt-In & Privacy First:** Inga profiler skapas automatiskt. Medlemmen väljer själv vad som visas och var (Discord eller publikt).
-2. **GDPR Brandvägg:** Föreningens medlemsregister (bokföring, legala medlemmar) hålls fysiskt och logiskt separerat från profildatabasen utan separat samtycke.
-3. **1-Klick Radering:** Komplett rätt till radering (GDPR Article 17) för användaren direkt i profilstudion.
-4. **Community Sync:** Automatisk synkronisering av Discord-roller för teknikområden och "Öppen för samarbete".
+## 2. Architecture Overview
+- **3D WebGPU / WebGL Ocean (`site/src/components/ocean/`):**
+  - `fft-ocean-scene.ts`, `ship-mesh.ts`, `shaders/ship-surface.wgsl`: WebGPU FFT/Gerstner ocean with procedural 3D ships (`sloop`, `schooner`, `galleon`), depth testing, and camera projection pins.
+  - `webgl-harbor-fallback.tsx`: Three.js + React Three Fiber WebGL fallback for non-WebGPU browsers.
+- **Matchmaking Engine (`site/src/lib/matching.ts`, `knowledge-partner-matcher.tsx`):**
+  - Computes mutual complementary skill coverage, desired learning overlap, shared AI models, commitment tempo, and collaboration intent.
+- **State Persistence (`site/src/lib/store.ts`):**
+  - Zustand v5 (`the-shipyard-community-v6` localStorage key) with SSR hydration guard (`use-has-hydrated.ts`), persistent match connections, self-service builder upsert (`upsertBuilderProfile`), and live `/api/backlink/check` verification.
 
-## Core Commands & Routes
-- Web Directory: `/medlemmar` (Varvskatalogen — faceted search by skill & crew status)
-- Member Profile: `/u/[username]` (Skepparens profil)
-- Profile Studio: `/profil/installningar` (Båtbyggarstudion + GDPR privacy center)
-- Hackathon Matchmaking: `/hackathons` (Kölhalning & Teammatching)
-- Discord Slash Commands: `/hitta <teknik> [söker]`, `/profil`
+## 3. Canonical Late-2026 Models (`CANONICAL_LLMS`)
+- `Claude Opus 5.6`, `Claude Sonnet 5.6`, `GPT-6 Astra`, `Gemini 4 Neon`, `DeepSeek-V4.1`, `Qwen4-Max`, `Llama 4 Scout`, `Mistral Large 4`, `Ollama / Lokalt`.
 
-## Roadmap
-```
-plans/
-├── 06-community-matchmaking-profiles.md — Primary active roadmap & implementation plan
-├── PARKED_FEATURES.md                   — Archived pirate raids, 7-character scanners & marketplace escrow
-└── ... legacy plans (00-05) archived
-```
+## 4. Routes
+| Route | Purpose |
+| :--- | :--- |
+| `/home` | 3D WebGPU harbor, Knowledge & Partner Matchmaker, featured missions, Harbor Bridge |
+| `/uppdrag` | Multi-filter developer missions, co-founder searches & knowledge swaps |
+| `/medlemmar` | Match-sorted builder directory + manifest view + `BuilderDrawer` |
+| `/sign-in` | Self-service builder onboarding (`displayName`, availability, exchange topics, AI stack) |
+| `/profil/installningar` | Profile, skills/LLM/commitment/exchange studio, ship drydock, seaworthy check & GDPR |
+| `/u/[username]` | Shareable public builder showcase & vessel blueprint |
+| `/om-integritet` | GDPR Article 17 / 20 transparency policy |
+| `/api/backlink/check` | SSRF-hardened website backlink checker |
+| `/api/discord/interactions` | Ed25519 Discord slash command handler |
+
+## 5. Verification & Vercel Hosting
+- Vercel Root Directory: `site`
+- Required local verification in `site/`:
+  - `npx vgpu check ./src/components/ocean/shaders/ship-surface.wgsl --require-validation`
+  - `npx tsc --noEmit`
+  - `npm run lint`
+  - `npm run build`

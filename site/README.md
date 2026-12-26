@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Shipyard (Varvet) — Web Application
 
-## Getting Started
+The web application for **The Shipyard (Varvet)** in partnership with **OpenSverige** — a Swedish developer harbor for bidirectional knowledge exchange, AI workflow matching, and co-founder/team formation.
 
-First, run the development server:
+---
+
+## Quick Start
 
 ```bash
+# Install dependencies
+npm install
+
+# Start local development server (port 3000)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Or build and run production server
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploying to Vercel
 
-## Learn More
+1. Import the `the-shipyard` repository in Vercel.
+2. Set **Root Directory** to `site`.
+3. Leave Build Command (`npm run build`) and Output Directory (`.next`) as defaults.
+4. No environment variables are required for the interactive 3D harbor, matchmaking workbench, builder onboarding, and catalog.
+5. Optional production env vars (for Discord slash commands): `DISCORD_PUBLIC_KEY`.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Core Modules
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 1. Interactive 3D Harbor & Sailing Ships (`src/components/ocean/`)
+- **WebGPU Engine (`fft-ocean-scene.ts`, `ship-mesh.ts`, `shaders/ship-surface.wgsl`):** Full 3D Gerstner/FFT ocean surface with sculpted procedural 3D vessels (`sloop`, `schooner`, `galleon`) pitching smoothly on live waves with depth testing and sail subsurface lighting.
+- **WebGL Fallback (`webgl-harbor-fallback.tsx`):** Automatic Three.js / React Three Fiber fallback with custom GLSL ocean shaders when WebGPU is unavailable.
+- **Project Pins & Inspection Modal (`sailing-ships-fleet.tsx`):** Projected 3D masthead labels and hull hit targets synced at display refresh rate, opening a Radix portal modal with project stack and shipwright details.
 
-## Deploy on Vercel
+### 2. Bidirectional Knowledge & Partner Matchmaker (`src/components/matchmaking/knowledge-partner-matcher.tsx`, `src/lib/matching.ts`)
+- Interactive two-pane workbench scoring builders on mutual skill coverage, desired learning areas, AI model alignment, commitment tempo, and collaboration intent.
+- Supports quick rig presets, live filtering, builder inspection drawer, and persistent match proposals (`sendMatchProposal`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 3. Missions & Samarbetsbörs (`src/app/(community)/uppdrag/page.tsx`)
+- Multi-dimensional filtering across categories, collaboration types (`Efterlysning`, `Erbjudande`, `Medgrundare`), late-2026 LLMs (`Claude Opus 5.6`, `Claude Sonnet 5.6`, `GPT-6 Astra`, `Gemini 4 Neon`, `DeepSeek-V4.1`, `Qwen4-Max`, `Llama 4 Scout`, `Mistral Large 4`, `Ollama / Lokalt`), and compensation including `Kunskapsutbyte / Sparring`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 4. Onboarding, Profiles & Verification (`(auth)/sign-in`, `profil/installningar`, `u/[username]`, `/api/backlink/check`)
+- Self-service builder onboarding (`/sign-in`) to publish skills, knowledge-swap topics, availability, and AI stack.
+- Shareable public profiles at `/u/[username]`.
+- Real SSRF-hardened backlink crawler at `POST /api/backlink/check` powering the Seaworthy brass seal.
+- GDPR Article 17 deletion and Article 20 JSON export.
+
+---
+
+## Quality Gates
+
+```bash
+npx vgpu check ./src/components/ocean/shaders/ship-surface.wgsl --require-validation
+npx tsc --noEmit
+npm run lint
+npm run build
+```

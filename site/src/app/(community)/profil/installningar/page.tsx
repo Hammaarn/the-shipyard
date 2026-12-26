@@ -21,10 +21,14 @@ import {
   IconBrandGithub,
   IconCompass,
   IconPlus,
+  IconCpu,
+  IconShare,
+  IconClock,
+  IconArrowsExchange,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
-import { CANONICAL_SKILLS } from "@/lib/data/community-data";
+import { CANONICAL_SKILLS, CANONICAL_LLMS } from "@/lib/data/community-data";
 import { CollaborationIntent, ProfileVisibility, VesselType } from "@/types/member";
 import { VesselBlueprint } from "@/components/vessel/vessel-blueprint";
 import { SonarRadar } from "@/components/vessel/sonar-radar";
@@ -47,10 +51,21 @@ export default function ProfilInstallningarPage() {
 
   // Local form state
   const [displayName, setDisplayName] = useState(currentMember?.displayName || "");
+  const [discordUsername, setDiscordUsername] = useState(currentMember?.discordUsername || "");
   const [headline, setHeadline] = useState(currentMember?.headline || "");
   const [bio, setBio] = useState(currentMember?.bio || "");
   const [location, setLocation] = useState(currentMember?.location || "");
   const [skills, setSkills] = useState<string[]>(currentMember?.skills || []);
+  const [knowledgeWanted, setKnowledgeWanted] = useState<string[]>(
+    currentMember?.knowledgeWanted || ["Rust", "UI/UX Design", "LLM & AI Agents"]
+  );
+  const [llms, setLlms] = useState<string[]>(currentMember?.llms || ["Claude Sonnet 5.6", "DeepSeek-V4.1"]);
+  const [commitment, setCommitment] = useState(
+    currentMember?.commitment || "5–10 tim/v • Kvällar & helger"
+  );
+  const [exchangeTopicsInput, setExchangeTopicsInput] = useState(
+    (currentMember?.exchangeTopics || []).join("\n")
+  );
   const [newSkillInput, setNewSkillInput] = useState("");
   const [seeking, setSeeking] = useState<CollaborationIntent[]>(currentMember?.seeking || []);
   const [githubUsername, setGithubUsername] = useState(currentMember?.githubUsername || "");
@@ -86,14 +101,24 @@ export default function ProfilInstallningarPage() {
 
   const handleSaveProfile = (e?: React.FormEvent) => {
     e?.preventDefault();
+    const parsedExchangeTopics = exchangeTopicsInput
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+
     updateMemberProfile(currentMember.id, {
       displayName,
+      discordUsername: discordUsername.trim(),
       headline,
       bio,
       location,
       skills,
+      knowledgeWanted,
+      llms,
+      commitment: commitment.trim(),
+      exchangeTopics: parsedExchangeTopics,
       seeking,
-      githubUsername,
+      githubUsername: githubUsername.trim(),
       websiteUrl,
       visibility,
     });
@@ -212,11 +237,24 @@ export default function ProfilInstallningarPage() {
             <span>Visa profil</span>
             <IconArrowUpRight size={13} />
           </Link>
+
+          <button
+            type="button"
+            onClick={() => {
+              const shareUrl = `${window.location.origin}/u/${currentMember.discordUsername}`;
+              navigator.clipboard.writeText(shareUrl);
+              toast.success("Profillänk kopierad", { description: shareUrl });
+            }}
+            className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] px-3.5 py-2 rounded-xl transition-colors border border-white/[0.06] cursor-pointer"
+          >
+            <IconShare size={13} />
+            <span className="hidden sm:inline">Dela</span>
+          </button>
         </div>
       </div>
 
       {/* Modern Settings Tab Navigation (Quiet Luxury) */}
-      <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white/[0.03] border border-white/[0.04] mb-8 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#080d18] mb-8 overflow-x-auto no-scrollbar">
         {settingsTabs.map((tab) => (
           <button
             key={tab.id}
@@ -237,8 +275,8 @@ export default function ProfilInstallningarPage() {
       <form onSubmit={(e) => { e.preventDefault(); handleSaveProfile(); }} className="space-y-8">
         {/* Tab 1: Identity & Discord */}
         {activeTab === "identity" && (
-          <div className="rounded-2xl bg-[#080c14] border border-white/[0.04] p-6 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-white/[0.04]">
+          <div className="rounded-2xl bg-[#080c14] shadow-xl shadow-black/40 p-6 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6">
               <div className="flex items-center gap-4">
                 <img
                   src={currentMember.discordAvatar}
@@ -251,7 +289,7 @@ export default function ProfilInstallningarPage() {
                       {currentMember.displayName}
                     </h3>
                     {currentMember.isAssociationMember && (
-                      <span className="text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full font-mono">
+                      <span className="text-[10px] bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded-md font-mono">
                         Föreningsmedlem
                       </span>
                     )}
@@ -276,10 +314,10 @@ export default function ProfilInstallningarPage() {
                     );
                   }}
                   className={cn(
-                    "flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all border cursor-pointer",
+                    "flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer",
                     currentMember.isOpenForCollaboration
-                      ? "bg-emerald-950/30 border-emerald-500/30 text-emerald-300"
-                      : "bg-white/[0.03] border-white/[0.06] text-slate-400 hover:text-white"
+                      ? "bg-emerald-950/40 text-emerald-300"
+                      : "bg-white/[0.04] text-slate-400 hover:text-white"
                   )}
                 >
                   <span
@@ -308,7 +346,7 @@ export default function ProfilInstallningarPage() {
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full rounded-xl bg-white/[0.03] border border-white/[0.06] px-3.5 py-2.5 text-xs text-white focus:border-emerald-500/50 focus:outline-none"
+                  className="w-full rounded-xl bg-[#0b101d] px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-colors shadow-inner"
                   required
                 />
               </div>
@@ -322,7 +360,36 @@ export default function ProfilInstallningarPage() {
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="t.ex. Stockholm, Göteborg, Distans"
-                  className="w-full rounded-xl bg-white/[0.03] border border-white/[0.06] px-3.5 py-2.5 text-xs text-white focus:border-emerald-500/50 focus:outline-none"
+                  className="w-full rounded-xl bg-[#0b101d] px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-colors shadow-inner"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
+                  <IconBrandDiscord size={13} className="text-emerald-400" />
+                  <span>Ditt Discord-användarnamn</span>
+                </label>
+                <input
+                  type="text"
+                  value={discordUsername}
+                  onChange={(e) => setDiscordUsername(e.target.value)}
+                  placeholder="t.ex. mitt_discord_konto"
+                  className="w-full rounded-xl bg-[#0b101d] px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-colors shadow-inner font-mono"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
+                  <IconBrandGithub size={13} className="text-slate-300" />
+                  <span>Ditt GitHub-användarnamn</span>
+                </label>
+                <input
+                  type="text"
+                  value={githubUsername}
+                  onChange={(e) => setGithubUsername(e.target.value)}
+                  placeholder="t.ex. ditt_github_konto"
+                  className="w-full rounded-xl bg-[#0b101d] px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-colors shadow-inner font-mono"
                 />
               </div>
 
@@ -335,7 +402,7 @@ export default function ProfilInstallningarPage() {
                   value={headline}
                   onChange={(e) => setHeadline(e.target.value)}
                   placeholder="t.ex. Rust-utvecklare med fokus på distribuerad AI och micro-SaaS"
-                  className="w-full rounded-xl bg-white/[0.03] border border-white/[0.06] px-3.5 py-2.5 text-xs text-white focus:border-emerald-500/50 focus:outline-none"
+                  className="w-full rounded-xl bg-[#0b101d] px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-colors shadow-inner"
                 />
               </div>
 
@@ -348,7 +415,7 @@ export default function ProfilInstallningarPage() {
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Berätta vad du bygger och hur du föredrar att samarbeta..."
-                  className="w-full rounded-xl bg-white/[0.03] border border-white/[0.06] px-3.5 py-2.5 text-xs text-white focus:border-emerald-500/50 focus:outline-none leading-relaxed"
+                  className="w-full rounded-xl bg-[#0b101d] px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-colors shadow-inner leading-relaxed"
                 />
               </div>
             </div>
@@ -357,7 +424,7 @@ export default function ProfilInstallningarPage() {
 
         {/* Tab 2: Skills & Collaboration */}
         {activeTab === "skills" && (
-          <div className="rounded-2xl bg-[#080c14] border border-white/[0.04] p-6 space-y-6">
+          <div className="rounded-2xl bg-[#080c14] shadow-xl shadow-black/40 p-6 space-y-6">
             <div>
               <h3 className="text-base font-bold text-white">Kompetenser & Teknikområden</h3>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -370,7 +437,7 @@ export default function ProfilInstallningarPage() {
               {skills.map((skill) => (
                 <span
                   key={skill}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.04] px-3 py-1.5 text-xs text-slate-200 border border-white/[0.04]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.05] px-3 py-1.5 text-xs text-slate-200"
                 >
                   <span>{skill}</span>
                   <button
@@ -397,19 +464,19 @@ export default function ProfilInstallningarPage() {
                   }
                 }}
                 placeholder="Lägg till kompetens (t.ex. 'Go', 'Kubernetes', 'FastAPI')..."
-                className="rounded-xl bg-white/[0.03] border border-white/[0.06] px-3.5 py-2 text-xs text-white focus:border-emerald-500/50 focus:outline-none flex-1"
+                className="rounded-xl bg-[#0b101d] px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 flex-1 shadow-inner"
               />
               <button
                 type="button"
                 onClick={handleAddSkill}
-                className="rounded-xl bg-white/[0.06] hover:bg-white/[0.1] px-4 py-2 text-xs font-semibold text-white transition-colors"
+                className="rounded-xl bg-white/[0.06] hover:bg-white/[0.1] px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
               >
                 Lägg till
               </button>
             </div>
 
             {/* Quick canonical skills picker */}
-            <div className="pt-2 border-t border-white/[0.04]">
+            <div className="pt-2">
               <span className="text-[11px] text-slate-500 mr-2 font-mono">Snabbval:</span>
               {CANONICAL_SKILLS.slice(0, 8).map((s) => (
                 <button
@@ -420,15 +487,124 @@ export default function ProfilInstallningarPage() {
                       setSkills([...skills, s.displayName]);
                     }
                   }}
-                  className="inline-block text-[11px] text-emerald-400 hover:underline mr-2.5"
+                  className="inline-block text-[11px] text-emerald-400 hover:underline mr-2.5 cursor-pointer"
                 >
                   + {s.displayName}
                 </button>
               ))}
             </div>
 
+            {/* LLM & AI-modeller section */}
+            <div className="pt-5 border-t border-white/[0.06] space-y-3">
+              <div className="flex items-center gap-2">
+                <IconCpu size={18} className="text-indigo-400" />
+                <div>
+                  <h4 className="text-sm font-bold text-white">Vilka LLM- och AI-modeller använder du?</h4>
+                  <p className="text-xs text-slate-400">
+                    Välj de modeller du har erfarenhet av och aktivt bygger med i dina projekt.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                {CANONICAL_LLMS.map((llmOption) => {
+                  const isSelected = llms.includes(llmOption);
+                  return (
+                    <button
+                      key={llmOption}
+                      type="button"
+                      onClick={() => {
+                        if (isSelected) {
+                          setLlms(llms.filter((l) => l !== llmOption));
+                        } else {
+                          setLlms([...llms, llmOption]);
+                        }
+                      }}
+                      className={cn(
+                        "font-mono text-xs px-3.5 py-2 rounded-xl transition-all border cursor-pointer flex items-center gap-1.5",
+                        isSelected
+                          ? "bg-indigo-500/25 border-indigo-400 text-indigo-100 font-bold shadow-[0_0_12px_rgba(99,102,241,0.25)]"
+                          : "bg-white/[0.03] border-white/10 text-slate-400 hover:text-white hover:border-indigo-500/30"
+                      )}
+                    >
+                      <span className={cn("h-1.5 w-1.5 rounded-full", isSelected ? "bg-indigo-400" : "bg-slate-600")} />
+                      <span>{llmOption}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Knowledge Wanted from Partner */}
+            <div className="pt-5 border-t border-white/[0.06] space-y-3">
+              <div>
+                <h4 className="text-sm font-bold text-white">Kompetenser du söker hos en byggpartner</h4>
+                <p className="text-xs text-slate-400">
+                  Används av matchningsmotorn för att para ihop dig med kompletterande byggare.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {CANONICAL_SKILLS.filter((s) => s.isTopLevel).map((s) => {
+                  const active = knowledgeWanted.includes(s.displayName);
+                  return (
+                    <button
+                      key={s.slug}
+                      type="button"
+                      onClick={() =>
+                        setKnowledgeWanted((prev) =>
+                          active
+                            ? prev.filter((item) => item !== s.displayName)
+                            : [...prev, s.displayName]
+                        )
+                      }
+                      className={cn(
+                        "font-mono text-xs px-3 py-1.5 rounded-xl transition-all border cursor-pointer",
+                        active
+                          ? "bg-amber-500/20 border-amber-400 text-amber-200 font-semibold"
+                          : "bg-white/[0.03] border-white/10 text-slate-400 hover:text-white"
+                      )}
+                    >
+                      {active ? "+ " : ""}
+                      {s.displayName}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Commitment & Knowledge Exchange Topics */}
+            <div className="pt-5 border-t border-white/[0.06] grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
+                  <IconClock size={14} className="text-cyan-400" />
+                  <span>Tillgänglighet &amp; Samarbetsformat</span>
+                </label>
+                <input
+                  type="text"
+                  value={commitment}
+                  onChange={(e) => setCommitment(e.target.value)}
+                  placeholder="t.ex. 5–10 tim/v • Kvällar & helger"
+                  className="w-full rounded-xl bg-[#0b101d] px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/50 shadow-inner"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
+                  <IconArrowsExchange size={14} className="text-amber-400" />
+                  <span>Konkreta utbytesämnen (ett per rad)</span>
+                </label>
+                <textarea
+                  rows={2}
+                  value={exchangeTopicsInput}
+                  onChange={(e) => setExchangeTopicsInput(e.target.value)}
+                  placeholder="t.ex. Next.js 16 & Designsystem ↔ Rust-inferens"
+                  className="w-full rounded-xl bg-[#0b101d] px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-500/50 shadow-inner"
+                />
+              </div>
+            </div>
+
             {/* Collaboration Intent */}
-            <div className="pt-4 border-t border-white/[0.04]">
+            <div className="pt-4 border-t border-white/[0.06]">
               <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3">
                 Vad söker du i communityt?
               </h4>
@@ -447,10 +623,10 @@ export default function ProfilInstallningarPage() {
                       type="button"
                       onClick={() => toggleSeekingIntent(item.id)}
                       className={cn(
-                        "flex flex-col text-left p-3.5 rounded-xl transition-all cursor-pointer",
+                        "flex flex-col text-left p-3.5 rounded-xl transition-all cursor-pointer shadow-sm",
                         active
-                          ? "bg-emerald-950/20 border border-emerald-500/30 text-white"
-                          : "bg-white/[0.02] border border-white/[0.04] text-slate-400 hover:text-slate-200"
+                          ? "bg-emerald-950/40 text-white"
+                          : "bg-[#0b101d] text-slate-400 hover:text-slate-200"
                       )}
                     >
                       <span className="font-semibold text-emerald-300 flex items-center justify-between">
@@ -468,7 +644,7 @@ export default function ProfilInstallningarPage() {
 
         {/* Tab 3: Vessel in Drydock */}
         {activeTab === "vessel" && (
-          <div className="rounded-2xl bg-[#080c14] border border-white/[0.04] p-6 space-y-6">
+          <div className="rounded-2xl bg-[#080c14] shadow-xl shadow-black/40 p-6 space-y-6">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -507,7 +683,7 @@ export default function ProfilInstallningarPage() {
                   value={vesselName}
                   onChange={(e) => setVesselName(e.target.value)}
                   placeholder="t.ex. S/Y Polstjärnan (OpenLLM-Sverige)"
-                  className="w-full rounded-xl bg-white/[0.03] border border-white/[0.06] px-3.5 py-2 text-xs text-white focus:border-cyan-500/50 focus:outline-none"
+                  className="w-full rounded-xl bg-[#0b101d] px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/50 shadow-inner"
                 />
               </div>
 
@@ -518,7 +694,7 @@ export default function ProfilInstallningarPage() {
                 <select
                   value={vesselType}
                   onChange={(e) => setVesselType(e.target.value as VesselType)}
-                  className="w-full rounded-xl bg-slate-900 border border-white/[0.06] px-3 py-2 text-xs text-white focus:border-cyan-500/50 focus:outline-none"
+                  className="w-full rounded-xl bg-[#0b101d] px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cyan-500/50 shadow-inner"
                 >
                   <option value="sloop">Slup (1–2 byggare, snabbt hack)</option>
                   <option value="schooner">Skonare (2–4 besättning, ramverk)</option>
@@ -535,13 +711,13 @@ export default function ProfilInstallningarPage() {
                   value={vesselDescription}
                   onChange={(e) => setVesselDescription(e.target.value)}
                   placeholder="t.ex. Öppet svenskspråkigt agentramverk optimerat för lokala modeller."
-                  className="w-full rounded-xl bg-white/[0.03] border border-white/[0.06] px-3.5 py-2 text-xs text-white focus:border-cyan-500/50 focus:outline-none"
+                  className="w-full rounded-xl bg-[#0b101d] px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-500/50 shadow-inner"
                 />
               </div>
             </div>
 
             {/* Live Blueprint Preview */}
-            <div className="pt-4 border-t border-white/[0.04]">
+            <div className="pt-4">
               <span className="text-xs font-mono uppercase tracking-wider text-slate-500 block mb-2">
                 Ritningsförhandsvisning:
               </span>
@@ -565,7 +741,7 @@ export default function ProfilInstallningarPage() {
 
         {/* Tab 4: Seaworthy & Radar */}
         {activeTab === "seaworthy" && (
-          <div className="rounded-2xl bg-[#080c14] border border-white/[0.04] p-6 space-y-6">
+          <div className="rounded-2xl bg-[#080c14] shadow-xl shadow-black/40 p-6 space-y-6">
             <div>
               <h3 className="text-base font-bold text-white">Länkar & Sjöduglig-Backlänk</h3>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -585,7 +761,7 @@ export default function ProfilInstallningarPage() {
                     value={githubUsername}
                     onChange={(e) => setGithubUsername(e.target.value)}
                     placeholder="t.ex. erikdev"
-                    className="w-full rounded-xl bg-white/[0.03] border border-white/[0.06] pl-9 pr-3.5 py-2 text-xs text-white focus:border-emerald-500/50 focus:outline-none"
+                    className="w-full rounded-xl bg-[#0b101d] pl-9 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 shadow-inner"
                   />
                 </div>
               </div>
@@ -601,14 +777,14 @@ export default function ProfilInstallningarPage() {
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
                     placeholder="https://erikdev.se"
-                    className="w-full rounded-xl bg-white/[0.03] border border-white/[0.06] pl-9 pr-3.5 py-2 text-xs text-white focus:border-emerald-500/50 focus:outline-none"
+                    className="w-full rounded-xl bg-[#0b101d] pl-9 pr-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 shadow-inner"
                   />
                 </div>
               </div>
             </div>
 
             {/* Radar scanner */}
-            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-4 rounded-xl bg-[#0b101d] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span className="text-xs font-semibold text-white block">
                   Verifiera Sjöduglig-backlänk på din sajt
@@ -622,7 +798,7 @@ export default function ProfilInstallningarPage() {
                 type="button"
                 onClick={handleTestBacklink}
                 disabled={isVerifyingBacklink}
-                className="rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-emerald-400 border border-emerald-500/30 px-4 py-2 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                className="rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-emerald-400 px-4 py-2 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap"
               >
                 {isVerifyingBacklink ? "Skannar sajt..." : "Skanna backlänk nu"}
               </button>
@@ -640,7 +816,7 @@ export default function ProfilInstallningarPage() {
 
         {/* Tab 5: Visibility & GDPR */}
         {activeTab === "gdpr" && (
-          <div className="rounded-2xl bg-[#080c14] border border-white/[0.04] p-6 space-y-6">
+          <div className="rounded-2xl bg-[#080c14] shadow-xl shadow-black/40 p-6 space-y-6">
             <div>
               <h3 className="text-base font-bold text-white">Synlighet & GDPR Integritetscenter</h3>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -650,7 +826,7 @@ export default function ProfilInstallningarPage() {
 
             {/* Visibility Options */}
             <div className="space-y-2 text-xs">
-              <label className="flex items-start gap-3 p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.04] cursor-pointer transition-colors">
+              <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#0a0f1c] hover:bg-[#0d1424] cursor-pointer transition-colors shadow-sm">
                 <input
                   type="radio"
                   name="visibility"
@@ -667,7 +843,7 @@ export default function ProfilInstallningarPage() {
                 </div>
               </label>
 
-              <label className="flex items-start gap-3 p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.04] cursor-pointer transition-colors">
+              <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#0a0f1c] hover:bg-[#0d1424] cursor-pointer transition-colors shadow-sm">
                 <input
                   type="radio"
                   name="visibility"
@@ -684,7 +860,7 @@ export default function ProfilInstallningarPage() {
                 </div>
               </label>
 
-              <label className="flex items-start gap-3 p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.04] cursor-pointer transition-colors">
+              <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#0a0f1c] hover:bg-[#0d1424] cursor-pointer transition-colors shadow-sm">
                 <input
                   type="radio"
                   name="visibility"
@@ -703,7 +879,7 @@ export default function ProfilInstallningarPage() {
             </div>
 
             {/* GDPR Rights */}
-            <div className="pt-4 border-t border-white/[0.04] space-y-4">
+            <div className="pt-4 space-y-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <span className="text-xs font-semibold text-white block">Exportera all data (GDPR Art. 20)</span>
@@ -712,7 +888,7 @@ export default function ProfilInstallningarPage() {
                 <button
                   type="button"
                   onClick={handleExportJson}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] px-3.5 py-2 text-xs font-medium text-slate-300 hover:text-white transition-colors border border-white/[0.06] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] px-3.5 py-2 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
                 >
                   <IconDownload size={14} />
                   <span>Exportera JSON</span>
@@ -727,7 +903,7 @@ export default function ProfilInstallningarPage() {
                 <button
                   type="button"
                   onClick={() => setShowDeleteModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-950/20 hover:bg-rose-950/40 text-rose-300 border border-rose-500/20 px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-950/20 hover:bg-rose-950/40 text-rose-300 px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer"
                 >
                   <IconTrash size={14} />
                   <span>Radera profil</span>
@@ -746,7 +922,7 @@ export default function ProfilInstallningarPage() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="rounded-2xl border border-rose-500/30 bg-[#0c121e] p-6 max-w-md w-full shadow-2xl space-y-4"
+              className="rounded-2xl bg-[#0c121e] p-6 max-w-md w-full shadow-2xl space-y-4"
             >
               <div className="flex items-center gap-2.5 text-rose-400 font-bold text-base">
                 <IconAlertTriangle size={20} />
@@ -755,7 +931,7 @@ export default function ProfilInstallningarPage() {
               <p className="text-xs text-slate-300 leading-relaxed">
                 Är du säker på att du vill radera din profil? Alla sparade kompetenser, länkar och ditt skepp tas bort och dina Discord-roller rensas.
               </p>
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/[0.06]">
+              <div className="flex items-center justify-end gap-3 pt-4">
                 <button
                   type="button"
                   onClick={() => setShowDeleteModal(false)}

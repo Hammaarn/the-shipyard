@@ -61,4 +61,8 @@ Heavy WebGL bundle overhead, high GPU draw call footprint, distraction from ligh
 - Client job postings, milestone escrow releases, platform commission fee structures.
 
 **Rationale for Parking:**
-The Discord community focus is non-commercial networking, peer collaboration, open-source building, hackathon team formation, and mentorship.
+The Discord community focus is non-commercial networking, peer collaboration, open-source building, team formation, and mentorship. Commercial escrow pipelines introduced heavy legal, DAC7 tax compliance, and KYC friction.
+
+**Resolution in v3:**
+In v3, The Shipyard implemented a lean, Scandinavian-style developer marketplace ([`/uppdrag`](site/src/app/(community)/uppdrag/page.tsx)) allowing lightweight direct listings (bounties, equity, open source, knowledge swaps, co-founder searches) with 1-click Discord communication, bypassing payment processing and DAC7 overhead.
+

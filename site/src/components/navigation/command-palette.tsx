@@ -16,6 +16,7 @@ import {
   CornerDownLeft,
   X,
   Code2,
+  Briefcase,
 } from "lucide-react";
 import { useCommunityStore } from "@/lib/store";
 import { CANONICAL_SKILLS } from "@/lib/data/community-data";
@@ -31,7 +32,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const members = useCommunityStore((state) => state.members);
-  const hackathons = useCommunityStore((state) => state.hackathons);
   const currentMember = useCommunityStore((state) => state.getCurrentMember());
   const toggleCollaboration = useCommunityStore((state) => state.toggleCollaboration);
 
@@ -57,7 +57,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
 
     const results: Array<{
       id: string;
-      category: "Sidor & Navigering" | "Byggare i Varvet" | "Tekniker & Sök" | "Hackathons" | "Snabbåtgärder";
+      category: "Sidor & Navigering" | "Byggare i Varvet" | "Tekniker & Sök" | "Snabbåtgärder";
       title: string;
       subtitle?: string;
       icon: React.ComponentType<{ className?: string }>;
@@ -95,11 +95,26 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       });
     }
 
+    if (!q || "skapa profil gå med registrera".includes(q)) {
+      results.push({
+        id: "act-join",
+        category: "Snabbåtgärder",
+        title: "Skapa / anslut byggprofil",
+        subtitle: "Publicera din profil för partner- och kunskapsmatchning",
+        icon: Users,
+        action: () => {
+          router.push("/sign-in");
+          onClose();
+        },
+      });
+    }
+
     // Navigation Pages
     const pages = [
-      { path: "/home", title: "Varvets Startsida", subtitle: "Översikt, telemetri och skeppsbygge", icon: Ship },
+      { path: "/home", title: "Varvets Startsida", subtitle: "Översikt, seglande flotta och skeppsbygge", icon: Ship },
+      { path: "/home#matchning", title: "Kunskaps- & Partnermatcharen", subtitle: "Para ihop din kompetens och LLM-stack med byggpartners", icon: Sparkles },
+      { path: "/uppdrag", title: "Uppdrag & Efterlysningar", subtitle: "Marknad för utvecklare, medgrundare och AI-byggare", icon: Briefcase },
       { path: "/medlemmar", title: "Varvskatalogen", subtitle: "Sök och hitta alla verifierade byggare", icon: Users },
-      { path: "/hackathons", title: "Hackathons & Lag", subtitle: "Höstens tävlingar och lagbygge", icon: Compass },
       { path: "/om-integritet", title: "GDPR & Integritetspolicy", subtitle: "Strikt opt-in, dataportabilitet och radering", icon: ShieldCheck },
     ];
 
@@ -161,25 +176,8 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       });
     });
 
-    // Hackathons matching
-    hackathons.forEach((h) => {
-      if (!q || h.title.toLowerCase().includes(q) || h.organizer.toLowerCase().includes(q)) {
-        results.push({
-          id: `hack-${h.id}`,
-          category: "Hackathons",
-          title: h.title,
-          subtitle: `${h.organizer} • Datum: ${h.startDate}`,
-          icon: Compass,
-          action: () => {
-            router.push("/hackathons");
-            onClose();
-          },
-        });
-      }
-    });
-
     return results;
-  }, [query, members, hackathons, currentMember, toggleCollaboration, router, onClose]);
+  }, [query, members, currentMember, toggleCollaboration, router, onClose]);
 
   // Keyboard navigation through search results
   const handleKeyDownList = useCallback(
@@ -293,7 +291,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                 })
               ) : (
                 <div className="py-10 text-center text-xs text-slate-500">
-                  Inga resultat matchade &quot;{query}&quot;. Testa att söka på en teknik som &quot;rust&quot;, &quot;next.js&quot; eller &quot;erik&quot;.
+                  Inga resultat matchade &quot;{query}&quot;. Testa att söka på en teknik som &quot;rust&quot;, &quot;next.js&quot; eller &quot;astrid&quot;.
                 </div>
               )}
             </div>
