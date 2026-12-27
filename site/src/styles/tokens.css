@@ -1,51 +1,51 @@
 /*
- * The Shipyard • OpenSverige — Design Tokens
- * Adapted verbatim from opensverige/webbplats design language
- * fused with maritime drafting & deep-sea WebGPU horizons.
+ * Skeppsvarvet — Svenska Skärgården Design Tokens
+ * Sun-bleached Nordic sea-chart linen (#f6f4ed), deep Baltic midnight navy (#0f2331),
+ * Bohuslän Falu-red sjöbod timber (#b3381c), and weathered coastal spruce (#1f6b53).
  */
 
 :root {
-  /* OpenSverige Editorial Canvas & Ink Palette */
-  --bg: #fbfaf7;
+  /* Svenska Skärgården Editorial Canvas & Ink Palette */
+  --bg: #f6f4ed;
   --surface: #ffffff;
-  --surface-muted: #f5f3ef;
-  --surface-well: #f2f0ec;
-  --ink: #151515;
-  --body: #2b2724;
-  --muted: #5b5651;
-  --faint: #767169;
-  --hair: #e4e2dc;
-  --accent: #b72c07;
+  --surface-muted: #eeebe2;
+  --surface-well: #e6e3d8;
+  --ink: #0f2331;
+  --body: #23333f;
+  --muted: #4d5c66;
+  --faint: #6c7982;
+  --hair: #d7d5ca;
+  --accent: #b3381c;
   --discord: #5865F2;
-  --ok: #2a7743;
+  --ok: #1f6b53;
 
   /* Semantic Aliases */
   --background: var(--bg);
   --surface-elevated: var(--surface-muted);
-  --surface-overlay: rgba(251, 250, 247, 0.92);
+  --surface-overlay: rgba(246, 244, 237, 0.92);
 
   /* Calibrated Maritime & Semantic Tokens */
-  --gold: #c8952e;
-  --gold-muted: #9a6d14;
-  --gold-subtle: rgba(183, 44, 7, 0.08);
-  --teal: #0f766e;
-  --teal-muted: #0d9488;
-  --teal-subtle: rgba(42, 119, 67, 0.1);
-  --ocean: #0e7490;
-  --ocean-deep: #151515;
-  --red: #b72c07;
-  --red-subtle: rgba(183, 44, 7, 0.09);
-  --amber: #b45309;
-  --amber-subtle: rgba(180, 140, 20, 0.14);
-  --green: #2a7743;
-  --green-subtle: rgba(42, 119, 67, 0.13);
+  --gold: #a97828;
+  --gold-muted: #8a5e14;
+  --gold-subtle: rgba(179, 56, 28, 0.08);
+  --teal: #17686c;
+  --teal-muted: #1d7f84;
+  --teal-subtle: rgba(31, 107, 83, 0.1);
+  --ocean: #145a73;
+  --ocean-deep: #0f2331;
+  --red: #b3381c;
+  --red-subtle: rgba(179, 56, 28, 0.09);
+  --amber: #a85b14;
+  --amber-subtle: rgba(168, 91, 20, 0.14);
+  --green: #1f6b53;
+  --green-subtle: rgba(31, 107, 83, 0.13);
 
-  /* Deep Sea Viewport Gradients (inside #151515 maritime panels) */
-  --sky-top: #151515;
-  --sky-mid: #1a1918;
-  --sky-horizon: #26221e;
-  --water-surface: #1e4d7a;
-  --water-deep: #111010;
+  /* Baltic Twilight Archipelago Panels */
+  --sky-top: #0f2331;
+  --sky-mid: #162e3e;
+  --sky-horizon: #1e384a;
+  --water-surface: #1b5064;
+  --water-deep: #0b1b26;
 
   /* Text */
   --text-primary: var(--ink);

@@ -72,18 +72,18 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="space-y-6 text-[#151515]">
+    <div className="space-y-6 text-[#0f2331]">
       {/* Header */}
-      <div className="space-y-2 border-b border-[#e4e2dc] pb-5">
+      <div className="space-y-2 border-b border-[#d7d5ca] pb-5">
         <div className="flex items-center gap-3">
-          <div className="inline-flex h-11 w-11 items-center justify-center rounded-[5px] bg-[#151515] text-white shrink-0">
+          <div className="inline-flex h-11 w-11 items-center justify-center rounded-[5px] bg-[#0f2331] text-white shrink-0">
             <Anchor className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#151515] tracking-[-0.03em]">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#0f2331] tracking-[-0.03em]">
               Gå med i Skeppsvarvet
             </h1>
-            <p className="text-xs sm:text-sm text-[#5b5651] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#4d5c66] mt-0.5">
               Registrera din byggprofil, dina utbytesämnen och din AI-stack för att matcha direkt med svenska byggare.
             </p>
           </div>
@@ -93,7 +93,7 @@ export default function SignInPage() {
       <form onSubmit={handleCreateProfile} className="space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+            <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
               Namn *
             </label>
             <input
@@ -101,13 +101,13 @@ export default function SignInPage() {
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="t.ex. Karin Lindström"
-              className="w-full rounded-[4px] border border-[#e4e2dc] bg-[#fbfaf7] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+              className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#f6f4ed] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
               required
             />
           </div>
 
           <div>
-            <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+            <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
               Discord-användarnamn *
             </label>
             <input
@@ -115,13 +115,13 @@ export default function SignInPage() {
               value={discordUsername}
               onChange={(e) => setDiscordUsername(e.target.value)}
               placeholder="t.ex. karin_builds"
-              className="w-full rounded-[4px] border border-[#e4e2dc] bg-[#fbfaf7] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515] font-mono"
+              className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#f6f4ed] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331] font-mono"
               required
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+            <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
               Roll &amp; Profilrubrik
             </label>
             <input
@@ -129,12 +129,12 @@ export default function SignInPage() {
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
               placeholder="t.ex. Systemarkitekt & Rust-utvecklare | Bygger lokala agenter"
-              className="w-full rounded-[4px] border border-[#e4e2dc] bg-[#fbfaf7] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+              className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#f6f4ed] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
             />
           </div>
 
           <div>
-            <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+            <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
               GitHub (valfritt)
             </label>
             <input
@@ -142,18 +142,18 @@ export default function SignInPage() {
               value={githubUsername}
               onChange={(e) => setGithubUsername(e.target.value)}
               placeholder="t.ex. karinlindstrom"
-              className="w-full rounded-[4px] border border-[#e4e2dc] bg-[#fbfaf7] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515] font-mono"
+              className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#f6f4ed] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331] font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+            <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
               Tillgänglighet / Tempo
             </label>
             <select
               value={commitment}
               onChange={(e) => setCommitment(e.target.value)}
-              className="w-full rounded-[4px] border border-[#e4e2dc] bg-[#fbfaf7] px-3.5 py-2.5 text-xs text-[#151515] focus:outline-none focus:border-[#151515]"
+              className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#f6f4ed] px-3.5 py-2.5 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
             >
               {COMMITMENT_PRESETS.map((preset) => (
                 <option key={preset} value={preset}>
@@ -166,7 +166,7 @@ export default function SignInPage() {
 
         {/* Skills offered */}
         <div>
-          <span className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-2">
+          <span className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-2">
             Kompetenser du bidrar med
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -180,8 +180,8 @@ export default function SignInPage() {
                   className={cn(
                     "rounded-[3px] px-2.5 py-1.5 text-xs font-mono border transition-colors cursor-pointer",
                     active
-                      ? "bg-[#151515] border-[#151515] text-white font-medium"
-                      : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                      ? "bg-[#0f2331] border-[#0f2331] text-white font-medium"
+                      : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                   )}
                 >
                   {active ? "✓ " : ""}
@@ -194,7 +194,7 @@ export default function SignInPage() {
 
         {/* Skills wanted */}
         <div>
-          <span className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#b72c07] mb-2">
+          <span className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#b3381c] mb-2">
             Kunskap du söker hos en partner
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -208,8 +208,8 @@ export default function SignInPage() {
                   className={cn(
                     "rounded-[3px] px-2.5 py-1.5 text-xs font-mono border transition-colors cursor-pointer",
                     active
-                      ? "bg-[#f6e3dc] border-[#b72c07]/50 text-[#b72c07] font-medium"
-                      : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651] hover:border-[#b72c07] hover:text-[#b72c07]"
+                      ? "bg-[#f7e5df] border-[#b3381c]/50 text-[#b3381c] font-medium"
+                      : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:border-[#b3381c] hover:text-[#b3381c]"
                   )}
                 >
                   + {s.displayName}
@@ -221,7 +221,7 @@ export default function SignInPage() {
 
         {/* AI Stack */}
         <div>
-          <span className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-2">
+          <span className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-2">
             AI-modeller i din arbetsflödesstack
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -236,7 +236,7 @@ export default function SignInPage() {
                     "rounded-[3px] px-2.5 py-1.5 text-xs font-mono border transition-colors cursor-pointer",
                     active
                       ? "bg-[#5865F2] border-[#5865F2] text-white font-medium"
-                      : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                      : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                   )}
                 >
                   {llm}
@@ -247,7 +247,7 @@ export default function SignInPage() {
         </div>
 
         <div>
-          <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+          <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
             Konkret kunskapsutbyte (valfritt)
           </label>
           <input
@@ -255,17 +255,17 @@ export default function SignInPage() {
             value={exchangeTopic}
             onChange={(e) => setExchangeTopic(e.target.value)}
             placeholder="t.ex. Next.js-arkitektur ↔ Lokal Rust-inferens & eval"
-            className="w-full rounded-[4px] border border-[#e4e2dc] bg-[#fbfaf7] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+            className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#f6f4ed] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
           />
         </div>
 
         {/* GDPR Consent Checkbox */}
-        <label className="flex items-start gap-2.5 text-xs text-[#5b5651] cursor-pointer select-none pt-1">
+        <label className="flex items-start gap-2.5 text-xs text-[#4d5c66] cursor-pointer select-none pt-1">
           <input
             type="checkbox"
             checked={gdprConsent}
             onChange={(e) => setGdprConsent(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-[#e4e2dc] accent-[#b72c07]"
+            className="mt-0.5 h-4 w-4 rounded border-[#d7d5ca] accent-[#b3381c]"
           />
           <span className="text-[11.5px] leading-relaxed">
             Jag samtycker till att OpenSverige sparar min lokalt publicerade byggprofil enligt mina valda synlighetsinställningar. Föreningens medlemsregister samkörs inte utan uttryckligt godkännande.
@@ -276,7 +276,7 @@ export default function SignInPage() {
           <button
             type="submit"
             disabled={!gdprConsent}
-            className="flex-1 btn-tactile inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#151515] hover:bg-[#b72c07] disabled:opacity-50 px-5 py-3 text-sm font-bold text-white cursor-pointer"
+            className="flex-1 btn-tactile inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#0f2331] hover:bg-[#b3381c] disabled:opacity-50 px-5 py-3 text-sm font-bold text-white cursor-pointer"
           >
             <DiscordIcon className="h-4 w-4 text-white" />
             <span>Skapa byggprofil &amp; matcha</span>
@@ -285,22 +285,22 @@ export default function SignInPage() {
 
           <Link
             href="/profil/installningar"
-            className="inline-flex items-center justify-center gap-1.5 rounded-[4px] border border-[#e4e2dc] bg-[#fbfaf7] hover:border-[#151515] px-4 py-3 text-xs font-bold text-[#151515] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-[4px] border border-[#d7d5ca] bg-[#f6f4ed] hover:border-[#0f2331] px-4 py-3 text-xs font-bold text-[#0f2331] transition-colors"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#b72c07]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#b3381c]" />
             <span>Redigera nuvarande profil</span>
           </Link>
         </div>
       </form>
 
       {/* Secondary collapsed profile preview switcher */}
-      <div className="pt-3 border-t border-[#e4e2dc] space-y-2">
-        <div className="flex items-center justify-between text-[11px] text-[#767169]">
+      <div className="pt-3 border-t border-[#d7d5ca] space-y-2">
+        <div className="flex items-center justify-between text-[11px] text-[#6c7982]">
           <span className="flex items-center gap-1">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#2a7743]" />
+            <ShieldCheck className="h-3.5 w-3.5 text-[#1f6b53]" />
             <span>
               GDPR Art. 6(1)(a) Samtycke ·{" "}
-              <Link href="/om-integritet" className="text-[#b72c07] hover:underline">
+              <Link href="/om-integritet" className="text-[#b3381c] hover:underline">
                 Integritetspolicy
               </Link>
             </span>
@@ -309,7 +309,7 @@ export default function SignInPage() {
           <button
             type="button"
             onClick={() => setShowDemoSwitch((s) => !s)}
-            className="text-[#5b5651] hover:text-[#151515] underline cursor-pointer"
+            className="text-[#4d5c66] hover:text-[#0f2331] underline cursor-pointer"
           >
             {showDemoSwitch ? "Dölj profilväljare" : "Byt aktiv profil"}
           </button>
@@ -324,7 +324,7 @@ export default function SignInPage() {
                 toast.success("Aktiv byggprofil uppdaterad");
                 router.push("/profil/installningar");
               }}
-              className="w-full rounded-[4px] border border-[#e4e2dc] bg-[#fbfaf7] px-3 py-2 text-xs text-[#151515] focus:outline-none focus:border-[#151515]"
+              className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#f6f4ed] px-3 py-2 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
             >
               {members.map((m) => (
                 <option key={m.id} value={m.id}>

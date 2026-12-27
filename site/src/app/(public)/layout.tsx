@@ -12,7 +12,7 @@ export default function PublicLayout({
   const pathname = usePathname();
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#fbfaf7] text-[#151515] selection:bg-[#b72c07] selection:text-white">
+    <div className="flex min-h-screen flex-col bg-[#f6f4ed] text-[#0f2331] selection:bg-[#b3381c] selection:text-white">
       <TopNav />
       <div key={pathname} className="flex-1 os-shell w-full">
         {children}

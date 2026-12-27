@@ -15,17 +15,17 @@ export default function AuthLayout({
       className={cn(
         "relative min-h-screen w-full overflow-hidden",
         "flex flex-col items-center justify-center",
-        "bg-[#fbfaf7] text-[#151515] px-4 py-12"
+        "bg-[#f6f4ed] text-[#0f2331] px-4 py-12"
       )}
     >
-      {/* Subtle OpenSverige Architectural Paper Watermark */}
+      {/* Subtle Nautical Compass Chart Watermark */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 flex items-center justify-center select-none"
       >
         <svg
           viewBox="0 0 400 400"
-          className="w-[540px] h-[540px] text-[#e4e2dc] animate-[compass-drift_120s_linear_infinite]"
+          className="w-[540px] h-[540px] text-[#d7d5ca] animate-[compass-drift_120s_linear_infinite]"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -56,7 +56,7 @@ export default function AuthLayout({
               />
             );
           })}
-          <polygon points="200,32 204,195 200,200 196,195" fill="#b72c07" opacity="0.25" />
+          <polygon points="200,32 204,195 200,200 196,195" fill="#b3381c" opacity="0.28" />
           <circle cx="200" cy="200" r="6" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </div>
@@ -70,13 +70,13 @@ export default function AuthLayout({
       >
         <Link
           href="/home"
-          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#5b5651] hover:text-[#b72c07] transition-colors group"
+          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#4d5c66] hover:text-[#b3381c] transition-colors group"
         >
           <ArrowLeft
             size={14}
             className="transition-transform duration-150 group-hover:-translate-x-0.5"
           />
-          <span>opensverige · varvet</span>
+          <span>skeppsvarvet · skärgården</span>
         </Link>
       </motion.div>
 
@@ -85,8 +85,8 @@ export default function AuthLayout({
         className={cn(
           "relative z-10 w-full max-w-2xl mt-8",
           "bg-[#ffffff] rounded-[7px]",
-          "shadow-[0_18px_40px_-16px_rgba(20,8,4,0.22)]",
-          "border border-[#e4e2dc]",
+          "shadow-[0_18px_40px_-16px_rgba(15,35,49,0.22)]",
+          "border border-[#d7d5ca]",
           "px-6 sm:px-8 py-8"
         )}
         initial={{ opacity: 0, y: 14, scale: 0.99 }}

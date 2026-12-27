@@ -612,3 +612,291 @@ export function buildShipMeshSet(type: VesselType): ShipMeshSet {
     sails: sails.build(),
   };
 }
+
+export type ArchipelagoVariant =
+  | "fishing_cove"
+  | "lighthouse_skerry"
+  | "outer_reef"
+  | "fishing_boat";
+
+function addGraniteDome(
+  solid: MeshBuilder,
+  cx: number,
+  cz: number,
+  rx: number,
+  rz: number,
+  peakH: number,
+  seed: number,
+  graniteWarm: Vec3,
+  graniteWet: Vec3
+) {
+  const rings = 7;
+  const segs = 16;
+  const grid: number[][] = [];
+
+  for (let ir = 0; ir <= rings; ir++) {
+    const rFrac = ir / rings;
+    const row: number[] = [];
+    for (let is = 0; is <= segs; is++) {
+      const a = (is / segs) * Math.PI * 2;
+      const lobe =
+        1.0 +
+        0.18 * Math.sin(a * 2 + seed) +
+        0.11 * Math.cos(a * 3 - seed * 1.3) +
+        0.06 * Math.sin(a * 5 + seed * 0.7);
+      const radiusScale = rFrac * lobe;
+      const px = cx + Math.cos(a) * rx * radiusScale;
+      const pz = cz + Math.sin(a) * rz * radiusScale;
+
+      // Glaciated Bohuslän/Stockholm whaleback profile dipping cleanly below water
+      const bell = Math.cos(rFrac * Math.PI * 0.5);
+      const rockRidge = 0.08 * Math.sin(a * 3 + rFrac * 4 + seed) * rFrac * (1 - rFrac * 0.5);
+      const py = -0.35 + (peakH + 0.35) * Math.pow(Math.max(bell, 0), 1.35) + rockRidge;
+
+      const matType = py < 0.25 ? 0 : 1;
+      const col = py < 0.25 ? graniteWet : graniteWarm;
+      const nx = Math.cos(a) * rFrac * 0.6;
+      const nz = Math.sin(a) * rFrac * 0.6;
+      const ny = Math.max(0.25, 1.0 - rFrac * 0.75);
+      const n = normalize([nx, ny, nz]);
+      row.push(solid.addVertex([px, py, pz], n, col, matType, 0));
+    }
+    grid.push(row);
+  }
+
+  for (let ir = 0; ir < rings; ir++) {
+    for (let is = 0; is < segs; is++) {
+      const a = grid[ir][is];
+      const b = grid[ir + 1][is];
+      const c = grid[ir + 1][is + 1];
+      const d = grid[ir][is + 1];
+      solid.addTriangle(a, b, c);
+      solid.addTriangle(a, c, d);
+    }
+  }
+}
+
+function addSjobod(
+  solid: MeshBuilder,
+  cx: number,
+  cy: number,
+  cz: number,
+  rotY: number,
+  w: number,
+  h: number,
+  d: number
+) {
+  const faluRed: Vec3 = [0.66, 0.17, 0.10];
+  const whiteTrim: Vec3 = [0.95, 0.94, 0.90];
+  const slateRoof: Vec3 = [0.16, 0.18, 0.21];
+  const warmPane: Vec3 = [2.1, 1.25, 0.45];
+  const timberDoor: Vec3 = [0.28, 0.18, 0.11];
+
+  const c = Math.cos(rotY);
+  const s = Math.sin(rotY);
+  const p = (lx: number, ly: number, lz: number): Vec3 => [
+    cx + lx * c + lz * s,
+    cy + ly,
+    cz - lx * s + lz * c,
+  ];
+
+  const hw = w * 0.5;
+  const hd = d * 0.5;
+  const ridgeH = h * 0.46;
+
+  // Falu red walls
+  solid.addFlatQuad(p(-hw, 0, hd), p(hw, 0, hd), p(hw, h, hd), p(-hw, h, hd), faluRed, 5);
+  solid.addFlatQuad(p(hw, 0, -hd), p(-hw, 0, -hd), p(-hw, h, -hd), p(hw, h, -hd), faluRed, 5);
+  solid.addFlatQuad(p(hw, 0, hd), p(hw, 0, -hd), p(hw, h, -hd), p(hw, h, hd), faluRed, 5);
+  solid.addFlatQuad(p(-hw, 0, -hd), p(-hw, 0, hd), p(-hw, h, hd), p(-hw, h, -hd), faluRed, 5);
+
+  // Gable triangles + pitched dark slate roof
+  solid.addFlatTri(p(-hw, h, hd), p(hw, h, hd), p(0, h + ridgeH, hd), faluRed, 5);
+  solid.addFlatTri(p(hw, h, -hd), p(-hw, h, -hd), p(0, h + ridgeH, -hd), faluRed, 5);
+  const over = 0.05;
+  solid.addFlatQuad(
+    p(-hw - over, h - 0.02, hd + over),
+    p(0, h + ridgeH, hd + over),
+    p(0, h + ridgeH, -hd - over),
+    p(-hw - over, h - 0.02, -hd - over),
+    slateRoof,
+    0
+  );
+  solid.addFlatQuad(
+    p(0, h + ridgeH, hd + over),
+    p(hw + over, h - 0.02, hd + over),
+    p(hw + over, h - 0.02, -hd - over),
+    p(0, h + ridgeH, -hd - over),
+    slateRoof,
+    0
+  );
+
+  // Crisp Swedish white corner boards (knutar) + window & timber gable door
+  const trimW = 0.045;
+  const corners: readonly [number, number][] = [
+    [-hw, hd],
+    [hw, hd],
+    [hw, -hd],
+    [-hw, -hd],
+  ];
+  for (const [kx, kz] of corners) {
+    solid.addFlatQuad(
+      p(kx - trimW, 0, kz + 0.008),
+      p(kx + trimW, 0, kz + 0.008),
+      p(kx + trimW, h, kz + 0.008),
+      p(kx - trimW, h, kz + 0.008),
+      whiteTrim,
+      2
+    );
+  }
+  solid.addFlatQuad(
+    p(-hw * 0.32, 0.02, hd + 0.01),
+    p(hw * 0.32, 0.02, hd + 0.01),
+    p(hw * 0.32, h * 0.62, hd + 0.01),
+    p(-hw * 0.32, h * 0.62, hd + 0.01),
+    timberDoor,
+    1
+  );
+  // Glowing small window pane in gable loft & side
+  solid.addFlatQuad(
+    p(-hw * 0.18, h * 0.78, hd + 0.012),
+    p(hw * 0.18, h * 0.78, hd + 0.012),
+    p(hw * 0.18, h * 1.02, hd + 0.012),
+    p(-hw * 0.18, h * 1.02, hd + 0.012),
+    warmPane,
+    4
+  );
+}
+
+function addCoastalPine(solid: MeshBuilder, cx: number, cy: number, cz: number, scale: number) {
+  const bark: Vec3 = [0.34, 0.21, 0.12];
+  const pineDeep: Vec3 = [0.10, 0.22, 0.14];
+  const pineLit: Vec3 = [0.15, 0.31, 0.19];
+
+  solid.addCylinderSegment(
+    [cx, cy - 0.05, cz],
+    [cx + 0.05 * scale, cy + 0.52 * scale, cz],
+    0.045 * scale,
+    0.025 * scale,
+    6,
+    bark,
+    1
+  );
+  const tiers = [
+    { y: 0.42, r: 0.24, h: 0.28, col: pineDeep },
+    { y: 0.62, r: 0.19, h: 0.25, col: pineLit },
+    { y: 0.79, r: 0.13, h: 0.20, col: pineLit },
+  ];
+  for (const t of tiers) {
+    solid.addCylinderSegment(
+      [cx + 0.04 * scale, cy + t.y * scale, cz],
+      [cx + 0.05 * scale, cy + (t.y + t.h) * scale, cz],
+      t.r * scale,
+      0.01,
+      7,
+      t.col,
+      1
+    );
+  }
+}
+
+export function buildArchipelagoMeshSet(variant: ArchipelagoVariant): ShipMeshSet {
+  const solid = new MeshBuilder();
+  const sails = new MeshBuilder();
+
+  const graniteWarm: Vec3 = [0.64, 0.56, 0.52];
+  const graniteWet: Vec3 = [0.34, 0.32, 0.33];
+  const dockTimber: Vec3 = [0.42, 0.29, 0.18];
+  const buoyOrange: Vec3 = [0.88, 0.32, 0.11];
+  const faluRed: Vec3 = [0.66, 0.17, 0.10];
+  const whiteWash: Vec3 = [0.95, 0.94, 0.90];
+  const brassGold: Vec3 = [0.85, 0.65, 0.25];
+  const copperDome: Vec3 = [0.16, 0.44, 0.38];
+  const beaconGlow: Vec3 = [2.9, 1.85, 0.72];
+
+  if (variant === "fishing_cove") {
+    // Glaciated Bohuslän granite main skerry + leeward cobble outcrop
+    addGraniteDome(solid, 0, 0, 2.25, 1.65, 1.15, 0.8, graniteWarm, graniteWet);
+    addGraniteDome(solid, -1.35, 0.55, 1.05, 0.85, 0.62, 2.1, graniteWarm, graniteWet);
+    addGraniteDome(solid, 1.45, -0.45, 0.95, 0.80, 0.52, 3.4, graniteWarm, graniteWet);
+
+    // Classic red Falu sjöbodar nestled near shore
+    addSjobod(solid, 0.65, 0.22, 0.72, -0.25, 0.68, 0.44, 0.76);
+    addSjobod(solid, -0.15, 0.26, 0.86, -0.10, 0.58, 0.40, 0.66);
+
+    // Wooden pier jutting into deep cove water with timber pilings
+    solid.addBox(0.38, 0.22, 1.42, 1.42, 0.06, 0.52, dockTimber, 1);
+    for (const px of [-0.22, 0.38, 0.98]) {
+      for (const pz of [1.22, 1.62]) {
+        solid.addCylinderSegment([px, -0.25, pz], [px, 0.24, pz], 0.032, 0.028, 6, dockTimber, 0);
+      }
+    }
+    // Hanging warm jetty lantern & orange lobster-pot buoys (hummerkulor)
+    solid.addCylinderSegment([1.02, 0.24, 1.62], [1.02, 0.60, 1.62], 0.02, 0.014, 6, dockTimber, 0);
+    solid.addBox(1.02, 0.58, 1.62, 0.07, 0.08, 0.07, [2.2, 1.4, 0.55], 4);
+    solid.addBox(1.25, 0.14, 1.72, 0.12, 0.09, 0.12, buoyOrange, 5);
+    solid.addBox(-0.36, 0.14, 1.76, 0.11, 0.08, 0.11, buoyOrange, 5);
+
+    // Wind-sculpted coastal pines along granite ridge
+    addCoastalPine(solid, -0.68, 0.86, -0.12, 1.12);
+    addCoastalPine(solid, -1.18, 0.52, 0.25, 0.88);
+    addCoastalPine(solid, 0.18, 0.96, -0.34, 0.96);
+  } else if (variant === "lighthouse_skerry") {
+    // Stepped outer rocky granite skerry
+    addGraniteDome(solid, 0, 0, 1.75, 1.45, 0.88, 1.5, graniteWarm, graniteWet);
+    addGraniteDome(solid, -1.1, -0.25, 0.82, 0.68, 0.44, 4.2, graniteWarm, graniteWet);
+
+    // Swedish Coastal Lighthouse ("Fyr") — granite base, white tower, Falu band, rotating beacon
+    solid.addCylinderSegment([0.1, 0.55, 0.05], [0.1, 0.95, 0.05], 0.34, 0.30, 10, graniteWarm, 1);
+    solid.addCylinderSegment([0.1, 0.95, 0.05], [0.1, 1.75, 0.05], 0.28, 0.22, 12, whiteWash, 2);
+    solid.addCylinderSegment([0.1, 1.75, 0.05], [0.1, 2.02, 0.05], 0.22, 0.20, 12, faluRed, 5);
+    solid.addCylinderSegment([0.1, 2.02, 0.05], [0.1, 2.16, 0.05], 0.20, 0.19, 12, whiteWash, 2);
+    // Iron watch gallery ring
+    solid.addCylinderSegment([0.1, 2.16, 0.05], [0.1, 2.22, 0.05], 0.27, 0.27, 12, [0.12, 0.14, 0.16], 0);
+    // Glowing animated lighthouse lantern lens (animMask=1.0 triggers Fyrkaraktär pulse)
+    solid.addCylinderSegment([0.1, 2.22, 0.05], [0.1, 2.48, 0.05], 0.16, 0.16, 10, beaconGlow, 4);
+    // Re-tag beacon vertices with animMask = 1.0 by drawing dedicated prism with matType 4 & animMask 1.0:
+    solid.addFlatQuad([0.26, 2.22, -0.08], [0.26, 2.22, 0.18], [0.26, 2.48, 0.18], [0.26, 2.48, -0.08], beaconGlow, 4, 1.0);
+    solid.addFlatQuad([-0.06, 2.22, 0.21], [0.26, 2.22, 0.21], [0.26, 2.48, 0.21], [-0.06, 2.48, 0.21], beaconGlow, 4, 1.0);
+    // Copper cupola & spire
+    solid.addCylinderSegment([0.1, 2.48, 0.05], [0.1, 2.68, 0.05], 0.21, 0.02, 12, copperDome, 3);
+    solid.addCylinderSegment([0.1, 2.68, 0.05], [0.1, 2.84, 0.05], 0.018, 0.005, 6, brassGold, 3);
+
+    // Adjacent pilot boathouse ("Lotsstuga")
+    addSjobod(solid, -0.58, 0.44, 0.22, 0.35, 0.56, 0.36, 0.62);
+    addCoastalPine(solid, -0.96, 0.42, -0.20, 0.72);
+  } else if (variant === "outer_reef") {
+    // Low horizon archipelago silhouette with pine ridge and red wooden daymark (båk)
+    addGraniteDome(solid, 0, 0, 2.6, 1.2, 0.72, 2.9, graniteWarm, graniteWet);
+    addGraniteDome(solid, 1.6, 0.2, 1.2, 0.75, 0.48, 5.1, graniteWarm, graniteWet);
+    addCoastalPine(solid, -0.6, 0.56, 0.1, 0.95);
+    addCoastalPine(solid, 0.05, 0.64, -0.1, 1.05);
+    addCoastalPine(solid, 0.55, 0.54, 0.15, 0.85);
+    // Traditional archipelago red daymark beacon ("Båk")
+    solid.addCylinderSegment([1.35, 0.42, 0.1], [1.35, 0.92, 0.1], 0.16, 0.06, 6, faluRed, 5);
+  } else {
+    // Moored Nordic Wooden Fiskesnipa / Fishing Cutter
+    const stations: HullStation[] = [
+      { x: -0.78, keelY: -0.14, bilgeY: 0.05, deckY: 0.24, railY: 0.30, bilgeHalfW: 0.16, deckHalfW: 0.21, railHalfW: 0.23 },
+      { x: -0.35, keelY: -0.20, bilgeY: 0.00, deckY: 0.22, railY: 0.28, bilgeHalfW: 0.25, deckHalfW: 0.31, railHalfW: 0.33 },
+      { x: 0.15,  keelY: -0.20, bilgeY: 0.00, deckY: 0.23, railY: 0.30, bilgeHalfW: 0.24, deckHalfW: 0.30, railHalfW: 0.32 },
+      { x: 0.62,  keelY: -0.06, bilgeY: 0.12, deckY: 0.28, railY: 0.36, bilgeHalfW: 0.10, deckHalfW: 0.14, railHalfW: 0.16 },
+      { x: 0.84,  keelY: 0.16,  bilgeY: 0.26, deckY: 0.35, railY: 0.42, bilgeHalfW: 0.015, deckHalfW: 0.02, railHalfW: 0.025 },
+    ];
+    buildLoftedHull(solid, stations, false);
+    // Painted Falu & cream wheelhouse cabin
+    solid.addBox(-0.18, 0.34, 0, 0.46, 0.24, 0.34, faluRed, 5);
+    solid.addBox(-0.18, 0.47, 0, 0.50, 0.04, 0.38, whiteWash, 2);
+    solid.addBox(0.06, 0.38, 0, 0.03, 0.10, 0.22, [2.1, 1.3, 0.5], 4);
+    // Fishing mast & derrick boom
+    solid.addCylinderSegment([0.22, 0.24, 0], [0.20, 1.05, 0], 0.028, 0.016, 7, dockTimber, 0);
+    solid.addCylinderSegment([0.20, 0.56, 0], [-0.42, 0.82, 0.04], 0.016, 0.012, 6, dockTimber, 0);
+    solid.addBox(0.20, 1.02, 0, 0.05, 0.06, 0.05, beaconGlow, 4);
+    sails.addPennant([0.20, 1.02, 0], 0.22, 0.06, buoyOrange);
+  }
+
+  return {
+    solid: solid.build(),
+    sails: sails.build(),
+  };
+}

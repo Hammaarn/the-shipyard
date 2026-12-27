@@ -6,23 +6,22 @@ const PATH_D =
   "M -1400 470 C -800 430, -200 380, 300 360 S 650 340, 800 340 S 1350 360, 1900 310 S 2800 220, 3200 180";
 
 const RAW_ITEMS = [
+  "ensam i sjöboden",
+  "halvfärdigt skrov på land",
   "localhost:3000",
-  "ett repo ingen sett",
-  "saknar designer",
-  "lokal agent",
-  "halvfärdigt skrov",
-  "40 timmar i torrdockan",
-  "funkar på min maskin",
+  "saknar navigatör",
+  "40 timmar vid bryggan",
+  "väntar på vind i skären",
   "bara en funktion till",
-  "ingen pitchdeck",
+  "ingen besättning ännu",
 ];
 
 const OUT_ITEMS = [
-  "rätt besättning",
-  "kunskapsutbyte",
-  "kodgranskning",
-  "skeppsritning delad",
-  "medgrundare hittad",
+  "besättning mönstrad",
+  "kunskap växlad",
+  "kod & rigg delat",
+  "kurs mot öppet hav",
+  "medgrundare vid rodret",
   "sjösatt i produktion",
 ];
 
@@ -169,14 +168,14 @@ export function HarborFlowRibbon() {
           <use
             href={`#${pathId}`}
             fill="none"
-            stroke="#2f2c29"
+            stroke="#243f52"
             strokeWidth="1.5"
           />
 
           <g clipPath={`url(#${leftClipId})`}>
             <text
               ref={rawTextRef}
-              className="fill-[#8b857e]"
+              className="fill-[#8fa3b0]"
               style={{
                 fontFamily: "var(--font-mono)",
                 fontSize: "48px",
@@ -193,13 +192,13 @@ export function HarborFlowRibbon() {
             <use
               href={`#${pathId}`}
               fill="none"
-              stroke="#f2f0ec"
+              stroke="#f6f4ed"
               strokeWidth="70"
               strokeLinecap="round"
             />
             <text
               ref={outTextRef}
-              className="fill-[#151515]"
+              className="fill-[#0f2331]"
               style={{
                 fontFamily: "var(--font-sans)",
                 fontSize: "62px",
@@ -213,24 +212,24 @@ export function HarborFlowRibbon() {
           </g>
         </svg>
 
-        {/* Signature Centered OpenSverige Instrument Serif Pill */}
+        {/* Maritime Departure Pill */}
         <a
           href="#matchning"
-          aria-label="Mönstra på. Matcha med rätt byggpartner."
-          className="absolute left-1/2 top-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#f2f0ec] bg-[#ffffff] text-[#151515] hover:bg-[#b72c07] hover:border-[#b72c07] hover:text-white hover:-translate-y-[calc(50%+2px)] transition-all duration-150"
+          aria-label="Lägg ut från bryggan. Matcha med rätt byggpartner."
+          className="absolute left-1/2 top-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#f6f4ed] bg-[#ffffff] text-[#0f2331] hover:bg-[#b3381c] hover:border-[#b3381c] hover:text-white hover:-translate-y-[calc(50%+2px)] transition-all duration-150"
           style={{
             height: "calc(116 * var(--apr-u))",
             minWidth: "calc(250 * var(--apr-u))",
             padding: "0 calc(40 * var(--apr-u))",
             boxShadow:
-              "0 calc(15 * var(--apr-u)) calc(35 * var(--apr-u)) rgba(0, 0, 0, 0.35), 0 1px rgba(0, 0, 0, 0.08)",
+              "0 calc(15 * var(--apr-u)) calc(35 * var(--apr-u)) rgba(15, 35, 49, 0.42), 0 1px rgba(15, 35, 49, 0.12)",
           }}
         >
           <span
             className="font-display italic font-normal leading-none tracking-[0.01em] pt-[0.04em] whitespace-nowrap"
             style={{ fontSize: "calc(60 * var(--apr-u))" }}
           >
-            MÖNSTRA PÅ
+            LÄGG UT
           </span>
         </a>
       </div>

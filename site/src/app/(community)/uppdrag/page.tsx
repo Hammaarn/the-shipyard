@@ -203,23 +203,23 @@ function UppdragMarketplaceContent() {
     Boolean(searchQuery);
 
   return (
-    <div className="py-10 px-[var(--gut,20px)] text-[#151515]">
+    <div className="py-10 px-[var(--gut,20px)] text-[#0f2331]">
       {/* OpenSverige Editorial Header */}
-      <div className="mb-8 pb-6 border-b border-[#e4e2dc] flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div className="mb-8 pb-6 border-b border-[#d7d5ca] flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#b72c07] mb-2">
+          <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#b3381c] mb-2">
             <IconBriefcase size={14} strokeWidth={1.75} />
             <span>Marknaden · Efterlysningar &amp; Uppdrag</span>
-            <span className="text-[#e4e2dc]">·</span>
-            <span className="text-[#5b5651]">OpenSverige Varvet</span>
+            <span className="text-[#d7d5ca]">·</span>
+            <span className="text-[#4d5c66]">OpenSverige Varvet</span>
           </div>
-          <h1 className="font-sans text-[clamp(30px,5.5vw,48px)] font-bold tracking-[-0.04em] leading-[1.03] text-[#151515]">
+          <h1 className="font-sans text-[clamp(30px,5.5vw,48px)] font-bold tracking-[-0.04em] leading-[1.03] text-[#0f2331]">
             Projektuppdrag &amp;{" "}
-            <em className="font-display italic font-normal text-[#b72c07]">
+            <em className="font-display italic font-normal text-[#b3381c]">
               Efterlysningar
             </em>
           </h1>
-          <p className="text-[16px] sm:text-[17.5px] text-[#5b5651] mt-2.5 max-w-[56ch] leading-[1.5]">
+          <p className="text-[16px] sm:text-[17.5px] text-[#4d5c66] mt-2.5 max-w-[56ch] leading-[1.5]">
             Hitta kompetens till ditt skepp, byt erfarenheter eller mönstra på som medgrundare. Filtrera efter stack, LLM-modeller och samarbetsform.
           </p>
         </div>
@@ -227,7 +227,7 @@ function UppdragMarketplaceContent() {
         <button
           type="button"
           onClick={() => setShowCreateModal(true)}
-          className="group inline-flex items-center gap-2 rounded-full bg-[#151515] hover:bg-[#b72c07] text-white font-bold text-xs px-5 py-3 transition-colors cursor-pointer whitespace-nowrap btn-tactile shrink-0"
+          className="group inline-flex items-center gap-2 rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white font-bold text-xs px-5 py-3 transition-colors cursor-pointer whitespace-nowrap btn-tactile shrink-0"
         >
           <IconPlus size={16} className="group-hover:rotate-90 transition-transform" />
           <span>Lägg in uppdrag / efterlysning</span>
@@ -238,19 +238,19 @@ function UppdragMarketplaceContent() {
       <div className="space-y-4 mb-8">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
           <div className="relative flex-1">
-            <IconSearch size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#767169]" />
+            <IconSearch size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6c7982]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Sök titel, teknik eller LLM ('DeepSeek-V4.1', 'Rust', 'Claude Opus 5.6', 'Next.js 16')..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] text-sm text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+              className="w-full pl-10 pr-9 py-2.5 rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] text-sm text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#767169] hover:text-[#151515] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6c7982] hover:text-[#0f2331] cursor-pointer"
                 aria-label="Rensa sökning"
               >
                 <IconX size={14} />
@@ -258,7 +258,7 @@ function UppdragMarketplaceContent() {
             )}
           </div>
 
-          <div className="flex items-center p-1 rounded-full bg-[#f5f3ef] border border-[#e4e2dc] shrink-0 overflow-x-auto">
+          <div className="flex items-center p-1 rounded-full bg-[#eeebe2] border border-[#d7d5ca] shrink-0 overflow-x-auto">
             {[
               { id: "all", label: "Alla typer" },
               { id: "request", label: "Efterlysningar" },
@@ -272,8 +272,8 @@ function UppdragMarketplaceContent() {
                 className={cn(
                   "px-3.5 py-1.5 text-xs rounded-full font-semibold transition-colors whitespace-nowrap cursor-pointer",
                   selectedType === item.id
-                    ? "bg-[#151515] text-white"
-                    : "text-[#5b5651] hover:text-[#151515]"
+                    ? "bg-[#0f2331] text-white"
+                    : "text-[#4d5c66] hover:text-[#0f2331]"
                 )}
               >
                 {item.label}
@@ -294,8 +294,8 @@ function UppdragMarketplaceContent() {
                 className={cn(
                   "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors border cursor-pointer",
                   selectedCategory === cat.id
-                    ? "bg-[#f6e3dc] border-[#b72c07]/50 text-[#b72c07]"
-                    : "bg-[#ffffff] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                    ? "bg-[#f7e5df] border-[#b3381c]/50 text-[#b3381c]"
+                    : "bg-[#ffffff] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                 )}
               >
                 <Icon size={14} />
@@ -307,10 +307,10 @@ function UppdragMarketplaceContent() {
         </div>
 
         {/* LLM Pills + Compact Secondary Selects */}
-        <div className="p-4 rounded-[5px] bg-[#ffffff] border border-[#e4e2dc] space-y-3">
+        <div className="p-4 rounded-[5px] bg-[#ffffff] border border-[#d7d5ca] space-y-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-mono uppercase tracking-[0.1em] text-[#767169] flex items-center gap-1.5 mr-1">
-              <IconCpu size={14} className="text-[#b72c07]" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.1em] text-[#6c7982] flex items-center gap-1.5 mr-1">
+              <IconCpu size={14} className="text-[#b3381c]" />
               <span>LLM:</span>
             </span>
             <button
@@ -319,8 +319,8 @@ function UppdragMarketplaceContent() {
               className={cn(
                 "px-2.5 py-1 rounded-[3px] text-xs font-mono transition-colors border cursor-pointer",
                 selectedLlm === "all"
-                  ? "bg-[#151515] border-[#151515] text-white"
-                  : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                  ? "bg-[#0f2331] border-[#0f2331] text-white"
+                  : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
               )}
             >
               Alla modeller
@@ -334,7 +334,7 @@ function UppdragMarketplaceContent() {
                   "px-2.5 py-1 rounded-[3px] text-xs font-mono transition-colors border cursor-pointer",
                   selectedLlm === llm
                     ? "bg-[#5865F2] border-[#5865F2] text-white"
-                    : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                    : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                 )}
               >
                 {llm}
@@ -342,14 +342,14 @@ function UppdragMarketplaceContent() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-[#5b5651] pt-3 border-t border-[#e4e2dc]">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-[#4d5c66] pt-3 border-t border-[#d7d5ca]">
             <div className="flex items-center gap-1.5">
-              <IconCoins size={14} className="text-[#b72c07]" />
+              <IconCoins size={14} className="text-[#b3381c]" />
               <span>Ersättning:</span>
               <select
                 value={selectedCompensation}
                 onChange={(e) => setSelectedCompensation(e.target.value)}
-                className="bg-[#fbfaf7] border border-[#e4e2dc] rounded-[4px] px-2.5 py-1 text-xs text-[#151515] focus:outline-none focus:border-[#151515]"
+                className="bg-[#f6f4ed] border border-[#d7d5ca] rounded-[4px] px-2.5 py-1 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
               >
                 <option value="all">Alla modeller</option>
                 <option value="knowledge_swap">Kunskapsutbyte / Sparring</option>
@@ -361,12 +361,12 @@ function UppdragMarketplaceContent() {
             </div>
 
             <div className="flex items-center gap-1.5">
-              <IconCode size={14} className="text-[#151515]" />
+              <IconCode size={14} className="text-[#0f2331]" />
               <span>Teknik:</span>
               <select
                 value={selectedSkill}
                 onChange={(e) => setSelectedSkill(e.target.value)}
-                className="bg-[#fbfaf7] border border-[#e4e2dc] rounded-[4px] px-2.5 py-1 text-xs text-[#151515] focus:outline-none focus:border-[#151515]"
+                className="bg-[#f6f4ed] border border-[#d7d5ca] rounded-[4px] px-2.5 py-1 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
               >
                 <option value="all">Alla tekniker</option>
                 {CANONICAL_SKILLS.filter((s) => s.isTopLevel).map((s) => (
@@ -383,8 +383,8 @@ function UppdragMarketplaceContent() {
               className={cn(
                 "inline-flex items-center gap-1.5 px-3 py-1 rounded-full border font-mono text-[11px] transition-colors cursor-pointer",
                 sortByMatch
-                  ? "bg-[#151515] border-[#151515] text-white"
-                  : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651] hover:text-[#151515]"
+                  ? "bg-[#0f2331] border-[#0f2331] text-white"
+                  : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:text-[#0f2331]"
               )}
             >
               <IconArrowsSort size={13} />
@@ -395,7 +395,7 @@ function UppdragMarketplaceContent() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-[#b72c07] hover:underline font-medium text-xs ml-auto cursor-pointer"
+                className="text-[#b3381c] hover:underline font-medium text-xs ml-auto cursor-pointer"
               >
                 Återställ alla filter
               </button>
@@ -405,26 +405,26 @@ function UppdragMarketplaceContent() {
       </div>
 
       {/* Listing Counter */}
-      <div className="flex items-center justify-between mb-4 text-xs font-mono text-[#767169]">
+      <div className="flex items-center justify-between mb-4 text-xs font-mono text-[#6c7982]">
         <span>
-          Visar <b className="text-[#151515] font-medium">{filteredMissions.length}</b> av {missions.length} uppdrag
+          Visar <b className="text-[#0f2331] font-medium">{filteredMissions.length}</b> av {missions.length} uppdrag
         </span>
-        <span className="text-[#b72c07]">Matchat mot din stack</span>
+        <span className="text-[#b3381c]">Matchat mot din stack</span>
       </div>
 
       {/* Listing Stream */}
       <div className="space-y-3.5">
         {filteredMissions.length === 0 ? (
-          <div className="py-16 text-center rounded-[5px] bg-[#ffffff] border border-[#e4e2dc] space-y-3">
-            <IconBriefcase size={32} className="mx-auto text-[#767169]" />
-            <h3 className="text-base font-bold text-[#151515]">Inga uppdrag matchade dina filter</h3>
-            <p className="text-xs text-[#5b5651] max-w-sm mx-auto">
+          <div className="py-16 text-center rounded-[5px] bg-[#ffffff] border border-[#d7d5ca] space-y-3">
+            <IconBriefcase size={32} className="mx-auto text-[#6c7982]" />
+            <h3 className="text-base font-bold text-[#0f2331]">Inga uppdrag matchade dina filter</h3>
+            <p className="text-xs text-[#4d5c66] max-w-sm mx-auto">
               Prova att bredda din sökning eller ta bort något av dina LLM- eller teknikfilter.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-2 px-4 py-2 rounded-full bg-[#151515] text-xs font-bold text-white hover:bg-[#b72c07] cursor-pointer"
+              className="mt-2 px-4 py-2 rounded-full bg-[#0f2331] text-xs font-bold text-white hover:bg-[#b3381c] cursor-pointer"
             >
               Rensa alla filter
             </button>
@@ -440,17 +440,17 @@ function UppdragMarketplaceContent() {
                 layout
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="group relative rounded-[5px] p-5 bg-[#ffffff] border border-[#e4e2dc] hover:border-[#151515] transition-all duration-150 hover:shadow-[0_18px_40px_-18px_rgba(20,8,4,0.2)]"
+                className="group relative rounded-[5px] p-5 bg-[#ffffff] border border-[#d7d5ca] hover:border-[#0f2331] transition-all duration-150 hover:shadow-[0_18px_40px_-18px_rgba(20,8,4,0.2)]"
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-2.5 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-mono text-[11px] text-[#767169] flex items-center gap-1">
+                      <span className="font-mono text-[11px] text-[#6c7982] flex items-center gap-1">
                         <IconClock size={12} />
                         <span>{mission.createdAt}</span>
                       </span>
 
-                      <span className="font-mono text-[10.5px] font-medium tabular-nums px-2 py-0.5 rounded-[2px] bg-[#151515] text-white">
+                      <span className="font-mono text-[10.5px] font-medium tabular-nums px-2 py-0.5 rounded-[2px] bg-[#0f2331] text-white">
                         {score}% MATCH
                       </span>
 
@@ -458,28 +458,28 @@ function UppdragMarketplaceContent() {
                         className={cn(
                           "font-mono text-[10px] uppercase tracking-[0.09em] font-medium px-2 py-0.5 rounded-[2px]",
                           isOffer
-                            ? "bg-[#dcefe2] text-[#2a7743]"
+                            ? "bg-[#dcefe2] text-[#1f6b53]"
                             : isTeam
-                            ? "bg-[#f6e3dc] text-[#b72c07]"
-                            : "bg-[#f5f3ef] text-[#151515] border border-[#e4e2dc]"
+                            ? "bg-[#f7e5df] text-[#b3381c]"
+                            : "bg-[#eeebe2] text-[#0f2331] border border-[#d7d5ca]"
                         )}
                       >
                         {isOffer ? "Erbjudande" : isTeam ? "Medgrundare / Team" : "Efterlysning"}
                       </span>
 
                       {mission.vesselName && (
-                        <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#5b5651] bg-[#fbfaf7] border border-[#e4e2dc] px-2 py-0.5 rounded-[2px]">
-                          <IconAnchor size={11} className="text-[#b72c07]" />
+                        <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#4d5c66] bg-[#f6f4ed] border border-[#d7d5ca] px-2 py-0.5 rounded-[2px]">
+                          <IconAnchor size={11} className="text-[#b3381c]" />
                           <span>{mission.vesselName}</span>
                         </span>
                       )}
                     </div>
 
-                    <h2 className="font-sans text-[19px] sm:text-[21px] font-bold tracking-[-0.025em] text-[#151515] group-hover:text-[#b72c07] transition-colors">
+                    <h2 className="font-sans text-[19px] sm:text-[21px] font-bold tracking-[-0.025em] text-[#0f2331] group-hover:text-[#b3381c] transition-colors">
                       {mission.title}
                     </h2>
 
-                    <p className="text-[14px] text-[#5b5651] leading-relaxed font-sans line-clamp-2 max-w-[70ch]">
+                    <p className="text-[14px] text-[#4d5c66] leading-relaxed font-sans line-clamp-2 max-w-[70ch]">
                       {mission.description}
                     </p>
 
@@ -487,7 +487,7 @@ function UppdragMarketplaceContent() {
                       {mission.targetLlms.map((llm) => (
                         <span
                           key={llm}
-                          className="inline-flex items-center gap-1 font-mono text-[11px] font-medium px-2.5 py-0.5 rounded-[3px] bg-[#f6e3dc] text-[#b72c07]"
+                          className="inline-flex items-center gap-1 font-mono text-[11px] font-medium px-2.5 py-0.5 rounded-[3px] bg-[#f7e5df] text-[#b3381c]"
                         >
                           <IconCpu size={12} />
                           <span>{llm}</span>
@@ -497,14 +497,14 @@ function UppdragMarketplaceContent() {
                       {mission.requiredSkills.map((skill) => (
                         <span
                           key={skill}
-                          className="font-mono text-[11px] px-2.5 py-0.5 rounded-[3px] bg-[#f5f3ef] text-[#151515] border border-[#e4e2dc]"
+                          className="font-mono text-[11px] px-2.5 py-0.5 rounded-[3px] bg-[#eeebe2] text-[#0f2331] border border-[#d7d5ca]"
                         >
                           {skill}
                         </span>
                       ))}
 
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px] px-2.5 py-0.5 rounded-[3px] bg-[#ffffff] text-[#5b5651] border border-[#e4e2dc]">
-                        <IconCoins size={12} className="text-[#b72c07]" />
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] px-2.5 py-0.5 rounded-[3px] bg-[#ffffff] text-[#4d5c66] border border-[#d7d5ca]">
+                        <IconCoins size={12} className="text-[#b3381c]" />
                         <span>
                           {mission.compensationDetails ||
                             (mission.compensation === "knowledge_swap"
@@ -522,21 +522,21 @@ function UppdragMarketplaceContent() {
                   </div>
 
                   {/* Right Column */}
-                  <div className="flex items-center lg:flex-col lg:items-end justify-between gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#e4e2dc] shrink-0">
+                  <div className="flex items-center lg:flex-col lg:items-end justify-between gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#d7d5ca] shrink-0">
                     <div className="flex items-center gap-2.5">
                       <img
                         src={mission.authorAvatar}
                         alt={mission.authorName}
-                        className="w-9 h-9 rounded-[4px] border border-[#e4e2dc] bg-[#151515] object-cover"
+                        className="w-9 h-9 rounded-[4px] border border-[#d7d5ca] bg-[#0f2331] object-cover"
                       />
                       <div>
-                        <div className="text-xs font-bold text-[#151515] leading-tight">
+                        <div className="text-xs font-bold text-[#0f2331] leading-tight">
                           {mission.authorName}
                         </div>
                         <button
                           type="button"
                           onClick={() => copyDiscordToClipboard(mission.authorDiscord)}
-                          className="font-mono text-[11px] text-[#5b5651] hover:text-[#b72c07] hover:underline flex items-center gap-1 cursor-pointer"
+                          className="font-mono text-[11px] text-[#4d5c66] hover:text-[#b3381c] hover:underline flex items-center gap-1 cursor-pointer"
                         >
                           <IconBrandDiscord size={12} className="text-[#5865F2]" />
                           <span>@{mission.authorDiscord}</span>
@@ -545,13 +545,13 @@ function UppdragMarketplaceContent() {
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-[10.5px] text-[#767169] tabular-nums">
+                      <span className="font-mono text-[10.5px] text-[#6c7982] tabular-nums">
                         {mission.applicantsCount} anmälda
                       </span>
                       <button
                         type="button"
                         onClick={() => setApplyingMission(mission)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#151515] hover:bg-[#b72c07] text-white font-bold text-xs transition-colors cursor-pointer whitespace-nowrap btn-tactile"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white font-bold text-xs transition-colors cursor-pointer whitespace-nowrap btn-tactile"
                       >
                         <span>Mönstra på</span>
                         <IconArrowUpRight size={14} />
@@ -569,7 +569,7 @@ function UppdragMarketplaceContent() {
       <AnimatePresence>
         {applyingMission && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151515]/55 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0f2331]/55 backdrop-blur-sm"
             onClick={() => setApplyingMission(null)}
           >
             <motion.div
@@ -577,36 +577,36 @@ function UppdragMarketplaceContent() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg rounded-[7px] bg-[#fbfaf7] border border-[#e4e2dc] p-6 sm:p-8 shadow-[0_24px_56px_-18px_rgba(20,8,4,0.35)] space-y-5 text-[#151515]"
+              className="relative w-full max-w-lg rounded-[7px] bg-[#f6f4ed] border border-[#d7d5ca] p-6 sm:p-8 shadow-[0_24px_56px_-18px_rgba(20,8,4,0.35)] space-y-5 text-[#0f2331]"
             >
               <button
                 type="button"
                 onClick={() => setApplyingMission(null)}
-                className="absolute top-5 right-5 p-1.5 rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] text-[#5b5651] hover:text-[#151515] cursor-pointer"
+                className="absolute top-5 right-5 p-1.5 rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] text-[#4d5c66] hover:text-[#0f2331] cursor-pointer"
                 aria-label="Stäng"
               >
                 <IconX size={16} />
               </button>
 
               <div className="space-y-1">
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#b72c07]">
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#b3381c]">
                   MÖNSTRING &amp; ANSÖKAN
                 </span>
-                <h3 className="font-sans text-xl font-bold text-[#151515]">
+                <h3 className="font-sans text-xl font-bold text-[#0f2331]">
                   Mönstra på: {applyingMission.title}
                 </h3>
-                <p className="text-xs text-[#5b5651]">
-                  Upplagt av <span className="text-[#151515] font-semibold">{applyingMission.authorName}</span> (@{applyingMission.authorDiscord})
+                <p className="text-xs text-[#4d5c66]">
+                  Upplagt av <span className="text-[#0f2331] font-semibold">{applyingMission.authorName}</span> (@{applyingMission.authorDiscord})
                 </p>
               </div>
 
-              <div className="p-4 rounded-[5px] bg-[#ffffff] border border-[#e4e2dc] space-y-2.5 text-xs">
-                <p className="text-[#2b2724] leading-relaxed">{applyingMission.description}</p>
+              <div className="p-4 rounded-[5px] bg-[#ffffff] border border-[#d7d5ca] space-y-2.5 text-xs">
+                <p className="text-[#23333f] leading-relaxed">{applyingMission.description}</p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {applyingMission.targetLlms.map((l) => (
                     <span
                       key={l}
-                      className="font-mono text-[10.5px] px-2 py-0.5 rounded-[2px] bg-[#f6e3dc] text-[#b72c07]"
+                      className="font-mono text-[10.5px] px-2 py-0.5 rounded-[2px] bg-[#f7e5df] text-[#b3381c]"
                     >
                       {l}
                     </span>
@@ -614,7 +614,7 @@ function UppdragMarketplaceContent() {
                   {applyingMission.requiredSkills.map((s) => (
                     <span
                       key={s}
-                      className="font-mono text-[10.5px] px-2 py-0.5 rounded-[2px] bg-[#f5f3ef] text-[#151515] border border-[#e4e2dc]"
+                      className="font-mono text-[10.5px] px-2 py-0.5 rounded-[2px] bg-[#eeebe2] text-[#0f2331] border border-[#d7d5ca]"
                     >
                       {s}
                     </span>
@@ -622,7 +622,7 @@ function UppdragMarketplaceContent() {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-[5px] bg-[#151515] text-white flex items-center justify-between">
+              <div className="p-3.5 rounded-[5px] bg-[#0f2331] text-white flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <IconBrandDiscord size={20} className="text-[#5865F2]" />
                   <div>
@@ -642,7 +642,7 @@ function UppdragMarketplaceContent() {
 
               <form onSubmit={handleApplySubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#151515] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#0f2331] mb-1.5">
                     Kort hälsning eller presentation (valfritt):
                   </label>
                   <textarea
@@ -650,7 +650,7 @@ function UppdragMarketplaceContent() {
                     value={applicationNote}
                     onChange={(e) => setApplicationNote(e.target.value)}
                     placeholder="T.ex: Hej! Jag bygger med Rust och DeepSeek-V4.1 och har erfarenhet av just denna typ av inferens-optimering..."
-                    className="w-full rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] p-3 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                    className="w-full rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] p-3 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                   />
                 </div>
 
@@ -658,13 +658,13 @@ function UppdragMarketplaceContent() {
                   <button
                     type="button"
                     onClick={() => setApplyingMission(null)}
-                    className="px-4 py-2 rounded-full border border-[#e4e2dc] text-xs font-semibold text-[#5b5651] hover:text-[#151515] hover:border-[#151515] cursor-pointer"
+                    className="px-4 py-2 rounded-full border border-[#d7d5ca] text-xs font-semibold text-[#4d5c66] hover:text-[#0f2331] hover:border-[#0f2331] cursor-pointer"
                   >
                     Avbryt
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-full bg-[#151515] hover:bg-[#b72c07] text-white font-bold text-xs transition-colors cursor-pointer btn-tactile"
+                    className="px-5 py-2.5 rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white font-bold text-xs transition-colors cursor-pointer btn-tactile"
                   >
                     Registrera min mönstring
                   </button>
@@ -679,7 +679,7 @@ function UppdragMarketplaceContent() {
       <AnimatePresence>
         {showCreateModal && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151515]/55 backdrop-blur-sm overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0f2331]/55 backdrop-blur-sm overflow-y-auto"
             onClick={() => setShowCreateModal(false)}
           >
             <motion.div
@@ -687,32 +687,32 @@ function UppdragMarketplaceContent() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl rounded-[7px] bg-[#fbfaf7] border border-[#e4e2dc] p-6 sm:p-8 shadow-[0_24px_56px_-18px_rgba(20,8,4,0.35)] my-8 space-y-5 text-[#151515]"
+              className="relative w-full max-w-2xl rounded-[7px] bg-[#f6f4ed] border border-[#d7d5ca] p-6 sm:p-8 shadow-[0_24px_56px_-18px_rgba(20,8,4,0.35)] my-8 space-y-5 text-[#0f2331]"
             >
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="absolute top-5 right-5 p-1.5 rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] text-[#5b5651] hover:text-[#151515] cursor-pointer"
+                className="absolute top-5 right-5 p-1.5 rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] text-[#4d5c66] hover:text-[#0f2331] cursor-pointer"
                 aria-label="Stäng"
               >
                 <IconX size={16} />
               </button>
 
               <div>
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#b72c07]">
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#b3381c]">
                   MARKNADEN FÖR BYGGARE
                 </span>
-                <h3 className="font-sans text-xl sm:text-2xl font-bold text-[#151515] mt-1">
+                <h3 className="font-sans text-xl sm:text-2xl font-bold text-[#0f2331] mt-1">
                   Publicera ny efterlysning eller uppdrag
                 </h3>
-                <p className="text-xs text-[#5b5651] mt-1">
+                <p className="text-xs text-[#4d5c66] mt-1">
                   Beskriv vad du bygger, vilken hjälp du söker och vilka LLM-modeller samt tekniker du arbetar med.
                 </p>
               </div>
 
               <form onSubmit={handleCreateMissionSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#151515] mb-1">
+                  <label className="block text-xs font-semibold text-[#0f2331] mb-1">
                     Titel på uppdraget / efterlysningen:
                   </label>
                   <input
@@ -721,17 +721,17 @@ function UppdragMarketplaceContent() {
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder="T.ex: Söker Rust-utvecklare för lokal inferens-pipeline (DeepSeek-V4.1)"
-                    className="w-full rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                    className="w-full rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#5b5651] mb-1">Kategori:</label>
+                    <label className="block text-xs font-semibold text-[#4d5c66] mb-1">Kategori:</label>
                     <select
                       value={newCategory}
                       onChange={(e) => setNewCategory(e.target.value as MissionCategory)}
-                      className="w-full rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] px-3 py-2 text-xs text-[#151515] focus:outline-none focus:border-[#151515]"
+                      className="w-full rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] px-3 py-2 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
                     >
                       <option value="ai_agents">AI &amp; Agenter</option>
                       <option value="development">Utveckling</option>
@@ -742,11 +742,11 @@ function UppdragMarketplaceContent() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#5b5651] mb-1">Typ av inlägg:</label>
+                    <label className="block text-xs font-semibold text-[#4d5c66] mb-1">Typ av inlägg:</label>
                     <select
                       value={newType}
                       onChange={(e) => setNewType(e.target.value as MissionType)}
-                      className="w-full rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] px-3 py-2 text-xs text-[#151515] focus:outline-none focus:border-[#151515]"
+                      className="w-full rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] px-3 py-2 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
                     >
                       <option value="request">Efterlysning (Jag söker hjälp/kompetens)</option>
                       <option value="offer">Erbjudande (Jag erbjuder min kompetens)</option>
@@ -756,7 +756,7 @@ function UppdragMarketplaceContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#151515] mb-1">
+                  <label className="block text-xs font-semibold text-[#0f2331] mb-1">
                     Beskrivning av projektet &amp; vad som behövs göras:
                   </label>
                   <textarea
@@ -765,13 +765,13 @@ function UppdragMarketplaceContent() {
                     value={newDescription}
                     onChange={(e) => setNewDescription(e.target.value)}
                     placeholder="Beskriv målet, nuvarande arkitektur, vad som förväntas och vilken typ av samarbete du söker..."
-                    className="w-full rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] p-3.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                    className="w-full rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] p-3.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#151515] mb-1.5 flex items-center gap-1.5">
-                    <IconCpu size={14} className="text-[#b72c07]" />
+                  <label className="block text-xs font-semibold text-[#0f2331] mb-1.5 flex items-center gap-1.5">
+                    <IconCpu size={14} className="text-[#b3381c]" />
                     <span>Vilka LLM:er &amp; AI-modeller används i projektet?</span>
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -792,7 +792,7 @@ function UppdragMarketplaceContent() {
                             "font-mono text-xs px-2.5 py-1 rounded-[3px] transition-colors border cursor-pointer",
                             isSelected
                               ? "bg-[#5865F2] border-[#5865F2] text-white font-medium"
-                              : "bg-[#ffffff] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                              : "bg-[#ffffff] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                           )}
                         >
                           {isSelected && "✓ "}
@@ -804,8 +804,8 @@ function UppdragMarketplaceContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#151515] mb-1.5 flex items-center gap-1.5">
-                    <IconCode size={14} className="text-[#151515]" />
+                  <label className="block text-xs font-semibold text-[#0f2331] mb-1.5 flex items-center gap-1.5">
+                    <IconCode size={14} className="text-[#0f2331]" />
                     <span>Relevanta tekniker &amp; verktyg:</span>
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -825,8 +825,8 @@ function UppdragMarketplaceContent() {
                           className={cn(
                             "font-mono text-xs px-2.5 py-1 rounded-[3px] transition-colors border cursor-pointer",
                             isSelected
-                              ? "bg-[#151515] border-[#151515] text-white font-medium"
-                              : "bg-[#ffffff] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                              ? "bg-[#0f2331] border-[#0f2331] text-white font-medium"
+                              : "bg-[#ffffff] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                           )}
                         >
                           {isSelected && "✓ "}
@@ -839,11 +839,11 @@ function UppdragMarketplaceContent() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#5b5651] mb-1">Ersättningsmodell:</label>
+                    <label className="block text-xs font-semibold text-[#4d5c66] mb-1">Ersättningsmodell:</label>
                     <select
                       value={newCompensation}
                       onChange={(e) => setNewCompensation(e.target.value as MissionCompensation)}
-                      className="w-full rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] px-3 py-2 text-xs text-[#151515] focus:outline-none focus:border-[#151515]"
+                      className="w-full rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] px-3 py-2 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
                     >
                       <option value="knowledge_swap">Kunskapsutbyte / Sparring</option>
                       <option value="bounty">Fast arvode / Bounty</option>
@@ -854,7 +854,7 @@ function UppdragMarketplaceContent() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#5b5651] mb-1">
+                    <label className="block text-xs font-semibold text-[#4d5c66] mb-1">
                       Ersättningsdetalj (t.ex. summa eller villkor):
                     </label>
                     <input
@@ -862,22 +862,22 @@ function UppdragMarketplaceContent() {
                       value={newCompensationDetails}
                       onChange={(e) => setNewCompensationDetails(e.target.value)}
                       placeholder="T.ex: 10 000 SEK eller kunskapsutbyte"
-                      className="w-full rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] px-3 py-2 text-xs text-[#151515] focus:outline-none focus:border-[#151515]"
+                      className="w-full rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] px-3 py-2 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#e4e2dc]">
+                <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#d7d5ca]">
                   <button
                     type="button"
                     onClick={() => setShowCreateModal(false)}
-                    className="px-4 py-2 rounded-full border border-[#e4e2dc] text-xs font-semibold text-[#5b5651] hover:text-[#151515] hover:border-[#151515] cursor-pointer"
+                    className="px-4 py-2 rounded-full border border-[#d7d5ca] text-xs font-semibold text-[#4d5c66] hover:text-[#0f2331] hover:border-[#0f2331] cursor-pointer"
                   >
                     Avbryt
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-full bg-[#151515] hover:bg-[#b72c07] text-white font-bold text-xs transition-colors cursor-pointer btn-tactile"
+                    className="px-6 py-2.5 rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white font-bold text-xs transition-colors cursor-pointer btn-tactile"
                   >
                     Publicera på marknaden
                   </button>
@@ -895,7 +895,7 @@ export default function UppdragPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen py-16 px-4 text-center text-xs font-mono text-[#767169]">
+        <div className="min-h-screen py-16 px-4 text-center text-xs font-mono text-[#6c7982]">
           Laddar marknaden...
         </div>
       }

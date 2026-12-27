@@ -24,6 +24,13 @@ const FftOceanCanvas = dynamic(
   { ssr: false }
 );
 
+const VESSEL_HARBOR_ISLAND: Record<string, string> = {
+  "ves-001": "Smögen",
+  "ves-002": "Sandhamn",
+  "ves-003": "Marstrand",
+  "ves-004": "Vaxholm",
+};
+
 export function SailingShipsFleet() {
   const hydrated = useHasHydrated();
   const storeVessels = useCommunityStore((state) => state.shippedVessels);
@@ -64,8 +71,8 @@ export function SailingShipsFleet() {
   }, []);
 
   return (
-    <div className="relative w-full h-[360px] sm:h-[430px] lg:h-[470px] overflow-hidden select-none bg-[#151515]">
-      {/* Real 3D WebGPU FFT Ocean + Sculpted 3D Sailing Ships (with 3D WebGL fallback) */}
+    <div className="relative w-full h-[390px] sm:h-[460px] lg:h-[510px] overflow-hidden select-none bg-[#0f2331]">
+      {/* Real 3D WebGPU FFT Ocean + Swedish Archipelago Islands + Falu Sjöbodar + Lighthouse + Ships */}
       <FftOceanCanvas
         className="h-full w-full"
         intensity={0.94}
@@ -74,14 +81,24 @@ export function SailingShipsFleet() {
         onSelectVessel={setActiveVessel}
       />
 
-      {/* OpenSverige Fleet Telemetry Bar */}
+      {/* Svenska Skärgården Telemetry Bar */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 px-[var(--gut,20px)] pt-4 flex items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#151515]/85 border border-white/15 backdrop-blur-md text-[10.5px] font-mono tracking-[0.15em] text-[#f2f0ec] uppercase shadow-sm">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0f2331]/85 border border-white/15 backdrop-blur-md text-[10.5px] font-mono tracking-[0.15em] text-[#f6f4ed] uppercase shadow-sm">
           <span className="os-pulse" />
-          <span>3D-flotta till havs ({shippedVessels.length})</span>
+          <span>Svenska Skärgården · Farled ({shippedVessels.length} skepp)</span>
         </div>
-        <span className="hidden sm:inline font-mono text-[10.5px] text-[#f2f0ec]/85 tracking-[0.12em] uppercase bg-[#151515]/75 px-3 py-1 rounded-full border border-white/10 backdrop-blur-md">
-          Klicka på ett 3D-skepp för ritning &amp; skeppare
+        <span className="hidden sm:inline font-mono text-[10.5px] text-[#f6f4ed]/90 tracking-[0.12em] uppercase bg-[#0f2331]/75 px-3 py-1 rounded-full border border-white/10 backdrop-blur-md">
+          Smögen · Sandhamn · Klicka på ett skepp
+        </span>
+      </div>
+
+      {/* Archipelago Island Landmarks Subtle Corner Tags */}
+      <div className="pointer-events-none absolute bottom-3 inset-x-0 z-10 px-[var(--gut,20px)] hidden sm:flex items-center justify-between font-mono text-[10px] tracking-[0.14em] uppercase text-[#f6f4ed]/85">
+        <span className="bg-[#0f2331]/75 px-2.5 py-1 rounded-[3px] border border-white/10 backdrop-blur-sm">
+          ◀ Västra kobben · Sjöbod &amp; brygga
+        </span>
+        <span className="bg-[#0f2331]/75 px-2.5 py-1 rounded-[3px] border border-white/10 backdrop-blur-sm">
+          Ytterskär · Svensk kustfyr ▶
         </span>
       </div>
 
@@ -109,13 +126,13 @@ export function SailingShipsFleet() {
               style={{ opacity: 0, pointerEvents: "none" }}
               className="absolute top-0 left-0 group flex flex-col items-center cursor-pointer transition-opacity duration-300 focus:outline-none"
             >
-              <span className="flex items-center gap-2 px-2.5 py-1 rounded-[5px] bg-[#ffffff]/95 border border-[#e4e2dc] group-hover:border-[#151515] shadow-[0_16px_34px_-16px_rgba(20,8,4,0.38)] transition-colors">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#2a7743]" />
-                <span className="font-sans text-[11.5px] font-bold text-[#151515] tracking-[-0.015em] whitespace-nowrap">
+              <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-[5px] bg-[#f6f4ed]/95 border border-[#d7d5ca] group-hover:border-[#0f2331] shadow-[0_14px_28px_-14px_rgba(15,35,49,0.42)] transition-colors">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#1f6b53] shrink-0" />
+                <span className="font-sans text-[11px] font-bold text-[#0f2331] tracking-[-0.015em] whitespace-nowrap">
                   {vessel.name}
                 </span>
                 {vessel.llmsUsed?.[0] && (
-                  <span className="hidden md:inline font-mono text-[9.5px] uppercase tracking-[0.06em] px-1.5 py-0.5 rounded-[2px] bg-[#f6e3dc] text-[#b72c07] whitespace-nowrap">
+                  <span className="hidden md:inline font-mono text-[9px] uppercase tracking-[0.05em] px-1.5 py-0.5 rounded-[2px] bg-[#f7e5df] text-[#b3381c] whitespace-nowrap">
                     {vessel.llmsUsed[0]}
                   </span>
                 )}
@@ -141,7 +158,7 @@ export function SailingShipsFleet() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="fixed inset-0 z-50 bg-[#151515]/55 backdrop-blur-sm"
+                  className="fixed inset-0 z-50 bg-[#0f2331]/60 backdrop-blur-sm"
                 />
               </Dialog.Overlay>
 
@@ -151,12 +168,12 @@ export function SailingShipsFleet() {
                     initial={{ opacity: 0, scale: 0.96, y: 8 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96, y: 8 }}
-                    className="pointer-events-auto relative w-full max-w-md rounded-[7px] bg-[#fbfaf7] border border-[#e4e2dc] p-6 shadow-[0_24px_56px_-18px_rgba(20,8,4,0.35)] space-y-4 focus:outline-none text-[#151515]"
+                    className="pointer-events-auto relative w-full max-w-md rounded-[7px] bg-[#f6f4ed] border border-[#d7d5ca] p-6 shadow-[0_24px_56px_-18px_rgba(15,35,49,0.4)] space-y-4 focus:outline-none text-[#0f2331]"
                   >
                     <Dialog.Close asChild>
                       <button
                         type="button"
-                        className="absolute top-4 right-4 p-1.5 rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] text-[#5b5651] hover:text-[#151515] hover:border-[#151515] transition-colors cursor-pointer"
+                        className="absolute top-4 right-4 p-1.5 rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] text-[#4d5c66] hover:text-[#0f2331] hover:border-[#0f2331] transition-colors cursor-pointer"
                         aria-label="Stäng"
                       >
                         <IconX size={16} />
@@ -164,41 +181,41 @@ export function SailingShipsFleet() {
                     </Dialog.Close>
 
                     <div className="flex items-center gap-3">
-                      <div className="p-2.5 rounded-[5px] bg-[#151515] text-white">
+                      <div className="p-2.5 rounded-[5px] bg-[#0f2331] text-white">
                         {activeVessel.type === "sloop" && <IconSailboat size={22} />}
                         {activeVessel.type === "schooner" && <IconShip size={22} />}
                         {activeVessel.type === "galleon" && <IconAnchor size={22} />}
                       </div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <Dialog.Title className="font-sans text-lg font-bold text-[#151515] tracking-[-0.02em]">
+                          <Dialog.Title className="font-sans text-lg font-bold text-[#0f2331] tracking-[-0.02em]">
                             {activeVessel.name}
                           </Dialog.Title>
-                          <span className="inline-flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.11em] px-2 py-0.5 rounded-[2px] bg-[#dcefe2] text-[#2a7743]">
-                            Sjösatt
+                          <span className="inline-flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.11em] px-2 py-0.5 rounded-[2px] bg-[#dcefe2] text-[#1f6b53]">
+                            Sjösatt {VESSEL_HARBOR_ISLAND[activeVessel.id] ? `· ${VESSEL_HARBOR_ISLAND[activeVessel.id]}` : ""}
                           </span>
                         </div>
-                        <Dialog.Description className="text-xs text-[#5b5651] mt-0.5">
-                          Skeppare: <span className="text-[#151515] font-semibold">{activeVessel.authorName}</span> · {activeVessel.shippedAgo}
+                        <Dialog.Description className="text-xs text-[#4d5c66] mt-0.5">
+                          Skeppare: <span className="text-[#0f2331] font-semibold">{activeVessel.authorName}</span> · {activeVessel.shippedAgo}
                         </Dialog.Description>
                       </div>
                     </div>
 
-                    <p className="text-[14px] text-[#2b2724] leading-relaxed font-sans bg-[#ffffff] p-3.5 rounded-[4px] border border-[#e4e2dc]">
+                    <p className="text-[14px] text-[#23333f] leading-relaxed font-sans bg-[#ffffff] p-3.5 rounded-[4px] border border-[#d7d5ca]">
                       {activeVessel.description}
                     </p>
 
                     {activeVessel.llmsUsed && activeVessel.llmsUsed.length > 0 && (
                       <div className="space-y-1.5">
-                        <span className="text-[10.5px] font-mono uppercase text-[#767169] tracking-[0.12em] flex items-center gap-1.5">
-                          <IconCpu size={12} className="text-[#b72c07]" />
+                        <span className="text-[10.5px] font-mono uppercase text-[#6c7982] tracking-[0.12em] flex items-center gap-1.5">
+                          <IconCpu size={12} className="text-[#b3381c]" />
                           <span>LLM &amp; AI-Modeller</span>
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {activeVessel.llmsUsed.map((llm) => (
                             <span
                               key={llm}
-                              className="text-xs font-mono px-2.5 py-1 rounded-[3px] bg-[#f6e3dc] text-[#b72c07] border border-[#b72c07]/20"
+                              className="text-xs font-mono px-2.5 py-1 rounded-[3px] bg-[#f7e5df] text-[#b3381c] border border-[#b3381c]/20"
                             >
                               {llm}
                             </span>
@@ -208,14 +225,14 @@ export function SailingShipsFleet() {
                     )}
 
                     <div className="space-y-1.5">
-                      <span className="text-[10.5px] font-mono uppercase text-[#767169] tracking-[0.12em]">
+                      <span className="text-[10.5px] font-mono uppercase text-[#6c7982] tracking-[0.12em]">
                         Teknisk Last &amp; Stack
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {activeVessel.stack.map((item) => (
                           <span
                             key={item}
-                            className="text-xs font-mono px-2.5 py-1 rounded-[3px] bg-[#ffffff] text-[#151515] border border-[#e4e2dc]"
+                            className="text-xs font-mono px-2.5 py-1 rounded-[3px] bg-[#ffffff] text-[#0f2331] border border-[#d7d5ca]"
                           >
                             {item}
                           </span>
@@ -223,11 +240,11 @@ export function SailingShipsFleet() {
                       </div>
                     </div>
 
-                    <div className="pt-3 flex items-center justify-between border-t border-[#e4e2dc] text-xs gap-2">
+                    <div className="pt-3 flex items-center justify-between border-t border-[#d7d5ca] text-xs gap-2">
                       <Link
                         href={`/medlemmar?q=${encodeURIComponent(activeVessel.authorName)}`}
                         onClick={() => setActiveVessel(null)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#151515] hover:bg-[#b72c07] text-white font-bold transition-colors btn-tactile"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white font-bold transition-colors btn-tactile"
                       >
                         <span>Kontakta {activeVessel.authorName.split(" ")[0]}</span>
                         <IconArrowUpRight size={14} />
@@ -235,7 +252,7 @@ export function SailingShipsFleet() {
                       <Dialog.Close asChild>
                         <button
                           type="button"
-                          className="px-4 py-2 rounded-full bg-transparent border border-[#e4e2dc] hover:border-[#151515] text-[#151515] font-semibold transition-colors cursor-pointer"
+                          className="px-4 py-2 rounded-full bg-transparent border border-[#d7d5ca] hover:border-[#0f2331] text-[#0f2331] font-semibold transition-colors cursor-pointer"
                         >
                           Stäng
                         </button>

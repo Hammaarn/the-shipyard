@@ -169,23 +169,23 @@ function MedlemmarDirectoryContent() {
   ]);
 
   return (
-    <div className="py-10 px-[var(--gut,20px)] text-[#151515]">
+    <div className="py-10 px-[var(--gut,20px)] text-[#0f2331]">
       {/* OpenSverige Editorial Header */}
-      <div className="mb-8 pb-6 border-b border-[#e4e2dc] flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div className="mb-8 pb-6 border-b border-[#d7d5ca] flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#b72c07] mb-2">
+          <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#b3381c] mb-2">
             <IconAnchor size={14} strokeWidth={1.75} />
             <span>OpenSverige Varvsregister</span>
-            <span className="text-[#e4e2dc]">·</span>
-            <span className="text-[#5b5651]">{fellowBuildersCount} anslutna byggare</span>
+            <span className="text-[#d7d5ca]">·</span>
+            <span className="text-[#4d5c66]">{fellowBuildersCount} anslutna byggare</span>
           </div>
-          <h1 className="font-sans text-[clamp(30px,5.5vw,48px)] font-bold tracking-[-0.04em] leading-[1.03] text-[#151515]">
+          <h1 className="font-sans text-[clamp(30px,5.5vw,48px)] font-bold tracking-[-0.04em] leading-[1.03] text-[#0f2331]">
             Varvskatalogen &amp;{" "}
-            <em className="font-display italic font-normal text-[#b72c07]">
+            <em className="font-display italic font-normal text-[#b3381c]">
               Besättning
             </em>
           </h1>
-          <p className="mt-2.5 text-[16px] sm:text-[17.5px] text-[#5b5651] max-w-[54ch] leading-[1.5]">
+          <p className="mt-2.5 text-[16px] sm:text-[17.5px] text-[#4d5c66] max-w-[54ch] leading-[1.5]">
             Hitta svenska utvecklare och designers, se hur era kunskaper kompletterar varandra och mönstra på gemensamma projekt.
           </p>
         </div>
@@ -193,16 +193,16 @@ function MedlemmarDirectoryContent() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/home#matchning"
-            className="inline-flex items-center gap-2 rounded-full bg-[#151515] hover:bg-[#b72c07] text-white px-4 py-2 text-xs font-bold transition-colors btn-tactile"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white px-4 py-2 text-xs font-bold transition-colors btn-tactile"
           >
             <IconArrowsExchange size={15} />
             <span>Öppna matcharen</span>
           </Link>
           <Link
             href="/profil/installningar"
-            className="inline-flex items-center gap-2 rounded-full bg-[#ffffff] border border-[#e4e2dc] hover:border-[#151515] text-[#151515] px-4 py-2 text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-[#ffffff] border border-[#d7d5ca] hover:border-[#0f2331] text-[#0f2331] px-4 py-2 text-xs font-semibold transition-colors"
           >
-            <IconSparkles size={15} className="text-[#b72c07]" />
+            <IconSparkles size={15} className="text-[#b3381c]" />
             <span>Min profil &amp; LLM:er</span>
           </Link>
         </div>
@@ -210,20 +210,20 @@ function MedlemmarDirectoryContent() {
 
       {/* Active User Strip */}
       {currentMember && (
-        <div className="mb-6 px-4 py-3 rounded-[5px] bg-[#ffffff] border border-[#e4e2dc] flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5 text-[#5b5651]">
-            <span className="h-2 w-2 rounded-full bg-[#2a7743]" />
+        <div className="mb-6 px-4 py-3 rounded-[5px] bg-[#ffffff] border border-[#d7d5ca] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-[#4d5c66]">
+            <span className="h-2 w-2 rounded-full bg-[#1f6b53]" />
             <span>
               Matchar utifrån{" "}
-              <strong className="text-[#151515] font-semibold">{currentMember.displayName}</strong>:
+              <strong className="text-[#0f2331] font-semibold">{currentMember.displayName}</strong>:
             </span>
-            <span className="font-mono text-[11px] text-[#b72c07]">
+            <span className="font-mono text-[11px] text-[#b3381c]">
               {currentMember.skills.slice(0, 3).join(", ")}
             </span>
           </div>
           <Link
             href="/profil/installningar"
-            className="font-mono text-[11px] font-medium text-[#151515] hover:text-[#b72c07] underline decoration-[#e4e2dc] underline-offset-4 inline-flex items-center gap-1"
+            className="font-mono text-[11px] font-medium text-[#0f2331] hover:text-[#b3381c] underline decoration-[#d7d5ca] underline-offset-4 inline-flex items-center gap-1"
           >
             <span>Redigera min profil</span>
             <IconArrowUpRight size={12} />
@@ -237,7 +237,7 @@ function MedlemmarDirectoryContent() {
           <div className="relative flex-1 max-w-md">
             <IconSearch
               size={16}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#767169] pointer-events-none"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6c7982] pointer-events-none"
             />
             <input
               ref={searchInputRef}
@@ -245,19 +245,19 @@ function MedlemmarDirectoryContent() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Sök byggare, stad, tekniker, LLM eller skepp..."
-              className="w-full rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] pl-10 pr-10 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515] transition-colors"
+              className="w-full rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] pl-10 pr-10 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331] transition-colors"
             />
             {searchQuery ? (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#767169] hover:text-[#151515] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6c7982] hover:text-[#0f2331] cursor-pointer"
                 aria-label="Rensa"
               >
                 <IconX size={14} />
               </button>
             ) : (
-              <kbd className="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-[2px] bg-[#f5f3ef] border border-[#e4e2dc] text-[10px] font-mono text-[#5b5651]">
+              <kbd className="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-[2px] bg-[#eeebe2] border border-[#d7d5ca] text-[10px] font-mono text-[#4d5c66]">
                 /
               </kbd>
             )}
@@ -270,35 +270,35 @@ function MedlemmarDirectoryContent() {
               className={cn(
                 "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono transition-colors cursor-pointer",
                 sortByMatch
-                  ? "bg-[#151515] border-[#151515] text-white"
-                  : "bg-[#ffffff] border-[#e4e2dc] text-[#5b5651] hover:text-[#151515]"
+                  ? "bg-[#0f2331] border-[#0f2331] text-white"
+                  : "bg-[#ffffff] border-[#d7d5ca] text-[#4d5c66] hover:text-[#0f2331]"
               )}
             >
               <IconArrowsExchange size={14} />
               <span>{sortByMatch ? "Sorterat: Bäst matchning" : "Standardordning"}</span>
             </button>
 
-            <label className="flex items-center gap-2 cursor-pointer text-xs text-[#5b5651] hover:text-[#151515] select-none">
+            <label className="flex items-center gap-2 cursor-pointer text-xs text-[#4d5c66] hover:text-[#0f2331] select-none">
               <input
                 type="checkbox"
                 checked={onlyOpenForCollab}
                 onChange={(e) => setOnlyOpenForCollab(e.target.checked)}
-                className="rounded border-[#e4e2dc] accent-[#b72c07]"
+                className="rounded border-[#d7d5ca] accent-[#b3381c]"
               />
               <span>Endast tillgängliga</span>
             </label>
 
-            <div className="h-4 w-px bg-[#e4e2dc]" />
+            <div className="h-4 w-px bg-[#d7d5ca]" />
 
-            <div className="flex items-center p-0.5 rounded-full bg-[#f5f3ef] border border-[#e4e2dc]">
+            <div className="flex items-center p-0.5 rounded-full bg-[#eeebe2] border border-[#d7d5ca]">
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
                 className={cn(
                   "p-1.5 rounded-full transition-colors cursor-pointer",
                   viewMode === "grid"
-                    ? "bg-[#151515] text-white"
-                    : "text-[#767169] hover:text-[#151515]"
+                    ? "bg-[#0f2331] text-white"
+                    : "text-[#6c7982] hover:text-[#0f2331]"
                 )}
                 title="Kortvy"
               >
@@ -310,8 +310,8 @@ function MedlemmarDirectoryContent() {
                 className={cn(
                   "p-1.5 rounded-full transition-colors cursor-pointer",
                   viewMode === "manifest"
-                    ? "bg-[#151515] text-white"
-                    : "text-[#767169] hover:text-[#151515]"
+                    ? "bg-[#0f2331] text-white"
+                    : "text-[#6c7982] hover:text-[#0f2331]"
                 )}
                 title="Tabellvy (Manifest)"
               >
@@ -332,8 +332,8 @@ function MedlemmarDirectoryContent() {
                 className={cn(
                   "px-3 py-1.5 rounded-full font-semibold transition-colors whitespace-nowrap cursor-pointer border",
                   activeCategory === cat.id
-                    ? "bg-[#151515] border-[#151515] text-white"
-                    : "bg-[#ffffff] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                    ? "bg-[#0f2331] border-[#0f2331] text-white"
+                    : "bg-[#ffffff] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                 )}
               >
                 {cat.label}
@@ -345,7 +345,7 @@ function MedlemmarDirectoryContent() {
             <select
               value={selectedIntent}
               onChange={(e) => setSelectedIntent(e.target.value)}
-              className="bg-[#ffffff] border border-[#e4e2dc] rounded-[4px] px-2.5 py-1.5 text-xs text-[#151515] focus:outline-none focus:border-[#151515]"
+              className="bg-[#ffffff] border border-[#d7d5ca] rounded-[4px] px-2.5 py-1.5 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
             >
               {intentOptions.map((opt) => (
                 <option key={opt.id} value={opt.id}>
@@ -354,12 +354,12 @@ function MedlemmarDirectoryContent() {
               ))}
             </select>
 
-            <div className="inline-flex items-center gap-1.5 bg-[#ffffff] border border-[#e4e2dc] rounded-[4px] px-2.5 py-1">
-              <IconCpu size={13} className="text-[#b72c07]" />
+            <div className="inline-flex items-center gap-1.5 bg-[#ffffff] border border-[#d7d5ca] rounded-[4px] px-2.5 py-1">
+              <IconCpu size={13} className="text-[#b3381c]" />
               <select
                 value={selectedLlm}
                 onChange={(e) => setSelectedLlm(e.target.value)}
-                className="bg-transparent text-xs text-[#151515] focus:outline-none py-0.5"
+                className="bg-transparent text-xs text-[#0f2331] focus:outline-none py-0.5"
               >
                 <option value="all">Alla LLM:er</option>
                 {CANONICAL_LLMS.map((llm) => (
@@ -376,10 +376,10 @@ function MedlemmarDirectoryContent() {
       {/* Directory Content */}
       {filteredMembers.length > 0 ? (
         viewMode === "manifest" ? (
-          <div className="overflow-x-auto rounded-[5px] bg-[#ffffff] border border-[#e4e2dc] shadow-[0_1px_2px_rgba(0,0,0,0.03)] mb-12">
+          <div className="overflow-x-auto rounded-[5px] bg-[#ffffff] border border-[#d7d5ca] shadow-[0_1px_2px_rgba(0,0,0,0.03)] mb-12">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#e4e2dc] bg-[#f5f3ef] font-mono text-[10.5px] uppercase tracking-[0.11em] text-[#5b5651]">
+                <tr className="border-b border-[#d7d5ca] bg-[#eeebe2] font-mono text-[10.5px] uppercase tracking-[0.11em] text-[#4d5c66]">
                   <th className="py-3 px-4 font-medium">Byggare</th>
                   <th className="py-3 px-4 font-medium">Match</th>
                   <th className="py-3 px-4 font-medium">Aktivt Skepp</th>
@@ -388,27 +388,27 @@ function MedlemmarDirectoryContent() {
                   <th className="py-3 px-4 font-medium text-right">Granska</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e4e2dc]">
+              <tbody className="divide-y divide-[#d7d5ca]">
                 {filteredMembers.map(({ member, score, swapSummary }) => (
                   <tr
                     key={member.id}
                     onClick={() => setSelectedMember(member)}
-                    className="hover:bg-[#f5f3ef] transition-colors cursor-pointer group"
+                    className="hover:bg-[#eeebe2] transition-colors cursor-pointer group"
                   >
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
                         <img
                           src={member.discordAvatar}
                           alt={member.displayName}
-                          className="h-9 w-9 rounded-[4px] object-cover border border-[#e4e2dc] bg-[#151515] shrink-0"
+                          className="h-9 w-9 rounded-[4px] object-cover border border-[#d7d5ca] bg-[#0f2331] shrink-0"
                         />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-[#151515] group-hover:text-[#b72c07] transition-colors truncate">
+                            <span className="font-bold text-[#0f2331] group-hover:text-[#b3381c] transition-colors truncate">
                               {member.displayName}
                             </span>
                           </div>
-                          <div className="text-[11px] text-[#767169] font-mono truncate">
+                          <div className="text-[11px] text-[#6c7982] font-mono truncate">
                             @{member.discordUsername} · {member.location}
                           </div>
                         </div>
@@ -416,25 +416,25 @@ function MedlemmarDirectoryContent() {
                     </td>
 
                     <td className="py-3 px-4 max-w-[220px]">
-                      <span className="inline-block font-mono tabular-nums text-[10.5px] font-medium text-white bg-[#151515] px-2 py-0.5 rounded-[2px] mb-1">
+                      <span className="inline-block font-mono tabular-nums text-[10.5px] font-medium text-white bg-[#0f2331] px-2 py-0.5 rounded-[2px] mb-1">
                         {score}% MATCH
                       </span>
-                      <p className="text-[11px] text-[#5b5651] truncate">{swapSummary}</p>
+                      <p className="text-[11px] text-[#4d5c66] truncate">{swapSummary}</p>
                     </td>
 
                     <td className="py-3 px-4 max-w-[200px]">
                       {member.activeVessel ? (
                         <div>
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#151515] truncate">
-                            <IconShip size={14} className="text-[#b72c07] shrink-0" />
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0f2331] truncate">
+                            <IconShip size={14} className="text-[#b3381c] shrink-0" />
                             <span className="truncate">{member.activeVessel.name}</span>
                           </div>
-                          <p className="text-[11px] text-[#5b5651] truncate mt-0.5">
+                          <p className="text-[11px] text-[#4d5c66] truncate mt-0.5">
                             {member.activeVessel.description}
                           </p>
                         </div>
                       ) : (
-                        <span className="text-[#767169] font-mono text-[11px]">—</span>
+                        <span className="text-[#6c7982] font-mono text-[11px]">—</span>
                       )}
                     </td>
 
@@ -443,7 +443,7 @@ function MedlemmarDirectoryContent() {
                         {member.skills.slice(0, 3).map((skill) => (
                           <span
                             key={skill}
-                            className="rounded-[2px] px-1.5 py-0.5 text-[11px] font-mono text-[#151515] bg-[#f5f3ef] border border-[#e4e2dc]"
+                            className="rounded-[2px] px-1.5 py-0.5 text-[11px] font-mono text-[#0f2331] bg-[#eeebe2] border border-[#d7d5ca]"
                           >
                             {skill}
                           </span>
@@ -453,17 +453,17 @@ function MedlemmarDirectoryContent() {
 
                     <td className="py-3 px-4 text-center">
                       {member.hasVerifiedBacklink ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2a7743] font-mono">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1f6b53] font-mono">
                           <IconCheck size={13} />
                           <span>Intygad</span>
                         </span>
                       ) : (
-                        <span className="text-[#767169] font-mono text-[11px]">—</span>
+                        <span className="text-[#6c7982] font-mono text-[11px]">—</span>
                       )}
                     </td>
 
                     <td className="py-3 px-4 text-right">
-                      <span className="inline-flex items-center gap-1 text-xs text-[#5b5651] group-hover:text-[#b72c07] font-semibold transition-colors">
+                      <span className="inline-flex items-center gap-1 text-xs text-[#4d5c66] group-hover:text-[#b3381c] font-semibold transition-colors">
                         <span>Öppna</span>
                         <IconArrowUpRight size={13} />
                       </span>
@@ -482,7 +482,7 @@ function MedlemmarDirectoryContent() {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.15 }}
-                className="group relative flex flex-col justify-between rounded-[5px] bg-[#ffffff] border border-[#e4e2dc] hover:border-[#151515] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_18px_40px_-18px_rgba(20,8,4,0.24)] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer"
+                className="group relative flex flex-col justify-between rounded-[5px] bg-[#ffffff] border border-[#d7d5ca] hover:border-[#0f2331] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_18px_40px_-18px_rgba(20,8,4,0.24)] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-3">
@@ -491,11 +491,11 @@ function MedlemmarDirectoryContent() {
                         <img
                           src={member.discordAvatar}
                           alt={member.displayName}
-                          className="h-11 w-11 rounded-[4px] object-cover border border-[#e4e2dc] bg-[#151515]"
+                          className="h-11 w-11 rounded-[4px] object-cover border border-[#d7d5ca] bg-[#0f2331]"
                         />
                         {member.isOpenForCollaboration && (
                           <span
-                            className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full bg-[#2a7743] ring-2 ring-[#ffffff]"
+                            className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full bg-[#1f6b53] ring-2 ring-[#ffffff]"
                             title="Öppen för samarbete"
                           />
                         )}
@@ -503,42 +503,42 @@ function MedlemmarDirectoryContent() {
 
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <h3 className="font-bold text-[#151515] text-[15px] group-hover:text-[#b72c07] transition-colors">
+                          <h3 className="font-bold text-[#0f2331] text-[15px] group-hover:text-[#b3381c] transition-colors">
                             {member.displayName}
                           </h3>
                           {member.hasVerifiedBacklink && (
                             <span title="Sjöduglig verifierad hamn">
-                              <IconAnchor size={12} className="text-[#2a7743]" />
+                              <IconAnchor size={12} className="text-[#1f6b53]" />
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-[#767169] font-mono">
+                        <p className="text-[11px] text-[#6c7982] font-mono">
                           @{member.discordUsername} · {member.location}
                         </p>
                       </div>
                     </div>
 
-                    <span className="font-mono tabular-nums text-[10.5px] font-medium px-2 py-0.5 rounded-[2px] bg-[#151515] text-white shrink-0">
+                    <span className="font-mono tabular-nums text-[10.5px] font-medium px-2 py-0.5 rounded-[2px] bg-[#0f2331] text-white shrink-0">
                       {score}% MATCH
                     </span>
                   </div>
 
-                  <p className="text-[13px] text-[#5b5651] line-clamp-2 leading-relaxed mb-3">
+                  <p className="text-[13px] text-[#4d5c66] line-clamp-2 leading-relaxed mb-3">
                     {member.headline}
                   </p>
 
                   {/* Match explanation strip */}
-                  <div className="mb-3 px-3 py-2 rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] border-l-2 border-l-[#b72c07] text-[11.5px]">
-                    <span className="font-mono text-[9.5px] text-[#b72c07] uppercase tracking-[0.1em] block">
+                  <div className="mb-3 px-3 py-2 rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] border-l-2 border-l-[#b3381c] text-[11.5px]">
+                    <span className="font-mono text-[9.5px] text-[#b3381c] uppercase tracking-[0.1em] block">
                       {matchLabel}
                     </span>
-                    <span className="text-[#2b2724] line-clamp-2">{swapSummary}</span>
+                    <span className="text-[#23333f] line-clamp-2">{swapSummary}</span>
                   </div>
 
                   {member.activeVessel && (
-                    <div className="mb-3 px-3 py-2 rounded-[4px] bg-[#f5f3ef] border border-[#e4e2dc]">
-                      <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#151515]">
-                        <IconShip size={13} className="text-[#b72c07]" />
+                    <div className="mb-3 px-3 py-2 rounded-[4px] bg-[#eeebe2] border border-[#d7d5ca]">
+                      <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#0f2331]">
+                        <IconShip size={13} className="text-[#b3381c]" />
                         <span className="truncate">{member.activeVessel.name}</span>
                       </div>
                     </div>
@@ -549,7 +549,7 @@ function MedlemmarDirectoryContent() {
                       {member.llms.map((llm) => (
                         <span
                           key={llm}
-                          className="px-2 py-0.5 rounded-[2px] bg-[#f6e3dc] text-[10.5px] font-mono text-[#b72c07]"
+                          className="px-2 py-0.5 rounded-[2px] bg-[#f7e5df] text-[10.5px] font-mono text-[#b3381c]"
                         >
                           {llm}
                         </span>
@@ -561,7 +561,7 @@ function MedlemmarDirectoryContent() {
                     {member.skills.slice(0, 4).map((skill) => (
                       <span
                         key={skill}
-                        className="px-2 py-0.5 rounded-[2px] bg-[#f5f3ef] border border-[#e4e2dc] text-[11px] font-mono text-[#2b2724]"
+                        className="px-2 py-0.5 rounded-[2px] bg-[#eeebe2] border border-[#d7d5ca] text-[11px] font-mono text-[#23333f]"
                       >
                         {skill}
                       </span>
@@ -569,17 +569,17 @@ function MedlemmarDirectoryContent() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#e4e2dc] flex items-center justify-between text-xs text-[#5b5651] transition-colors">
+                <div className="pt-3 border-t border-[#d7d5ca] flex items-center justify-between text-xs text-[#4d5c66] transition-colors">
                   <span className="text-[11px] inline-flex items-center gap-1.5 font-mono">
                     <span
                       className={cn(
                         "h-1.5 w-1.5 rounded-full",
-                        member.isOpenForCollaboration ? "bg-[#2a7743]" : "bg-[#767169]"
+                        member.isOpenForCollaboration ? "bg-[#1f6b53]" : "bg-[#6c7982]"
                       )}
                     />
                     <span>{member.isOpenForCollaboration ? "Öppen för samarbete" : "Bygger i docka"}</span>
                   </span>
-                  <span className="flex items-center gap-1 text-[11.5px] text-[#151515] group-hover:text-[#b72c07] font-bold">
+                  <span className="flex items-center gap-1 text-[11.5px] text-[#0f2331] group-hover:text-[#b3381c] font-bold">
                     <span>Granska</span>
                     <IconArrowUpRight size={12} />
                   </span>
@@ -589,10 +589,10 @@ function MedlemmarDirectoryContent() {
           </div>
         )
       ) : (
-        <div className="rounded-[5px] bg-[#ffffff] border border-[#e4e2dc] p-12 text-center my-8">
-          <IconAnchor size={36} className="text-[#767169] mx-auto mb-3" />
-          <h3 className="text-sm font-bold text-[#151515]">Inga byggare matchade sökningen</h3>
-          <p className="text-xs text-[#5b5651] max-w-sm mx-auto mt-1">
+        <div className="rounded-[5px] bg-[#ffffff] border border-[#d7d5ca] p-12 text-center my-8">
+          <IconAnchor size={36} className="text-[#6c7982] mx-auto mb-3" />
+          <h3 className="text-sm font-bold text-[#0f2331]">Inga byggare matchade sökningen</h3>
+          <p className="text-xs text-[#4d5c66] max-w-sm mx-auto mt-1">
             Testa att rensa sökordet eller bocka ur &quot;Endast tillgängliga&quot;.
           </p>
           <button
@@ -604,7 +604,7 @@ function MedlemmarDirectoryContent() {
               setOnlyOpenForCollab(false);
               setActiveCategory("all");
             }}
-            className="mt-4 rounded-full bg-[#151515] hover:bg-[#b72c07] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+            className="mt-4 rounded-full bg-[#0f2331] hover:bg-[#b3381c] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
           >
             Återställ filter
           </button>
@@ -612,9 +612,9 @@ function MedlemmarDirectoryContent() {
       )}
 
       {/* Dark OpenSverige Discord Bridge Strip */}
-      <div className="rounded-[7px] bg-[#151515] border border-[#262422] p-6 flex flex-col md:flex-row items-center justify-between gap-6 mb-4 text-white">
+      <div className="rounded-[7px] bg-[#0f2331] border border-[#262422] p-6 flex flex-col md:flex-row items-center justify-between gap-6 mb-4 text-white">
         <div className="flex items-center gap-4">
-          <div className="h-10 w-10 rounded-[5px] bg-[#262422] flex items-center justify-center text-[#b72c07] shrink-0">
+          <div className="h-10 w-10 rounded-[5px] bg-[#262422] flex items-center justify-center text-[#b3381c] shrink-0">
             <IconTerminal2 size={20} strokeWidth={1.75} />
           </div>
           <div>
@@ -652,7 +652,7 @@ export default function MedlemmarDirectoryPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen py-16 px-4 text-center text-xs font-mono text-[#767169]">
+        <div className="min-h-screen py-16 px-4 text-center text-xs font-mono text-[#6c7982]">
           Laddar varvskatalogen...
         </div>
       }

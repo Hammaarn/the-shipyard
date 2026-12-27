@@ -38,24 +38,24 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "the shipyard • opensverige — Kunskap & Partnermatchning för Byggare",
-    template: "%s | the shipyard • opensverige",
+    default: "Skeppsvarvet — Kunskap & Besättning i Svenska Skärgården",
+    template: "%s | Skeppsvarvet",
   },
   description:
-    "OpenSveriges skeppsvarv för svenska AI- och mjukvarubyggare. Matcha komplementär expertis, dela erfarenheter av moderna modeller och sätt segel tillsammans.",
+    "Skeppsvarvet för byggare bland kobbar och skär. Matcha komplementär expertis, byt AI-arbetsflöden och sätt segel tillsammans från svenska fiskehamnar till öppet hav.",
   openGraph: {
     type: "website",
     locale: "sv_SE",
-    siteName: "the shipyard • opensverige",
-    title: "the shipyard — Kunskap & Partnermatchning för Svenska Byggare",
+    siteName: "Skeppsvarvet",
+    title: "Skeppsvarvet — Kunskap & Besättning för Svenska Byggare",
     description:
-      "Hitta rätt medgrundare, utbyt praktisk systemkunskap och sjösätt öppna och kommersiella projekt tillsammans.",
+      "Hitta rätt medgrundare, utbyt praktisk systemkunskap och sjösätt öppna och kommersiella skepp tillsammans.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "the shipyard • opensverige",
+    title: "Skeppsvarvet",
     description:
-      "Svenskt skeppsvarv för kunskapsutbyte, teknisk sparring och partnermatchning mellan byggare.",
+      "Svenskt skeppsvarv för kunskapsutbyte, teknisk sparring och partnermatchning till havs.",
   },
 };
 
@@ -69,7 +69,7 @@ export default function RootLayout({
       lang="sv"
       className={`${familjenGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="relative bg-[#fbfaf7] text-[#151515] antialiased overflow-x-clip selection:bg-[#b72c07] selection:text-white">
+      <body className="relative bg-[#f6f4ed] text-[#0f2331] antialiased overflow-x-clip selection:bg-[#b3381c] selection:text-white">
         <a href="#main-content" className="skip-nav">
           Hoppa till innehållet
         </a>
@@ -80,8 +80,8 @@ export default function RootLayout({
           toastOptions={{
             style: {
               background: "#ffffff",
-              border: "1px solid #e4e2dc",
-              color: "#151515",
+              border: "1px solid #d7d5ca",
+              color: "#0f2331",
             },
           }}
         />

@@ -67,7 +67,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.18 }}
-                className="fixed inset-0 z-50 bg-[#151515]/55 backdrop-blur-sm"
+                className="fixed inset-0 z-50 bg-[#0f2331]/60 backdrop-blur-sm"
               />
             </Dialog.Overlay>
 
@@ -77,21 +77,21 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                 animate={{ x: 0 }}
                 exit={{ x: "100%" }}
                 transition={{ type: "spring", damping: 28, stiffness: 260 }}
-                className="fixed inset-y-0 right-0 z-50 w-full sm:max-w-xl bg-[#fbfaf7] border-l border-[#e4e2dc] shadow-2xl flex flex-col focus:outline-none text-[#151515]"
+                className="fixed inset-y-0 right-0 z-50 w-full sm:max-w-xl bg-[#f6f4ed] border-l border-[#d7d5ca] shadow-2xl flex flex-col focus:outline-none text-[#0f2331]"
               >
                 {/* Drawer Header */}
-                <div className="relative p-6 pb-4 bg-[#ffffff] border-b border-[#e4e2dc]">
+                <div className="relative p-6 pb-4 bg-[#ffffff] border-b border-[#d7d5ca]">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-4">
                       <div className="relative">
                         <img
                           src={member.discordAvatar}
                           alt={member.displayName}
-                          className="h-16 w-16 rounded-[6px] object-cover border border-[#e4e2dc] bg-[#151515]"
+                          className="h-16 w-16 rounded-[6px] object-cover border border-[#d7d5ca] bg-[#0f2331]"
                         />
                         {member.isOpenForCollaboration && (
                           <span
-                            className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full bg-[#2a7743] ring-2 ring-[#ffffff]"
+                            className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full bg-[#1f6b53] ring-2 ring-[#ffffff]"
                             title="Öppen för samarbete"
                           />
                         )}
@@ -99,16 +99,16 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
 
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <Dialog.Title className="text-xl font-bold text-[#151515] tracking-[-0.025em]">
+                          <Dialog.Title className="text-xl font-bold text-[#0f2331] tracking-[-0.025em]">
                             {member.displayName}
                           </Dialog.Title>
                           {member.isAssociationMember && (
-                            <span className="text-[10px] bg-[#f6e3dc] text-[#b72c07] px-2 py-0.5 rounded-[2px] font-mono uppercase tracking-[0.08em]">
+                            <span className="text-[10px] bg-[#f7e5df] text-[#b3381c] px-2 py-0.5 rounded-[2px] font-mono uppercase tracking-[0.08em]">
                               Föreningsmedlem
                             </span>
                           )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#5b5651] font-mono mt-0.5">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#4d5c66] font-mono mt-0.5">
                           <span>@{member.discordUsername}</span>
                           <span>·</span>
                           <span>{member.location}</span>
@@ -116,7 +116,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                           <button
                             type="button"
                             onClick={handleCopyDiscordId}
-                            className="hover:text-[#b72c07] transition-colors cursor-pointer text-[#767169]"
+                            className="hover:text-[#b3381c] transition-colors cursor-pointer text-[#6c7982]"
                             title="Kopiera Discord-ID"
                           >
                             ID: {member.discordUserId.slice(0, 6)}...
@@ -128,7 +128,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                     <Dialog.Close asChild>
                       <button
                         type="button"
-                        className="rounded-[4px] border border-[#e4e2dc] bg-[#fbfaf7] p-1.5 text-[#5b5651] hover:text-[#151515] hover:border-[#151515] transition-colors cursor-pointer"
+                        className="rounded-[4px] border border-[#d7d5ca] bg-[#f6f4ed] p-1.5 text-[#4d5c66] hover:text-[#0f2331] hover:border-[#0f2331] transition-colors cursor-pointer"
                         aria-label="Stäng"
                       >
                         <IconX size={18} strokeWidth={1.5} />
@@ -151,7 +151,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                     <button
                       type="button"
                       onClick={handleCopyProfileLink}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#e4e2dc] bg-[#fbfaf7] hover:border-[#151515] text-xs font-semibold text-[#151515] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#d7d5ca] bg-[#f6f4ed] hover:border-[#0f2331] text-xs font-semibold text-[#0f2331] transition-colors cursor-pointer"
                       title="Kopiera delningsbar profillänk"
                     >
                       <IconShare size={15} strokeWidth={1.5} />
@@ -161,7 +161,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                     <button
                       type="button"
                       onClick={handleCopyUsername}
-                      className="p-2 rounded-full border border-[#e4e2dc] bg-[#fbfaf7] hover:border-[#151515] text-[#5b5651] hover:text-[#151515] transition-colors cursor-pointer"
+                      className="p-2 rounded-full border border-[#d7d5ca] bg-[#f6f4ed] hover:border-[#0f2331] text-[#4d5c66] hover:text-[#0f2331] transition-colors cursor-pointer"
                       title="Kopiera användarnamn"
                     >
                       <IconCopy size={16} strokeWidth={1.5} />
@@ -170,7 +170,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                     <Link
                       href={`/u/${member.discordUsername}`}
                       onClick={onClose}
-                      className="p-2 rounded-full border border-[#e4e2dc] bg-[#fbfaf7] hover:border-[#151515] text-[#5b5651] hover:text-[#151515] transition-colors"
+                      className="p-2 rounded-full border border-[#d7d5ca] bg-[#f6f4ed] hover:border-[#0f2331] text-[#4d5c66] hover:text-[#0f2331] transition-colors"
                       title="Öppna fullständig profilsida"
                     >
                       <IconArrowUpRight size={16} strokeWidth={1.5} />
@@ -181,7 +181,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                         href={`https://github.com/${member.githubUsername}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded-full border border-[#e4e2dc] bg-[#fbfaf7] hover:border-[#151515] text-[#5b5651] hover:text-[#151515] transition-colors"
+                        className="p-2 rounded-full border border-[#d7d5ca] bg-[#f6f4ed] hover:border-[#0f2331] text-[#4d5c66] hover:text-[#0f2331] transition-colors"
                         title="GitHub profil"
                       >
                         <IconBrandGithub size={16} strokeWidth={1.5} />
@@ -193,7 +193,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                         href={member.websiteUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded-full border border-[#e4e2dc] bg-[#fbfaf7] hover:border-[#151515] text-[#5b5651] hover:text-[#151515] transition-colors"
+                        className="p-2 rounded-full border border-[#d7d5ca] bg-[#f6f4ed] hover:border-[#0f2331] text-[#4d5c66] hover:text-[#0f2331] transition-colors"
                         title="Egen webbplats"
                       >
                         <IconWorld size={16} strokeWidth={1.5} />
@@ -202,14 +202,14 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                   </div>
 
                   {/* Tab Navigation Bar */}
-                  <div className="mt-5 flex items-center gap-1 p-1 bg-[#f5f3ef] border border-[#e4e2dc] rounded-full">
+                  <div className="mt-5 flex items-center gap-1 p-1 bg-[#eeebe2] border border-[#d7d5ca] rounded-full">
                     <button
                       type="button"
                       onClick={() => setActiveTab("overview")}
                       className={`flex-1 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
                         activeTab === "overview"
-                          ? "bg-[#151515] text-white"
-                          : "text-[#5b5651] hover:text-[#151515]"
+                          ? "bg-[#0f2331] text-white"
+                          : "text-[#4d5c66] hover:text-[#0f2331]"
                       }`}
                     >
                       Besättningsprofil &amp; Rigg
@@ -219,8 +219,8 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                       onClick={() => setActiveTab("vessel")}
                       className={`flex-1 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
                         activeTab === "vessel"
-                          ? "bg-[#151515] text-white"
-                          : "text-[#5b5651] hover:text-[#151515]"
+                          ? "bg-[#0f2331] text-white"
+                          : "text-[#4d5c66] hover:text-[#0f2331]"
                       }`}
                     >
                       Skepp i Varvet
@@ -232,37 +232,37 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
                   {activeTab === "overview" && (
                     <>
-                      <div className="rounded-[5px] border border-[#e4e2dc] bg-[#ffffff] p-4">
+                      <div className="rounded-[5px] border border-[#d7d5ca] bg-[#ffffff] p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#767169]">
+                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#6c7982]">
                             Profilrubrik
                           </span>
                           {member.commitment && (
-                            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono text-[#151515] bg-[#f5f3ef] border border-[#e4e2dc] px-2.5 py-0.5 rounded-[2px]">
+                            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono text-[#0f2331] bg-[#eeebe2] border border-[#d7d5ca] px-2.5 py-0.5 rounded-[2px]">
                               <IconClock size={12} />
                               <span>{member.commitment}</span>
                             </span>
                           )}
                         </div>
-                        <h4 className="text-[15px] font-bold text-[#151515] mt-2 leading-snug">
+                        <h4 className="text-[15px] font-bold text-[#0f2331] mt-2 leading-snug">
                           {member.headline}
                         </h4>
-                        <p className="text-[13.5px] text-[#5b5651] mt-2 leading-relaxed">
+                        <p className="text-[13.5px] text-[#4d5c66] mt-2 leading-relaxed">
                           {member.bio}
                         </p>
                       </div>
 
                       {((member.exchangeTopics && member.exchangeTopics.length > 0) ||
                         (member.knowledgeWanted && member.knowledgeWanted.length > 0)) && (
-                        <div className="rounded-[5px] border border-[#e4e2dc] border-l-2 border-l-[#b72c07] bg-[#ffffff] p-4 space-y-3">
-                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#b72c07] flex items-center gap-1.5">
+                        <div className="rounded-[5px] border border-[#d7d5ca] border-l-2 border-l-[#b3381c] bg-[#ffffff] p-4 space-y-3">
+                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#b3381c] flex items-center gap-1.5">
                             <IconArrowsExchange size={14} />
                             <span>Kunskapsutbyte &amp; Efterfrågad kompetens</span>
                           </span>
                           {member.exchangeTopics && member.exchangeTopics.length > 0 && (
                             <div className="space-y-1.5">
                               {member.exchangeTopics.map((topic) => (
-                                <p key={topic} className="text-[13px] text-[#151515] font-medium">
+                                <p key={topic} className="text-[13px] text-[#0f2331] font-medium">
                                   • {topic}
                                 </p>
                               ))}
@@ -273,7 +273,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                               {member.knowledgeWanted.map((wanted) => (
                                 <span
                                   key={wanted}
-                                  className="px-2 py-0.5 rounded-[2px] bg-[#f6e3dc] text-[11px] font-mono text-[#b72c07]"
+                                  className="px-2 py-0.5 rounded-[2px] bg-[#f7e5df] text-[11px] font-mono text-[#b3381c]"
                                 >
                                   Söker: {wanted}
                                 </span>
@@ -284,14 +284,14 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                       )}
 
                       <div>
-                        <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#767169]">
+                        <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#6c7982]">
                           Teknisk Rigg (Kompetenser)
                         </span>
                         <div className="flex flex-wrap gap-1.5 mt-2">
                           {member.skills.map((skill) => (
                             <span
                               key={skill}
-                              className="px-2.5 py-1 rounded-[3px] bg-[#ffffff] border border-[#e4e2dc] text-xs font-mono text-[#151515]"
+                              className="px-2.5 py-1 rounded-[3px] bg-[#ffffff] border border-[#d7d5ca] text-xs font-mono text-[#0f2331]"
                             >
                               {skill}
                             </span>
@@ -301,7 +301,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
 
                       {member.llms && member.llms.length > 0 && (
                         <div>
-                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#b72c07] flex items-center gap-1.5">
+                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#b3381c] flex items-center gap-1.5">
                             <IconCpu size={13} />
                             <span>LLM:er &amp; AI-modeller</span>
                           </span>
@@ -309,7 +309,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                             {member.llms.map((llm) => (
                               <span
                                 key={llm}
-                                className="px-2.5 py-1 rounded-[3px] bg-[#151515] text-xs font-mono text-white"
+                                className="px-2.5 py-1 rounded-[3px] bg-[#0f2331] text-xs font-mono text-white"
                               >
                                 {llm}
                               </span>
@@ -320,8 +320,8 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
 
                       {member.seeking.length > 0 && (
                         <div>
-                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#767169]">
-                            Söker i communityt
+                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#6c7982]">
+                            Söker i skärgården
                           </span>
                           <div className="flex flex-wrap gap-2 mt-2">
                             {member.seeking.map((intent) => {
@@ -335,7 +335,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                               return (
                                 <span
                                   key={intent}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#dcefe2] text-xs font-medium text-[#2a7743]"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#dcefe2] text-xs font-medium text-[#1f6b53]"
                                 >
                                   <IconCircleCheck size={14} />
                                   <span>{labels[intent] || intent}</span>
@@ -348,7 +348,7 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
 
                       {member.hasVerifiedBacklink && (
                         <div className="pt-1">
-                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#767169] block mb-2">
+                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#6c7982] block mb-2">
                             Sjöduglighetsintyg
                           </span>
                           <SeaworthySeal
@@ -361,27 +361,27 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
 
                       {member.githubUsername && (
                         <div className="pt-1">
-                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#767169] block mb-2">
+                          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#6c7982] block mb-2">
                             Källkod &amp; Repos
                           </span>
                           <a
                             href={`https://github.com/${member.githubUsername}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-between p-3.5 rounded-[5px] bg-[#ffffff] border border-[#e4e2dc] hover:border-[#151515] transition-colors group"
+                            className="flex items-center justify-between p-3.5 rounded-[5px] bg-[#ffffff] border border-[#d7d5ca] hover:border-[#0f2331] transition-colors group"
                           >
                             <div className="flex items-center gap-3">
-                              <IconBrandGithub size={20} className="text-[#5b5651] group-hover:text-[#151515] transition-colors" />
+                              <IconBrandGithub size={20} className="text-[#4d5c66] group-hover:text-[#0f2331] transition-colors" />
                               <div>
-                                <span className="text-xs font-bold text-[#151515] group-hover:text-[#b72c07] transition-colors">
+                                <span className="text-xs font-bold text-[#0f2331] group-hover:text-[#b3381c] transition-colors">
                                   github.com/{member.githubUsername}
                                 </span>
-                                <p className="text-[11px] text-[#767169] font-mono">
+                                <p className="text-[11px] text-[#6c7982] font-mono">
                                   Se publika repos och bidrag
                                 </p>
                               </div>
                             </div>
-                            <IconArrowUpRight size={15} className="text-[#767169] group-hover:text-[#b72c07] transition-colors" />
+                            <IconArrowUpRight size={15} className="text-[#6c7982] group-hover:text-[#b3381c] transition-colors" />
                           </a>
                         </div>
                       )}
@@ -393,9 +393,9 @@ export function BuilderDrawer({ member, isOpen, onClose }: BuilderDrawerProps) {
                       {member.activeVessel ? (
                         <VesselBlueprint vessel={member.activeVessel} />
                       ) : (
-                        <div className="py-12 text-center text-[#767169] text-xs font-mono">
+                        <div className="py-12 text-center text-[#6c7982] text-xs font-mono">
                           <IconShip size={32} className="mx-auto mb-2 opacity-40" />
-                          <span>Ingen båt i torrdocka just nu.</span>
+                          <span>Ingen båt i sjöboden just nu.</span>
                         </div>
                       )}
                     </div>

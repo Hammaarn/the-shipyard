@@ -87,7 +87,7 @@ export default function ProfilInstallningarPage() {
 
   if (!currentMember) {
     return (
-      <div className="py-20 text-center text-[#5b5651]">
+      <div className="py-20 text-center text-[#4d5c66]">
         <p>Ingen aktiv medlemsprofil laddad.</p>
       </div>
     );
@@ -198,18 +198,18 @@ export default function ProfilInstallningarPage() {
   ];
 
   return (
-    <div className="py-10 pb-24 px-[var(--gut,20px)] max-w-5xl mx-auto text-[#151515]">
+    <div className="py-10 pb-24 px-[var(--gut,20px)] max-w-5xl mx-auto text-[#0f2331]">
       {/* Studio Header */}
-      <div className="mb-8 pb-6 border-b border-[#e4e2dc] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="mb-8 pb-6 border-b border-[#d7d5ca] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#b72c07] mb-2">
+          <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#b3381c] mb-2">
             <IconAnchor size={14} />
             <span>Båtbyggarstudion</span>
           </div>
-          <h1 className="font-sans text-[clamp(28px,5vw,42px)] font-bold tracking-[-0.04em] leading-[1.04] text-[#151515]">
+          <h1 className="font-sans text-[clamp(28px,5vw,42px)] font-bold tracking-[-0.04em] leading-[1.04] text-[#0f2331]">
             Profil &amp; Skeppsinställningar
           </h1>
-          <p className="text-[15px] text-[#5b5651] mt-1.5">
+          <p className="text-[15px] text-[#4d5c66] mt-1.5">
             Hantera din synlighet i Discord, konfigurera ditt skepp och styr dina personuppgifter.
           </p>
         </div>
@@ -218,7 +218,7 @@ export default function ProfilInstallningarPage() {
           <button
             type="button"
             onClick={() => handleSaveProfile()}
-            className="inline-flex items-center gap-2 rounded-full bg-[#151515] hover:bg-[#b72c07] text-white font-bold text-xs px-5 py-2.5 transition-colors cursor-pointer btn-tactile"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white font-bold text-xs px-5 py-2.5 transition-colors cursor-pointer btn-tactile"
           >
             <IconDeviceFloppy size={16} />
             <span>Spara ändringar</span>
@@ -226,7 +226,7 @@ export default function ProfilInstallningarPage() {
 
           <Link
             href={`/u/${currentMember.discordUsername}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#151515] bg-[#ffffff] border border-[#e4e2dc] hover:border-[#151515] px-4 py-2.5 rounded-full transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f2331] bg-[#ffffff] border border-[#d7d5ca] hover:border-[#0f2331] px-4 py-2.5 rounded-full transition-colors"
           >
             <span>Visa profil</span>
             <IconArrowUpRight size={13} />
@@ -239,7 +239,7 @@ export default function ProfilInstallningarPage() {
               navigator.clipboard.writeText(shareUrl);
               toast.success("Profillänk kopierad", { description: shareUrl });
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#151515] bg-[#ffffff] border border-[#e4e2dc] hover:border-[#151515] px-4 py-2.5 rounded-full transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f2331] bg-[#ffffff] border border-[#d7d5ca] hover:border-[#0f2331] px-4 py-2.5 rounded-full transition-colors cursor-pointer"
           >
             <IconShare size={13} />
             <span className="hidden sm:inline">Dela</span>
@@ -248,7 +248,7 @@ export default function ProfilInstallningarPage() {
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex items-center gap-1 p-1 rounded-full bg-[#f5f3ef] border border-[#e4e2dc] mb-8 overflow-x-auto scrollbar-none">
+      <div className="flex items-center gap-1 p-1 rounded-full bg-[#eeebe2] border border-[#d7d5ca] mb-8 overflow-x-auto scrollbar-none">
         {settingsTabs.map((tab) => (
           <button
             key={tab.id}
@@ -257,8 +257,8 @@ export default function ProfilInstallningarPage() {
             className={cn(
               "px-4 py-2 text-xs font-semibold rounded-full transition-colors whitespace-nowrap cursor-pointer",
               activeTab === tab.id
-                ? "bg-[#151515] text-white"
-                : "text-[#5b5651] hover:text-[#151515]"
+                ? "bg-[#0f2331] text-white"
+                : "text-[#4d5c66] hover:text-[#0f2331]"
             )}
           >
             {tab.label}
@@ -269,33 +269,33 @@ export default function ProfilInstallningarPage() {
       <form onSubmit={(e) => { e.preventDefault(); handleSaveProfile(); }} className="space-y-8">
         {/* Tab 1: Identity & Discord */}
         {activeTab === "identity" && (
-          <div className="rounded-[7px] bg-[#ffffff] border border-[#e4e2dc] p-6 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-[#e4e2dc]">
+          <div className="rounded-[7px] bg-[#ffffff] border border-[#d7d5ca] p-6 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-[#d7d5ca]">
               <div className="flex items-center gap-4">
                 <img
                   src={currentMember.discordAvatar}
                   alt={currentMember.displayName}
-                  className="h-16 w-16 rounded-[5px] object-cover border border-[#e4e2dc] bg-[#151515]"
+                  className="h-16 w-16 rounded-[5px] object-cover border border-[#d7d5ca] bg-[#0f2331]"
                 />
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-base font-bold text-[#151515]">
+                    <h3 className="text-base font-bold text-[#0f2331]">
                       {currentMember.displayName}
                     </h3>
                     {currentMember.isAssociationMember && (
-                      <span className="text-[10px] bg-[#f6e3dc] text-[#b72c07] px-2 py-0.5 rounded-[2px] font-mono uppercase">
+                      <span className="text-[10px] bg-[#f7e5df] text-[#b3381c] px-2 py-0.5 rounded-[2px] font-mono uppercase">
                         Föreningsmedlem
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#767169] font-mono mt-0.5">
+                  <p className="text-xs text-[#6c7982] font-mono mt-0.5">
                     Discord ID: {currentMember.discordUserId} · @{currentMember.discordUsername}
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-col sm:items-end gap-1.5">
-                <span className="text-xs font-medium text-[#5b5651]">Samarbetsstatus i Discord:</span>
+                <span className="text-xs font-medium text-[#4d5c66]">Samarbetsstatus i Discord:</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -309,14 +309,14 @@ export default function ProfilInstallningarPage() {
                   className={cn(
                     "flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer border",
                     currentMember.isOpenForCollaboration
-                      ? "bg-[#dcefe2] border-[#2a7743]/30 text-[#2a7743]"
-                      : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651] hover:text-[#151515]"
+                      ? "bg-[#dcefe2] border-[#1f6b53]/30 text-[#1f6b53]"
+                      : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:text-[#0f2331]"
                   )}
                 >
                   <span
                     className={cn(
                       "h-2 w-2 rounded-full",
-                      currentMember.isOpenForCollaboration ? "bg-[#2a7743]" : "bg-[#767169]"
+                      currentMember.isOpenForCollaboration ? "bg-[#1f6b53]" : "bg-[#6c7982]"
                     )}
                   />
                   <span>
@@ -331,20 +331,20 @@ export default function ProfilInstallningarPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
                   Visningsnamn
                 </label>
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
                   Plats / Stad
                 </label>
                 <input
@@ -352,12 +352,12 @@ export default function ProfilInstallningarPage() {
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="t.ex. Stockholm, Göteborg, Distans"
-                  className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5 flex items-center gap-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5 flex items-center gap-1.5">
                   <IconBrandDiscord size={13} className="text-[#5865F2]" />
                   <span>Ditt Discord-användarnamn</span>
                 </label>
@@ -366,14 +366,14 @@ export default function ProfilInstallningarPage() {
                   value={discordUsername}
                   onChange={(e) => setDiscordUsername(e.target.value)}
                   placeholder="t.ex. mitt_discord_konto"
-                  className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515] font-mono"
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331] font-mono"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5 flex items-center gap-1.5">
-                  <IconBrandGithub size={13} className="text-[#151515]" />
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5 flex items-center gap-1.5">
+                  <IconBrandGithub size={13} className="text-[#0f2331]" />
                   <span>Ditt GitHub-användarnamn</span>
                 </label>
                 <input
@@ -381,12 +381,12 @@ export default function ProfilInstallningarPage() {
                   value={githubUsername}
                   onChange={(e) => setGithubUsername(e.target.value)}
                   placeholder="t.ex. ditt_github_konto"
-                  className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515] font-mono"
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331] font-mono"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
                   Kort rubrik (Headline)
                 </label>
                 <input
@@ -394,12 +394,12 @@ export default function ProfilInstallningarPage() {
                   value={headline}
                   onChange={(e) => setHeadline(e.target.value)}
                   placeholder="t.ex. Rust-utvecklare med fokus på distribuerad AI"
-                  className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
                   Biografi &amp; Bakgrund
                 </label>
                 <textarea
@@ -407,7 +407,7 @@ export default function ProfilInstallningarPage() {
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Berätta vad du bygger och hur du föredrar att samarbeta..."
-                  className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515] leading-relaxed"
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331] leading-relaxed"
                 />
               </div>
             </div>
@@ -416,11 +416,11 @@ export default function ProfilInstallningarPage() {
 
         {/* Tab 2: Skills & Collaboration */}
         {activeTab === "skills" && (
-          <div className="rounded-[7px] bg-[#ffffff] border border-[#e4e2dc] p-6 space-y-6">
+          <div className="rounded-[7px] bg-[#ffffff] border border-[#d7d5ca] p-6 space-y-6">
             <div>
-              <h3 className="text-base font-bold text-[#151515]">Kompetenser &amp; Teknikområden</h3>
-              <p className="text-xs text-[#5b5651] mt-0.5">
-                Dessa tekniker avgör vilka sökningar i Discord (<code className="text-[#b72c07] font-mono">/hitta &lt;teknik&gt;</code>) du matchas med.
+              <h3 className="text-base font-bold text-[#0f2331]">Kompetenser &amp; Teknikområden</h3>
+              <p className="text-xs text-[#4d5c66] mt-0.5">
+                Dessa tekniker avgör vilka sökningar i Discord (<code className="text-[#b3381c] font-mono">/hitta &lt;teknik&gt;</code>) du matchas med.
               </p>
             </div>
 
@@ -428,7 +428,7 @@ export default function ProfilInstallningarPage() {
               {skills.map((skill) => (
                 <span
                   key={skill}
-                  className="inline-flex items-center gap-1.5 rounded-[3px] bg-[#151515] px-3 py-1.5 text-xs font-mono text-white"
+                  className="inline-flex items-center gap-1.5 rounded-[3px] bg-[#0f2331] px-3 py-1.5 text-xs font-mono text-white"
                 >
                   <span>{skill}</span>
                   <button
@@ -454,19 +454,19 @@ export default function ProfilInstallningarPage() {
                   }
                 }}
                 placeholder="Lägg till kompetens (t.ex. 'Go', 'Kubernetes', 'FastAPI')..."
-                className="rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3.5 py-2 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515] flex-1"
+                className="rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331] flex-1"
               />
               <button
                 type="button"
                 onClick={handleAddSkill}
-                className="rounded-full bg-[#151515] hover:bg-[#b72c07] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+                className="rounded-full bg-[#0f2331] hover:bg-[#b3381c] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
               >
                 Lägg till
               </button>
             </div>
 
             <div className="pt-1">
-              <span className="text-[11px] text-[#767169] mr-2 font-mono">Snabbval:</span>
+              <span className="text-[11px] text-[#6c7982] mr-2 font-mono">Snabbval:</span>
               {CANONICAL_SKILLS.slice(0, 8).map((s) => (
                 <button
                   key={s.slug}
@@ -476,19 +476,19 @@ export default function ProfilInstallningarPage() {
                       setSkills([...skills, s.displayName]);
                     }
                   }}
-                  className="inline-block text-[11px] text-[#b72c07] hover:underline mr-2.5 cursor-pointer font-mono"
+                  className="inline-block text-[11px] text-[#b3381c] hover:underline mr-2.5 cursor-pointer font-mono"
                 >
                   + {s.displayName}
                 </button>
               ))}
             </div>
 
-            <div className="pt-5 border-t border-[#e4e2dc] space-y-3">
+            <div className="pt-5 border-t border-[#d7d5ca] space-y-3">
               <div className="flex items-center gap-2">
-                <IconCpu size={18} className="text-[#b72c07]" />
+                <IconCpu size={18} className="text-[#b3381c]" />
                 <div>
-                  <h4 className="text-sm font-bold text-[#151515]">Vilka LLM- och AI-modeller använder du?</h4>
-                  <p className="text-xs text-[#5b5651]">
+                  <h4 className="text-sm font-bold text-[#0f2331]">Vilka LLM- och AI-modeller använder du?</h4>
+                  <p className="text-xs text-[#4d5c66]">
                     Välj de modeller du aktivt bygger med i dina projekt.
                   </p>
                 </div>
@@ -512,7 +512,7 @@ export default function ProfilInstallningarPage() {
                         "font-mono text-xs px-3 py-1.5 rounded-[3px] transition-colors border cursor-pointer flex items-center gap-1.5",
                         isSelected
                           ? "bg-[#5865F2] border-[#5865F2] text-white font-medium"
-                          : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                          : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                       )}
                     >
                       <span>{llmOption}</span>
@@ -522,10 +522,10 @@ export default function ProfilInstallningarPage() {
               </div>
             </div>
 
-            <div className="pt-5 border-t border-[#e4e2dc] space-y-3">
+            <div className="pt-5 border-t border-[#d7d5ca] space-y-3">
               <div>
-                <h4 className="text-sm font-bold text-[#151515]">Kompetenser du söker hos en byggpartner</h4>
-                <p className="text-xs text-[#5b5651]">
+                <h4 className="text-sm font-bold text-[#0f2331]">Kompetenser du söker hos en byggpartner</h4>
+                <p className="text-xs text-[#4d5c66]">
                   Används av matchningsmotorn för att para ihop dig med kompletterande byggare.
                 </p>
               </div>
@@ -546,8 +546,8 @@ export default function ProfilInstallningarPage() {
                       className={cn(
                         "font-mono text-xs px-3 py-1.5 rounded-[3px] transition-colors border cursor-pointer",
                         active
-                          ? "bg-[#f6e3dc] border-[#b72c07]/50 text-[#b72c07] font-medium"
-                          : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651] hover:border-[#b72c07] hover:text-[#b72c07]"
+                          ? "bg-[#f7e5df] border-[#b3381c]/50 text-[#b3381c] font-medium"
+                          : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:border-[#b3381c] hover:text-[#b3381c]"
                       )}
                     >
                       {active ? "+ " : ""}
@@ -558,10 +558,10 @@ export default function ProfilInstallningarPage() {
               </div>
             </div>
 
-            <div className="pt-5 border-t border-[#e4e2dc] grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="pt-5 border-t border-[#d7d5ca] grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5 flex items-center gap-1.5">
-                  <IconClock size={14} className="text-[#151515]" />
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5 flex items-center gap-1.5">
+                  <IconClock size={14} className="text-[#0f2331]" />
                   <span>Tillgänglighet &amp; Samarbetsformat</span>
                 </label>
                 <input
@@ -569,12 +569,12 @@ export default function ProfilInstallningarPage() {
                   value={commitment}
                   onChange={(e) => setCommitment(e.target.value)}
                   placeholder="t.ex. 5–10 tim/v • Kvällar & helger"
-                  className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3.5 py-2.5 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#b72c07] mb-1.5 flex items-center gap-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#b3381c] mb-1.5 flex items-center gap-1.5">
                   <IconArrowsExchange size={14} />
                   <span>Konkreta utbytesämnen (ett per rad)</span>
                 </label>
@@ -583,13 +583,13 @@ export default function ProfilInstallningarPage() {
                   value={exchangeTopicsInput}
                   onChange={(e) => setExchangeTopicsInput(e.target.value)}
                   placeholder="t.ex. Next.js 16 & Designsystem ↔ Rust-inferens"
-                  className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3.5 py-2 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                 />
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#e4e2dc]">
-              <h4 className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-3">
+            <div className="pt-4 border-t border-[#d7d5ca]">
+              <h4 className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-3">
                 Vad söker du i communityt?
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -609,15 +609,15 @@ export default function ProfilInstallningarPage() {
                       className={cn(
                         "flex flex-col text-left p-3.5 rounded-[4px] transition-colors cursor-pointer border",
                         active
-                          ? "bg-[#dcefe2]/45 border-[#2a7743]/40 text-[#151515]"
-                          : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515]"
+                          ? "bg-[#dcefe2]/45 border-[#1f6b53]/40 text-[#0f2331]"
+                          : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331]"
                       )}
                     >
-                      <span className="font-bold text-[#151515] flex items-center justify-between">
+                      <span className="font-bold text-[#0f2331] flex items-center justify-between">
                         <span>{item.title}</span>
-                        {active && <IconCheck size={14} className="text-[#2a7743]" />}
+                        {active && <IconCheck size={14} className="text-[#1f6b53]" />}
                       </span>
-                      <span className="text-[11px] text-[#5b5651] mt-1">{item.desc}</span>
+                      <span className="text-[11px] text-[#4d5c66] mt-1">{item.desc}</span>
                     </button>
                   );
                 })}
@@ -628,14 +628,14 @@ export default function ProfilInstallningarPage() {
 
         {/* Tab 3: Vessel in Drydock */}
         {activeTab === "vessel" && (
-          <div className="rounded-[7px] bg-[#ffffff] border border-[#e4e2dc] p-6 space-y-6">
+          <div className="rounded-[7px] bg-[#ffffff] border border-[#d7d5ca] p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-[#151515] flex items-center gap-2">
-                  <IconShip size={18} className="text-[#b72c07]" />
+                <h3 className="text-base font-bold text-[#0f2331] flex items-center gap-2">
+                  <IconShip size={18} className="text-[#b3381c]" />
                   <span>Ditt Skepp i Varvet (Projekt)</span>
                 </h3>
-                <p className="text-xs text-[#5b5651] mt-0.5">
+                <p className="text-xs text-[#4d5c66] mt-0.5">
                   Ett skepp representerar ett projekt eller en idé du bygger.
                 </p>
               </div>
@@ -649,7 +649,7 @@ export default function ProfilInstallningarPage() {
                       description: "Ditt projekt är nu markerat som sjösatt.",
                     });
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#151515] hover:bg-[#b72c07] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0f2331] hover:bg-[#b3381c] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
                 >
                   <IconCompass size={14} />
                   <span>Sätt segel! (Skeppa projekt)</span>
@@ -659,7 +659,7 @@ export default function ProfilInstallningarPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
                   Projektets / Skeppets namn
                 </label>
                 <input
@@ -667,18 +667,18 @@ export default function ProfilInstallningarPage() {
                   value={vesselName}
                   onChange={(e) => setVesselName(e.target.value)}
                   placeholder="t.ex. S/Y Polstjärnan (OpenLLM-Sverige)"
-                  className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3.5 py-2 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
                   Skeppstyp (Skala)
                 </label>
                 <select
                   value={vesselType}
                   onChange={(e) => setVesselType(e.target.value as VesselType)}
-                  className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3 py-2 text-xs text-[#151515] focus:outline-none focus:border-[#151515]"
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3 py-2 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
                 >
                   <option value="sloop">Slup (1–2 byggare, snabbt hack)</option>
                   <option value="schooner">Skonare (2–4 besättning, ramverk)</option>
@@ -687,7 +687,7 @@ export default function ProfilInstallningarPage() {
               </div>
 
               <div className="sm:col-span-3">
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
                   Beskrivning av projektet
                 </label>
                 <input
@@ -695,13 +695,13 @@ export default function ProfilInstallningarPage() {
                   value={vesselDescription}
                   onChange={(e) => setVesselDescription(e.target.value)}
                   placeholder="t.ex. Öppet svenskspråkigt agentramverk optimerat för lokala modeller."
-                  className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] px-3.5 py-2 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                 />
               </div>
             </div>
 
             <div className="pt-2">
-              <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#767169] block mb-2">
+              <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#6c7982] block mb-2">
                 Ritningsförhandsvisning:
               </span>
               <VesselBlueprint
@@ -724,54 +724,54 @@ export default function ProfilInstallningarPage() {
 
         {/* Tab 4: Seaworthy & Radar */}
         {activeTab === "seaworthy" && (
-          <div className="rounded-[7px] bg-[#ffffff] border border-[#e4e2dc] p-6 space-y-6">
+          <div className="rounded-[7px] bg-[#ffffff] border border-[#d7d5ca] p-6 space-y-6">
             <div>
-              <h3 className="text-base font-bold text-[#151515]">Länkar &amp; Sjöduglig-Backlänk</h3>
-              <p className="text-xs text-[#5b5651] mt-0.5">
+              <h3 className="text-base font-bold text-[#0f2331]">Länkar &amp; Sjöduglig-Backlänk</h3>
+              <p className="text-xs text-[#4d5c66] mt-0.5">
                 Länka till ditt GitHub och din portfolio. Lägg till en backlänk till opensverige.se för att erhålla märket &quot;Sjöduglig&quot;.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
                   GitHub Användarnamn
                 </label>
                 <div className="relative">
-                  <IconBrandGithub size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#767169]" />
+                  <IconBrandGithub size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6c7982]" />
                   <input
                     type="text"
                     value={githubUsername}
                     onChange={(e) => setGithubUsername(e.target.value)}
                     placeholder="t.ex. dittnamn"
-                    className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] pl-9 pr-3.5 py-2 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                    className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] pl-9 pr-3.5 py-2 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#5b5651] mb-1.5">
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
                   Egen Webbplats / Portfolio
                 </label>
                 <div className="relative">
-                  <IconWorld size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#767169]" />
+                  <IconWorld size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6c7982]" />
                   <input
                     type="url"
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
                     placeholder="https://dindoman.se"
-                    className="w-full rounded-[4px] bg-[#fbfaf7] border border-[#e4e2dc] pl-9 pr-3.5 py-2 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515]"
+                    className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] pl-9 pr-3.5 py-2 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="p-4 rounded-[5px] bg-[#f5f3ef] border border-[#e4e2dc] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-4 rounded-[5px] bg-[#eeebe2] border border-[#d7d5ca] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-bold text-[#151515] block">
+                <span className="text-xs font-bold text-[#0f2331] block">
                   Verifiera Sjöduglig-backlänk på din sajt
                 </span>
-                <span className="text-[11px] text-[#5b5651]">
+                <span className="text-[11px] text-[#4d5c66]">
                   Söker efter en aktiv länk till opensverige.se på din angivna hemsida.
                 </span>
               </div>
@@ -780,7 +780,7 @@ export default function ProfilInstallningarPage() {
                 type="button"
                 onClick={handleTestBacklink}
                 disabled={isVerifyingBacklink}
-                className="rounded-full bg-[#151515] hover:bg-[#b72c07] text-white px-4 py-2 text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                className="rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white px-4 py-2 text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap"
               >
                 {isVerifyingBacklink ? "Skannar sajt..." : "Skanna backlänk nu"}
               </button>
@@ -798,10 +798,10 @@ export default function ProfilInstallningarPage() {
 
         {/* Tab 5: Visibility & GDPR */}
         {activeTab === "gdpr" && (
-          <div className="rounded-[7px] bg-[#ffffff] border border-[#e4e2dc] p-6 space-y-6">
+          <div className="rounded-[7px] bg-[#ffffff] border border-[#d7d5ca] p-6 space-y-6">
             <div>
-              <h3 className="text-base font-bold text-[#151515]">Synlighet &amp; GDPR Integritetscenter</h3>
-              <p className="text-xs text-[#5b5651] mt-0.5">
+              <h3 className="text-base font-bold text-[#0f2331]">Synlighet &amp; GDPR Integritetscenter</h3>
+              <p className="text-xs text-[#4d5c66] mt-0.5">
                 Strikt opt-in. Föreningens medlemsregister hålls helt separerat från denna profildatabas.
               </p>
             </div>
@@ -826,7 +826,7 @@ export default function ProfilInstallningarPage() {
               ].map((opt) => (
                 <label
                   key={opt.id}
-                  className="flex items-start gap-3 p-3.5 rounded-[4px] bg-[#fbfaf7] hover:bg-[#f5f3ef] border border-[#e4e2dc] cursor-pointer transition-colors"
+                  className="flex items-start gap-3 p-3.5 rounded-[4px] bg-[#f6f4ed] hover:bg-[#eeebe2] border border-[#d7d5ca] cursor-pointer transition-colors"
                 >
                   <input
                     type="radio"
@@ -834,26 +834,26 @@ export default function ProfilInstallningarPage() {
                     value={opt.id}
                     checked={visibility === opt.id}
                     onChange={() => setVisibility(opt.id)}
-                    className="mt-0.5 accent-[#b72c07]"
+                    className="mt-0.5 accent-[#b3381c]"
                   />
                   <div>
-                    <span className="font-bold text-[#151515]">{opt.title}</span>
-                    <p className="text-[#5b5651] text-[11.5px] mt-0.5">{opt.desc}</p>
+                    <span className="font-bold text-[#0f2331]">{opt.title}</span>
+                    <p className="text-[#4d5c66] text-[11.5px] mt-0.5">{opt.desc}</p>
                   </div>
                 </label>
               ))}
             </div>
 
-            <div className="pt-4 border-t border-[#e4e2dc] space-y-4">
+            <div className="pt-4 border-t border-[#d7d5ca] space-y-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs font-bold text-[#151515] block">Exportera all data (GDPR Art. 20)</span>
-                  <span className="text-[11px] text-[#5b5651]">Ladda ned din profilhistorik som en maskinläsbar JSON-fil.</span>
+                  <span className="text-xs font-bold text-[#0f2331] block">Exportera all data (GDPR Art. 20)</span>
+                  <span className="text-[11px] text-[#4d5c66]">Ladda ned din profilhistorik som en maskinläsbar JSON-fil.</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleExportJson}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e2dc] bg-[#fbfaf7] hover:border-[#151515] px-4 py-2 text-xs font-semibold text-[#151515] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#d7d5ca] bg-[#f6f4ed] hover:border-[#0f2331] px-4 py-2 text-xs font-semibold text-[#0f2331] transition-colors cursor-pointer"
                 >
                   <IconDownload size={14} />
                   <span>Exportera JSON</span>
@@ -862,13 +862,13 @@ export default function ProfilInstallningarPage() {
 
               <div className="flex items-center justify-between gap-4 pt-2">
                 <div>
-                  <span className="text-xs font-bold text-[#b72c07] block">Permanent radering (GDPR Art. 17)</span>
-                  <span className="text-[11px] text-[#5b5651]">Raderar all data och rensar dina tilldelade roller.</span>
+                  <span className="text-xs font-bold text-[#b3381c] block">Permanent radering (GDPR Art. 17)</span>
+                  <span className="text-[11px] text-[#4d5c66]">Raderar all data och rensar dina tilldelade roller.</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowDeleteModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#f6e3dc] hover:bg-[#b72c07] text-[#b72c07] hover:text-white px-4 py-2 text-xs font-bold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#f7e5df] hover:bg-[#b3381c] text-[#b3381c] hover:text-white px-4 py-2 text-xs font-bold transition-colors cursor-pointer"
                 >
                   <IconTrash size={14} />
                   <span>Radera profil</span>
@@ -882,32 +882,32 @@ export default function ProfilInstallningarPage() {
       {/* Delete Confirmation Modal */}
       <AnimatePresence>
         {showDeleteModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#151515]/55 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f2331]/55 backdrop-blur-sm p-4">
             <motion.div
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
-              className="rounded-[7px] bg-[#fbfaf7] border border-[#e4e2dc] p-6 max-w-md w-full shadow-[0_24px_56px_-18px_rgba(20,8,4,0.35)] space-y-4 text-[#151515]"
+              className="rounded-[7px] bg-[#f6f4ed] border border-[#d7d5ca] p-6 max-w-md w-full shadow-[0_24px_56px_-18px_rgba(20,8,4,0.35)] space-y-4 text-[#0f2331]"
             >
-              <div className="flex items-center gap-2.5 text-[#b72c07] font-bold text-base">
+              <div className="flex items-center gap-2.5 text-[#b3381c] font-bold text-base">
                 <IconAlertTriangle size={20} />
                 <span>Bekräfta permanent radering</span>
               </div>
-              <p className="text-xs text-[#2b2724] leading-relaxed">
+              <p className="text-xs text-[#23333f] leading-relaxed">
                 Är du säker på att du vill radera din profil? Alla sparade kompetenser, länkar och ditt skepp tas bort omedelbart.
               </p>
               <div className="flex items-center justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowDeleteModal(false)}
-                  className="rounded-full border border-[#e4e2dc] bg-[#ffffff] hover:border-[#151515] px-4 py-2 text-xs font-semibold text-[#151515] cursor-pointer"
+                  className="rounded-full border border-[#d7d5ca] bg-[#ffffff] hover:border-[#0f2331] px-4 py-2 text-xs font-semibold text-[#0f2331] cursor-pointer"
                 >
                   Avbryt
                 </button>
                 <button
                   type="button"
                   onClick={handlePermanentDelete}
-                  className="rounded-full bg-[#b72c07] hover:bg-[#151515] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                  className="rounded-full bg-[#b3381c] hover:bg-[#0f2331] px-4 py-2 text-xs font-bold text-white cursor-pointer"
                 >
                   Ja, radera allting
                 </button>

@@ -48,12 +48,12 @@ const oceanFrag = /* glsl */ `
     if (normal.y < 0.0) normal = -normal;
 
     float depthFactor = clamp(-vWorldPos.z / 70.0, 0.0, 1.0);
-    vec3 deep = vec3(0.012, 0.032, 0.068);
-    vec3 shallow = vec3(0.028, 0.135, 0.175);
+    const deep = vec3(0.015, 0.048, 0.085);
+    const shallow = vec3(0.036, 0.185, 0.215);
     vec3 baseColor = mix(shallow, deep, depthFactor);
 
     float fresnel = pow(1.0 - max(dot(normal, vViewDir), 0.0), 4.0);
-    vec3 skyGlow = vec3(0.55, 0.24, 0.12);
+    vec3 skyGlow = vec3(0.62, 0.34, 0.19);
     vec3 color = mix(baseColor, skyGlow, fresnel * 0.55);
 
     vec3 reflected = reflect(-uSunDir, normal);
@@ -62,7 +62,7 @@ const oceanFrag = /* glsl */ `
 
     float dist = length(cameraPosition - vWorldPos);
     float fog = smoothstep(35.0, 95.0, dist);
-    color = mix(color, vec3(0.05, 0.06, 0.11), fog);
+    color = mix(color, vec3(0.07, 0.11, 0.17), fog);
 
     gl_FragColor = vec4(color, 1.0);
   }
@@ -198,24 +198,83 @@ function SailingWebglFleet({
   );
 }
 
+function ArchipelagoIslands() {
+  return (
+    <group>
+      {/* West Granite Cove Island with Two Falu-Red Sjöbodar + Timber Pier */}
+      <group position={[-17, -0.35, -24]} rotation={[0, 0.35, 0]}>
+        <mesh scale={[4.8, 1.45, 3.6]}>
+          <sphereGeometry args={[1, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
+          <meshStandardMaterial color="#756b65" roughness={0.9} flatShading />
+        </mesh>
+        <mesh position={[1.4, 0.52, 2.2]}>
+          <boxGeometry args={[1.4, 0.9, 1.6]} />
+          <meshStandardMaterial color="#a62e1c" roughness={0.8} />
+        </mesh>
+        <mesh position={[1.4, 1.15, 2.2]} rotation={[0, Math.PI / 4, 0]}>
+          <coneGeometry args={[1.25, 0.55, 4]} />
+          <meshStandardMaterial color="#272b30" roughness={0.9} />
+        </mesh>
+        <mesh position={[0.2, 0.45, 2.5]}>
+          <boxGeometry args={[1.1, 0.8, 1.4]} />
+          <meshStandardMaterial color="#a62e1c" roughness={0.8} />
+        </mesh>
+        <mesh position={[-1.4, 1.5, -0.6]}>
+          <coneGeometry args={[0.75, 1.9, 6]} />
+          <meshStandardMaterial color="#1d3b27" roughness={0.9} />
+        </mesh>
+        <mesh position={[0.8, 0.38, 3.6]}>
+          <boxGeometry args={[2.4, 0.14, 1.0]} />
+          <meshStandardMaterial color="#6b4a2e" roughness={0.9} />
+        </mesh>
+      </group>
+
+      {/* East Granite Skerry with White Swedish Coastal Lighthouse ("Fyr") */}
+      <group position={[18.5, -0.35, -28]} rotation={[0, -0.3, 0]}>
+        <mesh scale={[4.0, 1.15, 3.2]}>
+          <sphereGeometry args={[1, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
+          <meshStandardMaterial color="#6d645e" roughness={0.9} flatShading />
+        </mesh>
+        <mesh position={[0, 1.6, 0]}>
+          <cylinderGeometry args={[0.42, 0.58, 2.4, 12]} />
+          <meshStandardMaterial color="#f5f3ed" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 2.35, 0]}>
+          <cylinderGeometry args={[0.44, 0.46, 0.55, 12]} />
+          <meshStandardMaterial color="#b2351a" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 2.9, 0]}>
+          <cylinderGeometry args={[0.32, 0.32, 0.42, 10]} />
+          <meshStandardMaterial color="#ffcf70" emissive="#ffb347" emissiveIntensity={2.2} />
+        </mesh>
+        <mesh position={[0, 3.25, 0]}>
+          <coneGeometry args={[0.42, 0.45, 10]} />
+          <meshStandardMaterial color="#276e60" roughness={0.5} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 export function WebglHarborFallback({
   vessels,
   onAnchorsUpdate,
   onSelectVessel,
 }: WebglHarborFallbackProps) {
   return (
-    <div className="relative h-full w-full bg-gradient-to-b from-[#1a1816] via-[#1f1b18] to-[#151515]">
+    <div className="relative h-full w-full bg-gradient-to-b from-[#172838] via-[#1c2b3a] to-[#0f2331]">
       <Canvas
         dpr={[1, 1.5]}
         camera={{ position: [0, 5.2, 16], fov: 44, near: 0.5, far: 250 }}
         gl={{ antialias: true, alpha: true }}
       >
-        <fogExp2 attach="fog" args={["#0a0f1d", 0.014]} />
-        <hemisphereLight args={["#3b4e70", "#0b1929", 0.85]} />
+        <fogExp2 attach="fog" args={["#12202d", 0.014]} />
+        <hemisphereLight args={["#4f6d8a", "#0f2331", 0.95]} />
         <directionalLight position={[-25, 8, -30]} intensity={2.6} color="#ffaa66" />
         <directionalLight position={[12, 10, 14]} intensity={0.75} color="#7dd3fc" />
 
         <NocturnalOceanSurface />
+        <ArchipelagoIslands />
         <SailingWebglFleet
           vessels={vessels}
           onAnchorsUpdate={onAnchorsUpdate}

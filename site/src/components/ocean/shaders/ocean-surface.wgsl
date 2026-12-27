@@ -97,9 +97,9 @@ struct VOut {
   let fres = f0 + (1.0 - f0) * pow(1.0 - max(dot(n, v), 0.0), 5.0);
 
   let facing = max(dot(n, v), 0.0);
-  let deep = vec3f(0.002, 0.028, 0.055);
-  let shallow = vec3f(0.03, 0.16, 0.19);
-  var water = mix(deep, shallow, pow(facing, 0.5));
+  let deep = vec3f(0.008, 0.042, 0.078);
+  let shallow = vec3f(0.036, 0.20, 0.23);
+  var water = mix(deep, shallow, pow(facing, 0.55));
   let crest = clamp(world.y * 0.06 + 0.35, 0.0, 1.0);
   let sss = pow(max(dot(v, -sun), 0.0), 3.0) * crest;
   water += vec3f(0.95, 0.34, 0.14) * sss * 0.8;

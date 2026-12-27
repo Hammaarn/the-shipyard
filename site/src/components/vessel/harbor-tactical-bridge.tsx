@@ -195,49 +195,49 @@ export function HarborTacticalBridge() {
   };
 
   return (
-    <section className="bg-[#151515] text-[#f2f0ec] border-b border-[#e4e2dc]">
+    <section className="bg-[#0f2331] text-[#f6f4ed] border-b border-[#d7d5ca]">
       <div className="px-[var(--gut,20px)] py-12 sm:py-16 space-y-10">
-        {/* Top OpenSverige #discord Header Row */}
+        {/* Top Archipelago Coastguard / Discord Radar Header Row */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3">
             <div className="flex items-center gap-3.5">
               <DiscordIcon className="h-9 w-9 text-[#5865F2] shrink-0" />
               <div>
                 <h2 className="font-sans text-[clamp(28px,5.5vw,44px)] font-bold tracking-[-0.04em] leading-[1.02] text-white">
-                  Här sker{" "}
-                  <em className="font-display italic font-normal text-[#f2f0ec]">
-                    navigeringen
+                  Kustradarn över{" "}
+                  <em className="font-display italic font-normal text-[#f6f4ed]">
+                    skärgården
                   </em>
                   .
                 </h2>
-                <div className="flex items-center gap-2 mt-1.5 font-mono text-[12px] text-[#8b857e]">
+                <div className="flex items-center gap-2 mt-1.5 font-mono text-[12px] text-[#8fa3b0]">
                   <span className="os-pulse" />
                   <span>
-                    <b className="text-[#f2f0ec] font-medium mr-1">{liveBerths.length}</b>{" "}
-                    skepp på varvets radar · Discord &amp; WebGPU
+                    <b className="text-[#f6f4ed] font-medium mr-1">{liveBerths.length}</b>{" "}
+                    skepp i farleden · Discord &amp; WebGPU
                   </span>
                 </div>
               </div>
             </div>
-            <p className="text-[16px] sm:text-[17.5px] text-[#a09a92] max-w-[52ch] leading-[1.5]">
-              Klicka på en radarblip för att granska skrov i dockan, eller synka roller direkt i OpenSverige Discord.
+            <p className="text-[16px] sm:text-[17.5px] text-[#a6b8c4] max-w-[52ch] leading-[1.5]">
+              Klicka på en radarblip för att granska skrov mellan Smögen och Sandhamn, eller synka roller direkt i Discord.
             </p>
           </div>
 
-          {/* OpenSverige Maritime Crew Tier Cards (#111010, #262422) */}
+          {/* Skärgård Crew Class Cards */}
           <div className="grid grid-cols-3 gap-2.5 shrink-0">
             {[
-              { code: "SLUP", label: "Nyfiken", Icon: IconSailboat },
-              { code: "SKONARE", label: "Byggare", Icon: IconShip },
+              { code: "SLUP", label: "Kustseglare", Icon: IconSailboat },
+              { code: "SKONARE", label: "Skeppsbyggare", Icon: IconShip },
               { code: "GALEON", label: "Skeppare", Icon: IconAnchor },
             ].map(({ code, label, Icon }) => (
               <div
                 key={code}
-                className="bg-[#111010] border border-[#262422] hover:border-[#3d3935] rounded-[5px] px-3.5 py-2.5 flex items-center gap-2.5 transition-colors"
+                className="bg-[#0b1b26] border border-[#203a4c] hover:border-[#345972] rounded-[5px] px-3.5 py-2.5 flex items-center gap-2.5 transition-colors"
               >
-                <Icon size={16} className="text-[#b72c07] shrink-0" />
+                <Icon size={16} className="text-[#b3381c] shrink-0" />
                 <div>
-                  <span className="block font-mono text-[9.5px] tracking-[0.12em] text-[#8b857e]">
+                  <span className="block font-mono text-[9.5px] tracking-[0.12em] text-[#8fa3b0]">
                     {code}
                   </span>
                   <span className="block text-[13.5px] font-bold tracking-[-0.02em] text-white">
@@ -250,12 +250,12 @@ export function HarborTacticalBridge() {
         </div>
 
         {/* Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#262422] pt-6">
-          <p className="text-[14px] text-[#a09a92]">
-            Rollen ombord följer vad du skeppar. <b className="text-white font-semibold">Inte vem du är.</b>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#203a4c] pt-6">
+          <p className="text-[14px] text-[#a6b8c4]">
+            Plats på däck följer vad du seglar med. <b className="text-white font-semibold">Inte vem du är på land.</b>
           </p>
 
-          <div className="flex items-center gap-1 p-1 rounded-full bg-[#111010] border border-[#262422]">
+          <div className="flex items-center gap-1 p-1 rounded-full bg-[#0b1b26] border border-[#203a4c]">
             {(["all", "sloop", "schooner", "galleon"] as const).map((cat) => (
               <button
                 key={cat}
@@ -263,8 +263,8 @@ export function HarborTacticalBridge() {
                 onClick={() => setActiveFilter(cat)}
                 className={`px-3 py-1 text-[11px] font-mono uppercase tracking-[0.08em] rounded-full transition-colors cursor-pointer ${
                   activeFilter === cat
-                    ? "bg-[#ffffff] text-[#151515] font-medium"
-                    : "text-[#8b857e] hover:text-white"
+                    ? "bg-[#f6f4ed] text-[#0f2331] font-medium"
+                    : "text-[#8fa3b0] hover:text-white"
                 }`}
               >
                 {cat === "all" ? "Alla" : cat === "sloop" ? "Slup" : cat === "schooner" ? "Skonare" : "Galeon"}
@@ -273,19 +273,19 @@ export function HarborTacticalBridge() {
           </div>
         </div>
 
-        {/* Split Tactical Workbench: Radar Left + Vessel Blueprint Card Right */}
+        {/* Split Coastal Radar: PPI Left + Skärgård Berth Card Right */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Vector Radar PPI */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center p-5 rounded-[7px] bg-[#111010] border border-[#262422] relative overflow-hidden">
-            <div className="w-full flex items-center justify-between text-[10.5px] font-mono text-[#8b857e] mb-3">
-              <span>RNG: 10.0 NM</span>
-              <span className="text-[#f2f0ec] font-medium tabular-nums">
+          {/* Vector Coastal Radar PPI */}
+          <div className="lg:col-span-5 flex flex-col items-center justify-center p-5 rounded-[7px] bg-[#0b1b26] border border-[#203a4c] relative overflow-hidden">
+            <div className="w-full flex items-center justify-between text-[10.5px] font-mono text-[#8fa3b0] mb-3">
+              <span>59°19′N · 18°42′E</span>
+              <span className="text-[#f6f4ed] font-medium tabular-nums">
                 AZ: {Math.round(radarSweepDeg).toString().padStart(3, "0")}°
               </span>
-              <span className="text-[#2a7743]">RADAR: AKTIV</span>
+              <span className="text-[#4cc78c]">FYR &amp; RADAR: AKTIV</span>
             </div>
 
-            <div className="relative h-64 w-64 sm:h-72 sm:w-72 rounded-full border border-[#3d3935] bg-[#0b0b0a] shadow-inner flex items-center justify-center overflow-hidden">
+            <div className="relative h-64 w-64 sm:h-72 sm:w-72 rounded-full border border-[#2e526b] bg-[#08151e] shadow-inner flex items-center justify-center overflow-hidden">
               <div className="absolute inset-4 rounded-full border border-white/[0.06]" />
               <div className="absolute inset-12 rounded-full border border-white/[0.08]" />
               <div className="absolute inset-20 rounded-full border border-white/[0.1]" />
@@ -296,10 +296,10 @@ export function HarborTacticalBridge() {
                 <div className="w-full h-px bg-white/[0.08]" />
               </div>
 
-              <span className="absolute top-1.5 font-mono text-[9px] text-[#8b857e]">000°</span>
-              <span className="absolute right-1.5 font-mono text-[9px] text-[#8b857e]">090°</span>
-              <span className="absolute bottom-1.5 font-mono text-[9px] text-[#8b857e]">180°</span>
-              <span className="absolute left-1.5 font-mono text-[9px] text-[#8b857e]">270°</span>
+              <span className="absolute top-1.5 font-mono text-[8.5px] tracking-wider text-[#8fa3b0]">SANDHAMN 000°</span>
+              <span className="absolute right-1.5 font-mono text-[8.5px] tracking-wider text-[#8fa3b0]">090° UTÖ</span>
+              <span className="absolute bottom-1.5 font-mono text-[8.5px] tracking-wider text-[#8fa3b0]">180° LANDSORT</span>
+              <span className="absolute left-1.5 font-mono text-[8.5px] tracking-wider text-[#8fa3b0]">SMÖGEN 270°</span>
 
               {!shouldReduce && (
                 <div
@@ -310,7 +310,7 @@ export function HarborTacticalBridge() {
                     className="h-1/2 w-1/2 origin-bottom-right"
                     style={{
                       background:
-                        "conic-gradient(from 180deg at 100% 100%, rgba(183, 44, 7, 0.35) 0deg, rgba(183, 44, 7, 0) 48deg)",
+                        "conic-gradient(from 180deg at 100% 100%, rgba(179, 56, 28, 0.38) 0deg, rgba(179, 56, 28, 0) 48deg)",
                     }}
                   />
                 </div>
@@ -335,32 +335,32 @@ export function HarborTacticalBridge() {
                     <span
                       className={`h-3.5 w-3.5 rounded-full flex items-center justify-center transition-all ${
                         isSelected
-                          ? "bg-[#b72c07] ring-4 ring-[#b72c07]/35 scale-110"
-                          : "bg-[#f2f0ec]/85 hover:bg-white"
+                          ? "bg-[#b3381c] ring-4 ring-[#b3381c]/35 scale-110"
+                          : "bg-[#f6f4ed]/85 hover:bg-white"
                       }`}
                     >
-                      <span className="h-1 w-1 rounded-full bg-[#151515]" />
+                      <span className="h-1 w-1 rounded-full bg-[#0f2331]" />
                     </span>
 
-                    <span className="absolute left-4 whitespace-nowrap font-mono text-[9.5px] px-1.5 py-0.5 rounded-[3px] bg-[#151515] border border-[#3d3935] text-[#f2f0ec] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-30">
+                    <span className="absolute left-4 whitespace-nowrap font-mono text-[9.5px] px-1.5 py-0.5 rounded-[3px] bg-[#0f2331] border border-[#2e526b] text-[#f6f4ed] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-30">
                       {berth.designation} · {berth.name}
                     </span>
                   </button>
                 );
               })}
 
-              <div className="relative z-10 flex h-4 w-4 items-center justify-center rounded-full bg-[#ffffff] text-[#151515]">
+              <div className="relative z-10 flex h-4 w-4 items-center justify-center rounded-full bg-[#f6f4ed] text-[#0f2331]">
                 <IconAnchor size={10} />
               </div>
             </div>
 
-            <p className="mt-3 text-[11px] font-mono text-[#8b857e] flex items-center gap-1.5">
-              <IconCrosshair size={12} className="text-[#b72c07]" />
-              <span>Klicka på ett blip för att inspektera torrdockan</span>
+            <p className="mt-3 text-[11px] font-mono text-[#8fa3b0] flex items-center gap-1.5">
+              <IconCrosshair size={12} className="text-[#b3381c]" />
+              <span>Klicka på ett eko för att inspektera hamnplatsen</span>
             </p>
           </div>
 
-          {/* Right Column: Selected Vessel Card (OpenSverige Dark Frame) */}
+          {/* Right Column: Selected Vessel Chart Card */}
           <div className="lg:col-span-7 flex flex-col justify-between h-full">
             <AnimatePresence mode="wait">
               <motion.div
@@ -369,17 +369,17 @@ export function HarborTacticalBridge() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.18 }}
-                className="os-window p-6 space-y-5 border border-[#262422]"
+                className="sk-chart-panel p-6 space-y-5 border border-[#203a4c]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <span className="font-mono text-[10px] tracking-[0.14em] text-[#b72c07] uppercase">
+                    <span className="font-mono text-[10px] tracking-[0.14em] text-[#e07257] uppercase">
                       SKROVNUMMER · {selectedBerth.designation}
                     </span>
                     <h3 className="font-sans text-xl sm:text-2xl font-bold text-white tracking-[-0.025em] mt-0.5">
                       {selectedBerth.name}
                     </h3>
-                    <p className="text-[13px] text-[#a09a92] mt-1 font-sans leading-relaxed">
+                    <p className="text-[13px] text-[#a6b8c4] mt-1 font-sans leading-relaxed">
                       {selectedBerth.description}
                     </p>
                   </div>
@@ -387,23 +387,23 @@ export function HarborTacticalBridge() {
                   <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[3px] text-[10.5px] font-mono uppercase tracking-[0.08em] border ${
                       selectedBerth.status === "shipped"
-                        ? "bg-[#2a7743]/20 border-[#2a7743]/40 text-[#7ae09b]"
-                        : "bg-[#b72c07]/20 border-[#b72c07]/40 text-[#ff9f86]"
+                        ? "bg-[#1f6b53]/25 border-[#1f6b53]/45 text-[#7ae09b]"
+                        : "bg-[#b3381c]/25 border-[#b3381c]/45 text-[#ffaa94]"
                     }`}
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                    <span>{selectedBerth.status === "shipped" ? "Sjösatt" : "I Torrdocka"}</span>
+                    <span>{selectedBerth.status === "shipped" ? "Till havs" : "I Sjöboden"}</span>
                   </span>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-xs font-mono mb-1.5">
-                    <span className="text-[#8b857e]">Byggfärdighet mot sjösättning</span>
+                    <span className="text-[#8fa3b0]">Färdiggrad mot sjösättning</span>
                     <span className="text-white font-medium tabular-nums">{selectedBerth.readinessPct}%</span>
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-[#262422] overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-[#203a4c] overflow-hidden">
                     <motion.div
-                      className="h-full bg-[#b72c07] rounded-full"
+                      className="h-full bg-[#b3381c] rounded-full"
                       initial={{ width: 0 }}
                       animate={{ width: `${selectedBerth.readinessPct}%` }}
                       transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
@@ -412,25 +412,25 @@ export function HarborTacticalBridge() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                  <div className="p-3.5 rounded-[5px] bg-[#111010] border border-[#262422]">
-                    <span className="font-mono text-[10px] text-[#8b857e] block uppercase tracking-[0.11em]">
+                  <div className="p-3.5 rounded-[5px] bg-[#0b1b26] border border-[#203a4c]">
+                    <span className="font-mono text-[10px] text-[#8fa3b0] block uppercase tracking-[0.11em]">
                       Skeppare / Lead
                     </span>
                     <span className="text-sm font-semibold text-white flex items-center gap-1.5 mt-1">
-                      <IconUsers size={15} className="text-[#b72c07]" />
+                      <IconUsers size={15} className="text-[#b3381c]" />
                       {selectedBerth.lead}
                     </span>
                   </div>
 
-                  <div className="p-3.5 rounded-[5px] bg-[#111010] border border-[#262422]">
-                    <span className="font-mono text-[10px] text-[#8b857e] block uppercase tracking-[0.11em]">
+                  <div className="p-3.5 rounded-[5px] bg-[#0b1b26] border border-[#203a4c]">
+                    <span className="font-mono text-[10px] text-[#8fa3b0] block uppercase tracking-[0.11em]">
                       Söker besättning
                     </span>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {selectedBerth.rolesNeeded.map((role) => (
                         <span
                           key={role}
-                          className="px-2 py-0.5 rounded-[2px] text-[11px] font-medium bg-[#262422] text-[#f2f0ec]"
+                          className="px-2 py-0.5 rounded-[2px] text-[11px] font-medium bg-[#183345] text-[#f6f4ed]"
                         >
                           {role}
                         </span>
@@ -440,14 +440,14 @@ export function HarborTacticalBridge() {
                 </div>
 
                 <div>
-                  <span className="font-mono text-[10px] text-[#8b857e] block uppercase tracking-[0.11em] mb-1.5">
+                  <span className="font-mono text-[10px] text-[#8fa3b0] block uppercase tracking-[0.11em] mb-1.5">
                     Teknisk Rigging &amp; Last
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedBerth.stack.map((item) => (
                       <span
                         key={item}
-                        className="px-2.5 py-1 rounded-[3px] text-xs font-mono bg-[#111010] border border-[#262422] text-[#f2f0ec]"
+                        className="px-2.5 py-1 rounded-[3px] text-xs font-mono bg-[#0b1b26] border border-[#203a4c] text-[#f6f4ed]"
                       >
                         {item}
                       </span>
@@ -455,14 +455,14 @@ export function HarborTacticalBridge() {
                   </div>
                 </div>
 
-                <div className="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#262422]">
+                <div className="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#203a4c]">
                   <button
                     type="button"
                     onClick={handleCopyHitta}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#111010] hover:bg-[#262422] border border-[#3d3935] text-[#f2f0ec] text-xs font-mono transition-colors cursor-pointer btn-tactile"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0b1b26] hover:bg-[#163042] border border-[#2e526b] text-[#f6f4ed] text-xs font-mono transition-colors cursor-pointer btn-tactile"
                     title="Kopiera Discord slash-kommando"
                   >
-                    <IconTerminal2 size={14} className="text-[#b72c07]" />
+                    <IconTerminal2 size={14} className="text-[#b3381c]" />
                     <span>{copiedCmd ? "Kopierat!" : `/hitta ${selectedBerth.stack[0]?.toLowerCase()}`}</span>
                   </button>
 

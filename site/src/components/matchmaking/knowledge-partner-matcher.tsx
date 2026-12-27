@@ -272,64 +272,64 @@ export function KnowledgePartnerMatcher() {
   return (
     <section
       id="matchning"
-      className="border-b border-[#e4e2dc] bg-[#fbfaf7] px-[var(--gut,20px)] py-12 sm:py-16"
+      className="border-b border-[#d7d5ca] bg-[#f6f4ed] px-[var(--gut,20px)] py-12 sm:py-16"
     >
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
         <div>
-          <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[#b72c07] mb-2">
+          <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[#b3381c] mb-2">
             <IconArrowsExchange size={14} />
             <span>Kompetens- &amp; Partnermatchning</span>
           </div>
-          <h2 className="font-sans text-[clamp(30px,5vw,44px)] font-bold tracking-[-0.04em] leading-[1.03] text-[#151515]">
+          <h2 className="font-sans text-[clamp(30px,5vw,44px)] font-bold tracking-[-0.04em] leading-[1.03] text-[#0f2331]">
             Matcha kunskap och hitta rätt{" "}
-            <em className="font-display italic font-normal text-[#b72c07]">
+            <em className="font-display italic font-normal text-[#b3381c]">
               byggpartner
             </em>
             .
           </h2>
-          <p className="text-[16px] sm:text-[17px] text-[#5b5651] mt-2.5 max-w-[56ch] leading-[1.5]">
+          <p className="text-[16px] sm:text-[17px] text-[#4d5c66] mt-2.5 max-w-[56ch] leading-[1.5]">
             Välj vilka färdigheter och AI-modeller du tar med dig samt vad du vill komplettera med. Motorn parar ihop dig med rätt besättning direkt.
           </p>
         </div>
 
         <Link
           href="/profil/installningar"
-          className="inline-flex items-center gap-2 rounded-full bg-[#ffffff] hover:border-[#151515] border border-[#e4e2dc] px-4 py-2 text-[13.5px] font-semibold text-[#151515] transition-colors self-start md:self-auto shrink-0"
+          className="inline-flex items-center gap-2 rounded-full bg-[#ffffff] hover:border-[#0f2331] border border-[#d7d5ca] px-4 py-2 text-[13.5px] font-semibold text-[#0f2331] transition-colors self-start md:self-auto shrink-0"
         >
-          <IconAdjustmentsHorizontal size={15} className="text-[#b72c07]" />
+          <IconAdjustmentsHorizontal size={15} className="text-[#b3381c]" />
           <span>Fullständig profilstudio</span>
         </Link>
       </div>
 
       {/* Architectural Two-Pane Workbench */}
-      <div className="rounded-[7px] border border-[#e4e2dc] bg-[#ffffff] shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <div className="rounded-[7px] border border-[#d7d5ca] bg-[#ffffff] shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         {/* LEFT PANE: Your Knowledge Rig & Compass (5/12) */}
-        <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#e4e2dc] bg-[#f5f3ef] p-5 sm:p-6 space-y-6">
+        <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#d7d5ca] bg-[#eeebe2] p-5 sm:p-6 space-y-6">
           {/* Active Builder Header */}
-          <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#e4e2dc]">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#d7d5ca]">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="h-10 w-10 rounded-[5px] bg-[#151515] text-white flex items-center justify-center shrink-0">
+              <div className="h-10 w-10 rounded-[5px] bg-[#0f2331] text-white flex items-center justify-center shrink-0">
                 <IconCompass size={20} />
               </div>
               <div className="min-w-0">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#b72c07] block">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#b3381c] block">
                   Din Kompass
                 </span>
-                <h3 className="font-sans text-base font-bold text-[#151515] truncate">
+                <h3 className="font-sans text-base font-bold text-[#0f2331] truncate">
                   {currentMember?.displayName || "Gästskeppare"}
                 </h3>
               </div>
             </div>
 
-            <span className="font-mono text-[11px] px-2.5 py-1 rounded-[3px] bg-[#ffffff] border border-[#e4e2dc] text-[#5b5651] tabular-nums shrink-0">
+            <span className="font-mono text-[11px] px-2.5 py-1 rounded-[3px] bg-[#ffffff] border border-[#d7d5ca] text-[#4d5c66] tabular-nums shrink-0">
               {activeSkills.length} kunskaper · {activeLlms.length} LLM
             </span>
           </div>
 
           {/* 1-Click Scenario Presets */}
           <div className="space-y-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.13em] text-[#767169] block">
+            <span className="font-mono text-[10px] uppercase tracking-[0.13em] text-[#6c7982] block">
               Snabbtesta en rollkombination:
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -338,7 +338,7 @@ export function KnowledgePartnerMatcher() {
                   key={preset.id}
                   type="button"
                   onClick={() => applyPreset(preset)}
-                  className="px-2.5 py-1 rounded-[3px] bg-[#ffffff] hover:bg-[#151515] hover:text-white border border-[#e4e2dc] hover:border-[#151515] text-[12px] font-medium text-[#2b2724] transition-colors cursor-pointer btn-tactile"
+                  className="px-2.5 py-1 rounded-[3px] bg-[#ffffff] hover:bg-[#0f2331] hover:text-white border border-[#d7d5ca] hover:border-[#0f2331] text-[12px] font-medium text-[#23333f] transition-colors cursor-pointer btn-tactile"
                 >
                   {preset.label}
                 </button>
@@ -349,10 +349,10 @@ export function KnowledgePartnerMatcher() {
           {/* What You Bring (Skills) */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#151515] font-medium">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#0f2331] font-medium">
                 1. Kunskap du tar med dig
               </span>
-              <span className="font-mono text-[10px] text-[#767169]">Dina styrkor</span>
+              <span className="font-mono text-[10px] text-[#6c7982]">Dina styrkor</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {FEATURED_MATCH_SKILLS.map((skill) => {
@@ -365,8 +365,8 @@ export function KnowledgePartnerMatcher() {
                     className={cn(
                       "px-2.5 py-1 rounded-[3px] font-mono text-[11.5px] transition-colors border cursor-pointer btn-tactile",
                       selected
-                        ? "bg-[#151515] border-[#151515] text-white font-medium"
-                        : "bg-[#ffffff] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                        ? "bg-[#0f2331] border-[#0f2331] text-white font-medium"
+                        : "bg-[#ffffff] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                     )}
                   >
                     {selected ? "✓ " : ""}
@@ -380,8 +380,8 @@ export function KnowledgePartnerMatcher() {
           {/* Active LLMs */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#151515] font-medium flex items-center gap-1.5">
-                <IconCpu size={13} className="text-[#b72c07]" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#0f2331] font-medium flex items-center gap-1.5">
+                <IconCpu size={13} className="text-[#b3381c]" />
                 <span>2. Dina LLM- &amp; AI-modeller</span>
               </span>
             </div>
@@ -397,7 +397,7 @@ export function KnowledgePartnerMatcher() {
                       "px-2.5 py-1 rounded-[3px] font-mono text-[11.5px] transition-colors border cursor-pointer btn-tactile",
                       selected
                         ? "bg-[#5865F2] border-[#5865F2] text-white font-medium"
-                        : "bg-[#ffffff] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                        : "bg-[#ffffff] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                     )}
                   >
                     {llm}
@@ -408,12 +408,12 @@ export function KnowledgePartnerMatcher() {
           </div>
 
           {/* What Partner Knowledge You Seek */}
-          <div className="space-y-2.5 pt-3 border-t border-[#e4e2dc]">
+          <div className="space-y-2.5 pt-3 border-t border-[#d7d5ca]">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#b72c07] font-medium">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#b3381c] font-medium">
                 3. Kunskap du söker hos partner
               </span>
-              <span className="font-mono text-[10px] text-[#767169]">Kompletterar dig</span>
+              <span className="font-mono text-[10px] text-[#6c7982]">Kompletterar dig</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {FEATURED_MATCH_SKILLS.map((skill) => {
@@ -426,8 +426,8 @@ export function KnowledgePartnerMatcher() {
                     className={cn(
                       "px-2.5 py-1 rounded-[3px] font-mono text-[11.5px] transition-colors border cursor-pointer btn-tactile",
                       selected
-                        ? "bg-[#f6e3dc] border-[#b72c07]/50 text-[#b72c07] font-medium"
-                        : "bg-[#ffffff] border-[#e4e2dc] text-[#5b5651] hover:border-[#b72c07] hover:text-[#b72c07]"
+                        ? "bg-[#f7e5df] border-[#b3381c]/50 text-[#b3381c] font-medium"
+                        : "bg-[#ffffff] border-[#d7d5ca] text-[#4d5c66] hover:border-[#b3381c] hover:text-[#b3381c]"
                     )}
                   >
                     {selected ? "+ " : ""}
@@ -440,7 +440,7 @@ export function KnowledgePartnerMatcher() {
 
           {/* Collaboration Intent */}
           <div className="space-y-2.5">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#151515] font-medium block">
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#0f2331] font-medium block">
               4. Typ av samarbete
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -454,8 +454,8 @@ export function KnowledgePartnerMatcher() {
                     className={cn(
                       "px-3 py-1 rounded-full text-xs font-semibold transition-colors border cursor-pointer btn-tactile",
                       selected
-                        ? "bg-[#151515] border-[#151515] text-white"
-                        : "bg-[#ffffff] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                        ? "bg-[#0f2331] border-[#0f2331] text-white"
+                        : "bg-[#ffffff] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                     )}
                   >
                     {opt.label}
@@ -470,15 +470,15 @@ export function KnowledgePartnerMatcher() {
         <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-5 bg-[#ffffff]">
           <div className="space-y-4">
             {/* Filter Segment Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#e4e2dc]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#d7d5ca]">
               <div className="flex items-center gap-2">
-                <IconUsers size={17} className="text-[#b72c07]" />
-                <h3 className="font-sans text-base sm:text-lg font-bold text-[#151515] tracking-[-0.02em]">
+                <IconUsers size={17} className="text-[#b3381c]" />
+                <h3 className="font-sans text-base sm:text-lg font-bold text-[#0f2331] tracking-[-0.02em]">
                   Rankade partnermatchningar ({filteredPartners.length})
                 </h3>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#f5f3ef] border border-[#e4e2dc]">
+              <div className="flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#eeebe2] border border-[#d7d5ca]">
                 {[
                   { id: "all" as const, label: "Alla" },
                   { id: "mutual" as const, label: "Kunskapsutbyte" },
@@ -495,8 +495,8 @@ export function KnowledgePartnerMatcher() {
                     className={cn(
                       "px-3 py-1 rounded-full text-[11px] font-mono transition-colors cursor-pointer whitespace-nowrap",
                       matchFilter === tab.id
-                        ? "bg-[#151515] text-white font-medium"
-                        : "text-[#5b5651] hover:text-[#151515]"
+                        ? "bg-[#0f2331] text-white font-medium"
+                        : "text-[#4d5c66] hover:text-[#0f2331]"
                     )}
                   >
                     {tab.label}
@@ -507,14 +507,14 @@ export function KnowledgePartnerMatcher() {
 
             {/* Ranked Match Cards */}
             {filteredPartners.length === 0 ? (
-              <div className="rounded-[5px] border border-[#e4e2dc] bg-[#fbfaf7] p-10 text-center space-y-2">
-                <IconCompass size={28} className="mx-auto text-[#767169]" />
-                <p className="text-sm font-semibold text-[#151515]">
+              <div className="rounded-[5px] border border-[#d7d5ca] bg-[#f6f4ed] p-10 text-center space-y-2">
+                <IconCompass size={28} className="mx-auto text-[#6c7982]" />
+                <p className="text-sm font-semibold text-[#0f2331]">
                   {matchFilter === "sent"
                     ? "Du har inte skickat några matchningsförfrågningar ännu"
                     : "Inga partners matchade det aktiva filtret"}
                 </p>
-                <p className="text-xs text-[#5b5651]">
+                <p className="text-xs text-[#4d5c66]">
                   {matchFilter === "sent"
                     ? "Välj 'Alla' och klicka på Föreslå matchning hos en byggare som kompletterar dig."
                     : "Byt flik eller välj fler färdigheter i din kompass till vänster."}
@@ -528,17 +528,17 @@ export function KnowledgePartnerMatcher() {
                   );
                   const scoreTone =
                     match.score >= 78
-                      ? "bg-[#151515] text-white border-[#151515]"
+                      ? "bg-[#0f2331] text-white border-[#0f2331]"
                       : match.score >= 55
-                      ? "bg-[#dcefe2] text-[#2a7743] border-[#2a7743]/30"
-                      : "bg-[#f1efeb] text-[#5b5651] border-[#e4e2dc]";
+                      ? "bg-[#dcefe2] text-[#1f6b53] border-[#1f6b53]/30"
+                      : "bg-[#eeebe2] text-[#4d5c66] border-[#d7d5ca]";
 
                   return (
                     <motion.div
                       key={match.member.id}
                       layout
                       transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
-                      className="group rounded-[5px] bg-[#fbfaf7]/60 hover:bg-[#ffffff] border border-[#e4e2dc] hover:border-[#151515] p-4 transition-all hover:shadow-[0_18px_40px_-18px_rgba(20,8,4,0.22)]"
+                      className="group rounded-[5px] bg-[#f6f4ed]/60 hover:bg-[#ffffff] border border-[#d7d5ca] hover:border-[#0f2331] p-4 transition-all hover:shadow-[0_18px_40px_-18px_rgba(20,8,4,0.22)]"
                     >
                       {/* Top Identity & Match Score Row */}
                       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -547,11 +547,11 @@ export function KnowledgePartnerMatcher() {
                             <img
                               src={match.member.discordAvatar}
                               alt={match.member.displayName}
-                              className="h-11 w-11 rounded-[5px] object-cover border border-[#e4e2dc] bg-[#151515]"
+                              className="h-11 w-11 rounded-[5px] object-cover border border-[#d7d5ca] bg-[#0f2331]"
                             />
                             {match.member.isOpenForCollaboration && (
                               <span
-                                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#2a7743] ring-2 ring-[#ffffff]"
+                                className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#1f6b53] ring-2 ring-[#ffffff]"
                                 title="Öppen för samarbete"
                               />
                             )}
@@ -559,22 +559,22 @@ export function KnowledgePartnerMatcher() {
 
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <h4 className="font-bold text-[15px] text-[#151515] group-hover:text-[#b72c07] transition-colors">
+                              <h4 className="font-bold text-[15px] text-[#0f2331] group-hover:text-[#b3381c] transition-colors">
                                 {match.member.displayName}
                               </h4>
-                              <span className="font-mono text-[11px] text-[#767169]">
+                              <span className="font-mono text-[11px] text-[#6c7982]">
                                 @{match.member.discordUsername} · {match.member.location}
                               </span>
                               {match.member.hasVerifiedBacklink && (
                                 <span
-                                  className="inline-flex items-center gap-1 text-[10px] font-mono text-[#2a7743]"
+                                  className="inline-flex items-center gap-1 text-[10px] font-mono text-[#1f6b53]"
                                   title="Sjöduglig verifierad hamn"
                                 >
                                   <IconAnchor size={12} />
                                 </span>
                               )}
                             </div>
-                            <p className="text-[13px] text-[#5b5651] mt-0.5 line-clamp-1">
+                            <p className="text-[13px] text-[#4d5c66] mt-0.5 line-clamp-1">
                               {match.member.headline}
                             </p>
                           </div>
@@ -582,7 +582,7 @@ export function KnowledgePartnerMatcher() {
 
                         {/* Tabular Match Score Badge */}
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="hidden sm:inline font-mono text-[10.5px] text-[#767169]">
+                          <span className="hidden sm:inline font-mono text-[10.5px] text-[#6c7982]">
                             {match.matchLabel}
                           </span>
                           <span
@@ -597,9 +597,9 @@ export function KnowledgePartnerMatcher() {
                       </div>
 
                       {/* Knowledge Exchange Breakdown */}
-                      <div className="mt-3 pt-3 border-t border-[#e4e2dc] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
-                        <div className="rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] px-3 py-2">
-                          <span className="font-mono text-[10px] uppercase tracking-[0.11em] text-[#2a7743] block mb-1.5">
+                      <div className="mt-3 pt-3 border-t border-[#d7d5ca] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+                        <div className="rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] px-3 py-2">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.11em] text-[#1f6b53] block mb-1.5">
                             Du tillför partnern
                           </span>
                           <div className="flex flex-wrap gap-1">
@@ -611,7 +611,7 @@ export function KnowledgePartnerMatcher() {
                             ).map((item) => (
                               <span
                                 key={item}
-                                className="font-mono px-1.5 py-0.5 rounded-[2px] bg-[#dcefe2] text-[#2a7743]"
+                                className="font-mono px-1.5 py-0.5 rounded-[2px] bg-[#dcefe2] text-[#1f6b53]"
                               >
                                 {item}
                               </span>
@@ -619,8 +619,8 @@ export function KnowledgePartnerMatcher() {
                           </div>
                         </div>
 
-                        <div className="rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] px-3 py-2">
-                          <span className="font-mono text-[10px] uppercase tracking-[0.11em] text-[#b72c07] block mb-1.5">
+                        <div className="rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] px-3 py-2">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.11em] text-[#b3381c] block mb-1.5">
                             Partnern tillför dig
                           </span>
                           <div className="flex flex-wrap gap-1">
@@ -630,7 +630,7 @@ export function KnowledgePartnerMatcher() {
                             ).map((item) => (
                               <span
                                 key={item}
-                                className="font-mono px-1.5 py-0.5 rounded-[2px] bg-[#f6e3dc] text-[#b72c07]"
+                                className="font-mono px-1.5 py-0.5 rounded-[2px] bg-[#f7e5df] text-[#b3381c]"
                               >
                                 {item}
                               </span>
@@ -643,14 +643,14 @@ export function KnowledgePartnerMatcher() {
                       {(match.commitment || match.exchangeTopics.length > 0) && (
                         <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
                           {match.commitment && (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#151515] bg-[#f5f3ef] border border-[#e4e2dc] px-2 py-0.5 rounded-[2px]">
-                              <IconClock size={11} className="text-[#5b5651]" />
+                            <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#0f2331] bg-[#eeebe2] border border-[#d7d5ca] px-2 py-0.5 rounded-[2px]">
+                              <IconClock size={11} className="text-[#4d5c66]" />
                               <span>{match.commitment}</span>
                             </span>
                           )}
                           {match.exchangeTopics[0] && (
-                            <span className="inline-flex items-center gap-1 text-[11.5px] text-[#2b2724] bg-[#ffffff] border border-[#e4e2dc] px-2.5 py-0.5 rounded-[2px] truncate max-w-full">
-                              <IconArrowsExchange size={12} className="text-[#b72c07] shrink-0" />
+                            <span className="inline-flex items-center gap-1 text-[11.5px] text-[#23333f] bg-[#ffffff] border border-[#d7d5ca] px-2.5 py-0.5 rounded-[2px] truncate max-w-full">
+                              <IconArrowsExchange size={12} className="text-[#b3381c] shrink-0" />
                               <span className="truncate">{match.exchangeTopics[0]}</span>
                             </span>
                           )}
@@ -661,15 +661,15 @@ export function KnowledgePartnerMatcher() {
                       <div className="mt-3 pt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                           {match.member.activeVessel && (
-                            <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#151515] bg-[#f1efeb] px-2 py-0.5 rounded-[2px]">
-                              <IconShip size={11} className="text-[#5b5651]" />
+                            <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#0f2331] bg-[#eeebe2] px-2 py-0.5 rounded-[2px]">
+                              <IconShip size={11} className="text-[#4d5c66]" />
                               <span>{match.member.activeVessel.name}</span>
                             </span>
                           )}
                           {match.member.llms?.slice(0, 2).map((llm) => (
                             <span
                               key={llm}
-                              className="font-mono text-[10.5px] text-[#5b5651] bg-[#ffffff] border border-[#e4e2dc] px-2 py-0.5 rounded-[2px]"
+                              className="font-mono text-[10.5px] text-[#4d5c66] bg-[#ffffff] border border-[#d7d5ca] px-2 py-0.5 rounded-[2px]"
                             >
                               {llm}
                             </span>
@@ -680,7 +680,7 @@ export function KnowledgePartnerMatcher() {
                           <button
                             type="button"
                             onClick={() => setInspectedMember(match.member)}
-                            className="px-3.5 py-1.5 rounded-full bg-[#ffffff] hover:border-[#151515] border border-[#e4e2dc] text-xs font-semibold text-[#151515] transition-colors cursor-pointer btn-tactile"
+                            className="px-3.5 py-1.5 rounded-full bg-[#ffffff] hover:border-[#0f2331] border border-[#d7d5ca] text-xs font-semibold text-[#0f2331] transition-colors cursor-pointer btn-tactile"
                           >
                             Inspektera
                           </button>
@@ -690,8 +690,8 @@ export function KnowledgePartnerMatcher() {
                             className={cn(
                               "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer btn-tactile",
                               alreadySent
-                                ? "bg-[#dcefe2] border border-[#2a7743]/40 text-[#2a7743]"
-                                : "bg-[#151515] hover:bg-[#b72c07] text-white"
+                                ? "bg-[#dcefe2] border border-[#1f6b53]/40 text-[#1f6b53]"
+                                : "bg-[#0f2331] hover:bg-[#b3381c] text-white"
                             )}
                           >
                             {alreadySent ? (
@@ -716,23 +716,23 @@ export function KnowledgePartnerMatcher() {
           </div>
 
           {/* Bottom Strip: Top Matched Missions + Directory Link */}
-          <div className="pt-4 border-t border-[#e4e2dc] space-y-2.5">
+          <div className="pt-4 border-t border-[#d7d5ca] space-y-2.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#767169] flex items-center gap-1.5">
-                <IconBriefcase size={13} className="text-[#b72c07]" />
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#6c7982] flex items-center gap-1.5">
+                <IconBriefcase size={13} className="text-[#b3381c]" />
                 <span>Uppdrag som matchar din stack</span>
               </span>
               <div className="flex items-center gap-4">
                 <Link
                   href="/medlemmar?sort=match"
-                  className="font-mono text-[11px] text-[#5b5651] hover:text-[#151515] inline-flex items-center gap-1"
+                  className="font-mono text-[11px] text-[#4d5c66] hover:text-[#0f2331] inline-flex items-center gap-1"
                 >
                   <span>Alla {rankedPartners.length} byggare</span>
                   <IconArrowUpRight size={12} />
                 </Link>
                 <Link
                   href="/uppdrag"
-                  className="font-mono text-[11px] font-medium text-[#b72c07] hover:underline inline-flex items-center gap-1"
+                  className="font-mono text-[11px] font-medium text-[#b3381c] hover:underline inline-flex items-center gap-1"
                 >
                   <span>Marknaden</span>
                   <IconArrowUpRight size={12} />
@@ -747,17 +747,17 @@ export function KnowledgePartnerMatcher() {
                   href={`/uppdrag?q=${encodeURIComponent(
                     matchedSkills[0] || mission.requiredSkills[0] || ""
                   )}`}
-                  className="group rounded-[4px] bg-[#fbfaf7] hover:bg-[#f5f3ef] border border-[#e4e2dc] hover:border-[#151515] p-3 transition-colors flex flex-col justify-between gap-1.5"
+                  className="group rounded-[4px] bg-[#f6f4ed] hover:bg-[#eeebe2] border border-[#d7d5ca] hover:border-[#0f2331] p-3 transition-colors flex flex-col justify-between gap-1.5"
                 >
                   <div className="flex items-center justify-between gap-2 text-[10.5px] font-mono">
-                    <span className="text-[#b72c07] font-medium tabular-nums">
+                    <span className="text-[#b3381c] font-medium tabular-nums">
                       {score}% STACK-MATCH
                     </span>
-                    <span className="text-[#767169] truncate">
+                    <span className="text-[#6c7982] truncate">
                       {mission.authorName}
                     </span>
                   </div>
-                  <p className="text-[13px] font-bold text-[#151515] group-hover:text-[#b72c07] transition-colors line-clamp-1">
+                  <p className="text-[13px] font-bold text-[#0f2331] group-hover:text-[#b3381c] transition-colors line-clamp-1">
                     {mission.title}
                   </p>
                 </Link>
@@ -771,7 +771,7 @@ export function KnowledgePartnerMatcher() {
       <AnimatePresence>
         {proposalTarget && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151515]/55 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0f2331]/55 backdrop-blur-sm"
             onClick={() => setProposalTarget(null)}
           >
             <motion.div
@@ -779,25 +779,25 @@ export function KnowledgePartnerMatcher() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg rounded-[7px] bg-[#fbfaf7] border border-[#e4e2dc] p-6 sm:p-7 shadow-[0_24px_56px_-18px_rgba(20,8,4,0.35)] space-y-5 text-[#151515]"
+              className="relative w-full max-w-lg rounded-[7px] bg-[#f6f4ed] border border-[#d7d5ca] p-6 sm:p-7 shadow-[0_24px_56px_-18px_rgba(20,8,4,0.35)] space-y-5 text-[#0f2331]"
             >
               <button
                 type="button"
                 onClick={() => setProposalTarget(null)}
-                className="absolute top-5 right-5 p-1.5 rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] text-[#5b5651] hover:text-[#151515] cursor-pointer"
+                className="absolute top-5 right-5 p-1.5 rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] text-[#4d5c66] hover:text-[#0f2331] cursor-pointer"
                 aria-label="Stäng"
               >
                 <IconX size={16} />
               </button>
 
               <div className="space-y-1">
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#b72c07]">
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#b3381c]">
                   Kunskaps- &amp; Partnermatchning · {proposalTarget.score}%
                 </span>
-                <h3 className="font-sans text-xl font-bold text-[#151515]">
+                <h3 className="font-sans text-xl font-bold text-[#0f2331]">
                   Föreslå samarbete med {proposalTarget.member.displayName}
                 </h3>
-                <p className="text-xs text-[#5b5651]">
+                <p className="text-xs text-[#4d5c66]">
                   {proposalTarget.swapSummary}
                 </p>
               </div>
@@ -817,8 +817,8 @@ export function KnowledgePartnerMatcher() {
                     className={cn(
                       "px-3 py-2 rounded-[4px] text-xs font-semibold border text-left transition-colors cursor-pointer",
                       proposalMode === m.id
-                        ? "bg-[#151515] border-[#151515] text-white"
-                        : "bg-[#ffffff] border-[#e4e2dc] text-[#5b5651] hover:border-[#151515] hover:text-[#151515]"
+                        ? "bg-[#0f2331] border-[#0f2331] text-white"
+                        : "bg-[#ffffff] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
                     )}
                   >
                     {m.label}
@@ -827,7 +827,7 @@ export function KnowledgePartnerMatcher() {
               </div>
 
               {/* Direct Discord Contact Strip */}
-              <div className="p-3.5 rounded-[5px] bg-[#151515] text-white flex items-center justify-between gap-3">
+              <div className="p-3.5 rounded-[5px] bg-[#0f2331] text-white flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <IconBrandDiscord size={20} className="text-[#5865F2] shrink-0" />
                   <div>
@@ -851,14 +851,14 @@ export function KnowledgePartnerMatcher() {
 
               <form onSubmit={handleProposalSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#151515] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#0f2331] mb-1.5">
                     Förslag på introduktion (kan kopieras till Discord):
                   </label>
                   <textarea
                     rows={4}
                     value={proposalNote}
                     onChange={(e) => setProposalNote(e.target.value)}
-                    className="w-full rounded-[4px] bg-[#ffffff] border border-[#e4e2dc] p-3 text-xs text-[#151515] placeholder-[#767169] focus:outline-none focus:border-[#151515] leading-relaxed"
+                    className="w-full rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] p-3 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331] leading-relaxed"
                   />
                 </div>
 
@@ -869,14 +869,14 @@ export function KnowledgePartnerMatcher() {
                       navigator.clipboard.writeText(proposalNote);
                       toast.success("Introduktionsmeddelandet kopierat!");
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#ffffff] border border-[#e4e2dc] hover:border-[#151515] text-xs font-semibold text-[#151515] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#ffffff] border border-[#d7d5ca] hover:border-[#0f2331] text-xs font-semibold text-[#0f2331] cursor-pointer"
                   >
                     <IconCopy size={13} />
                     <span>Kopiera text</span>
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#151515] hover:bg-[#b72c07] text-white font-bold text-xs cursor-pointer btn-tactile"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white font-bold text-xs cursor-pointer btn-tactile"
                   >
                     <IconSend size={13} />
                     <span>Skicka förfrågan</span>

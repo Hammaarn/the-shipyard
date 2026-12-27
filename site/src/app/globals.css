@@ -49,7 +49,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   caret-color: var(--accent);
   scrollbar-width: thin;
-  scrollbar-color: #cfcac2 var(--bg);
+  scrollbar-color: #c4c1b5 var(--bg);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -113,45 +113,48 @@ code, pre, kbd {
   }
 }
 
-/* OpenSverige Sonoma Dark Window (.loop) */
+/* Baltic Midnight Navy Chart Folio & Nautical Instrument Frame */
+.sk-chart-panel,
 .os-window {
   position: relative;
-  border-radius: 11px;
-  background: #151515;
+  border-radius: 7px;
+  background: #0f2331;
   overflow: hidden;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 0 0 1px rgba(0, 0, 0, 0.5),
-    0 2px 4px rgba(0, 0, 0, 0.15),
-    0 14px 30px -10px rgba(0, 0, 0, 0.3),
-    0 44px 88px -28px rgba(0, 0, 0, 0.52);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 0 1px rgba(15, 35, 49, 0.72),
+    0 4px 10px rgba(15, 35, 49, 0.16),
+    0 24px 52px -22px rgba(15, 35, 49, 0.42);
 }
 
+.sk-chart-panel::after,
 .os-window::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 42%);
+  background: radial-gradient(circle at 80% 10%, rgba(179, 56, 28, 0.11), transparent 48%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 45%);
 }
 
+.sk-chart-panel > *,
 .os-window > * {
   position: relative;
   z-index: 1;
 }
 
+.sk-chart-bar,
 .os-wbar {
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  height: 38px;
+  min-height: 38px;
   padding: 0 14px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 52%),
-    linear-gradient(180deg, #343437, #272728);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.62);
+  background: linear-gradient(180deg, #163042, #102534);
+  border-bottom: 1px solid #213c4f;
 }
 
 .os-dot {
@@ -708,21 +711,21 @@ code, pre, kbd {
   transform: scale(0.98);
 }
 
-/* Warm Paper Hairline Card */
+/* Warm Sea-Salt Paper Hairline Card */
 .card-glass-nautical {
   background: #ffffff;
-  border: 1px solid #e4e2dc;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  border: 1px solid #d7d5ca;
+  box-shadow: 0 1px 2px rgba(15, 35, 49, 0.04);
 }
 
-/* Technical Nautical Blueprint Drafting Grid (used inside Blueprint Showcase) */
+/* Technical Baltic Admiralty Blueprint Grid (used inside Blueprint Showcase) */
 .blueprint-canvas {
-  background-color: #151515;
+  background-color: #0b1b26;
   background-image: 
-    linear-gradient(rgba(228, 226, 220, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(228, 226, 220, 0.08) 1px, transparent 1px),
-    linear-gradient(rgba(228, 226, 220, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(228, 226, 220, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(215, 213, 202, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(215, 213, 202, 0.09) 1px, transparent 1px),
+    linear-gradient(rgba(215, 213, 202, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(215, 213, 202, 0.03) 1px, transparent 1px);
   background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
   background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
 }

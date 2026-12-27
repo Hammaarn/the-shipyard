@@ -193,43 +193,43 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#151515]/55 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#0f2331]/55 backdrop-blur-sm">
           <motion.div
             initial={{ opacity: 0, scale: 0.97, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -8 }}
             transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
-            className="w-full max-w-2xl rounded-[7px] border border-[#e4e2dc] bg-[#ffffff] shadow-[0_24px_56px_-18px_rgba(20,8,4,0.35)] overflow-hidden flex flex-col max-h-[80vh]"
+            className="w-full max-w-2xl rounded-[7px] border border-[#d7d5ca] bg-[#ffffff] shadow-[0_24px_56px_-18px_rgba(15,35,49,0.38)] overflow-hidden flex flex-col max-h-[80vh]"
             onKeyDown={handleKeyDownList}
           >
             {/* Input Bar */}
-            <div className="relative flex items-center px-4 py-3.5 border-b border-[#e4e2dc] bg-[#fbfaf7]">
-              <Search className="h-4 w-4 text-[#b72c07] mr-3 shrink-0" />
+            <div className="relative flex items-center px-4 py-3.5 border-b border-[#d7d5ca] bg-[#f6f4ed]">
+              <Search className="h-4 w-4 text-[#b3381c] mr-3 shrink-0" />
               <input
                 type="text"
                 autoFocus
                 value={query}
                 onChange={(e) => handleQueryChange(e.target.value)}
-                placeholder="Sök byggare, tekniker, skepp eller snabbåtgärder..."
-                className="w-full bg-transparent text-sm sm:text-base text-[#151515] placeholder-[#767169] focus:outline-none"
+                placeholder="Sök skärgårdshamn, byggare, teknik eller skepp..."
+                className="w-full bg-transparent text-sm sm:text-base text-[#0f2331] placeholder-[#6c7982] focus:outline-none"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => handleQueryChange("")}
-                  className="p-1 rounded text-[#767169] hover:text-[#151515] cursor-pointer"
+                  className="p-1 rounded text-[#6c7982] hover:text-[#0f2331] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               ) : (
-                <kbd className="hidden sm:inline-block rounded-[3px] bg-[#f1efeb] border border-[#e4e2dc] px-1.5 py-0.5 text-[10px] font-mono text-[#5b5651]">
+                <kbd className="hidden sm:inline-block rounded-[3px] bg-[#eeebe2] border border-[#d7d5ca] px-1.5 py-0.5 text-[10px] font-mono text-[#4d5c66]">
                   ESC
                 </kbd>
               )}
             </div>
 
             {/* Results List */}
-            <div className="overflow-y-auto p-2 divide-y divide-[#e4e2dc]/60">
+            <div className="overflow-y-auto p-2 divide-y divide-[#d7d5ca]/60">
               {items.length > 0 ? (
                 items.map((item, idx) => {
                   const isSelected = idx === selectedIndex;
@@ -242,26 +242,26 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                       onMouseEnter={() => setSelectedIndex(idx)}
                       className={`w-full text-left flex items-center justify-between p-3 rounded-[4px] transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-[#f5f3ef] text-[#151515]"
-                          : "text-[#2b2724] hover:bg-[#fbfaf7]"
+                          ? "bg-[#eeebe2] text-[#0f2331]"
+                          : "text-[#23333f] hover:bg-[#f6f4ed]"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
                           className={`h-8 w-8 rounded-[4px] flex items-center justify-center shrink-0 border ${
                             isSelected
-                              ? "bg-[#151515] border-[#151515] text-white"
-                              : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651]"
+                              ? "bg-[#0f2331] border-[#0f2331] text-white"
+                              : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66]"
                           }`}
                         >
                           <Icon className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-semibold truncate text-[#151515]">
+                          <p className="text-xs sm:text-sm font-semibold truncate text-[#0f2331]">
                             {item.title}
                           </p>
                           {item.subtitle && (
-                            <p className="text-[12px] text-[#5b5651] truncate">
+                            <p className="text-[12px] text-[#4d5c66] truncate">
                               {item.subtitle}
                             </p>
                           )}
@@ -269,37 +269,37 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                       </div>
 
                       <div className="flex items-center gap-2 pl-2 shrink-0">
-                        <span className="text-[10px] uppercase font-mono tracking-[0.11em] text-[#767169] hidden sm:inline">
+                        <span className="text-[10px] uppercase font-mono tracking-[0.11em] text-[#6c7982] hidden sm:inline">
                           {item.category}
                         </span>
                         {isSelected && (
-                          <CornerDownLeft className="h-3.5 w-3.5 text-[#b72c07]" />
+                          <CornerDownLeft className="h-3.5 w-3.5 text-[#b3381c]" />
                         )}
                       </div>
                     </button>
                   );
                 })
               ) : (
-                <div className="py-10 text-center text-xs text-[#5b5651]">
+                <div className="py-10 text-center text-xs text-[#4d5c66]">
                   Inga resultat matchade &quot;{query}&quot;. Testa att söka på &quot;rust&quot;, &quot;next.js&quot; eller &quot;astrid&quot;.
                 </div>
               )}
             </div>
 
             {/* Footer Hints */}
-            <div className="px-4 py-2.5 border-t border-[#e4e2dc] bg-[#fbfaf7] flex items-center justify-between text-[11px] text-[#767169] font-mono">
+            <div className="px-4 py-2.5 border-t border-[#d7d5ca] bg-[#f6f4ed] flex items-center justify-between text-[11px] text-[#6c7982] font-mono">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
-                  <kbd className="rounded bg-white px-1 py-0.5 text-[9px] border border-[#e4e2dc]">↑</kbd>
-                  <kbd className="rounded bg-white px-1 py-0.5 text-[9px] border border-[#e4e2dc]">↓</kbd>
+                  <kbd className="rounded bg-white px-1 py-0.5 text-[9px] border border-[#d7d5ca]">↑</kbd>
+                  <kbd className="rounded bg-white px-1 py-0.5 text-[9px] border border-[#d7d5ca]">↓</kbd>
                   <span>Navigera</span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="rounded bg-white px-1 py-0.5 text-[9px] border border-[#e4e2dc]">↵</kbd>
+                  <kbd className="rounded bg-white px-1 py-0.5 text-[9px] border border-[#d7d5ca]">↵</kbd>
                   <span>Välj</span>
                 </span>
               </div>
-              <span>the shipyard • kommandopanel</span>
+              <span>skeppsvarvet • farled &amp; sök</span>
             </div>
           </motion.div>
         </div>
