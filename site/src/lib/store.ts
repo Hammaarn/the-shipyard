@@ -9,6 +9,7 @@ import {
   Vessel,
   MissionListing,
   ShippedVessel,
+  VesselType,
   MatchConnection,
 } from "@/types/member";
 import {
@@ -44,9 +45,12 @@ interface ShipyardCommunityStore {
   hackathons: Hackathon[];
   teams: HackathonTeam[];
 
-  // Discord Role Sync Queue/Log
+  // Role Sync & Server Sync Status
   roleSyncLogs: RoleSyncLog[];
   isRoleSyncing: boolean;
+  serverSynced: boolean;
+  oauthConfigured: boolean;
+  syncFromServer: () => Promise<void>;
 
   // Member Actions
   getCurrentMember: () => MemberProfile | undefined;
@@ -75,6 +79,14 @@ interface ShipyardCommunityStore {
   // Vessel Actions
   updateVessel: (memberId: string, vessel: Partial<Vessel>) => void;
   launchVessel: (memberId: string) => void;
+  launchCustomShip: (ship: {
+    name: string;
+    type: VesselType;
+    description: string;
+    stack: string[];
+    llmsUsed: string[];
+    harbor: string;
+  }) => ShippedVessel;
 
   // Mission Actions (Samarbetsbörs)
   createMission: (mission: Omit<MissionListing, "id" | "createdAt" | "applicantsCount" | "status">) => void;
@@ -86,6 +98,19 @@ interface ShipyardCommunityStore {
 
   // Backlink Verification
   verifyBacklink: (memberId: string, url: string) => Promise<{ success: boolean; message: string }>;
+}
+
+let pendingSyncPromise: Promise<void> | null = null;
+
+function pushCommunityMutation(payload: Record<string, unknown>) {
+  if (typeof window === "undefined") return;
+  void fetch("/api/community", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  }).catch(() => {
+    // Non-blocking background sync fallback
+  });
 }
 
 export const useCommunityStore = create<ShipyardCommunityStore>()(
@@ -113,6 +138,86 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
         },
       ],
       isRoleSyncing: false,
+      serverSynced: false,
+      oauthConfigured: false,
+
+      syncFromServer: async () => {
+        if (typeof window === "undefined") return;
+        if (pendingSyncPromise) return pendingSyncPromise;
+        pendingSyncPromise = (async () => {
+          try {
+            const [commRes, sessRes] = await Promise.all([
+              fetch("/api/community", { cache: "no-store" }),
+              fetch("/api/auth/discord/session", { cache: "no-store" }),
+            ]);
+
+            let nextMembers = get().members;
+            let nextMissions = get().missions;
+            let nextVessels = get().shippedVessels;
+            let nextConnections = get().matchConnections;
+            let nextCurrentId = get().currentMemberId;
+            let oauthConfigured = get().oauthConfigured;
+
+            if (commRes.ok) {
+              const data = (await commRes.json()) as {
+                members?: MemberProfile[];
+                missions?: MissionListing[];
+                shippedVessels?: ShippedVessel[];
+                matchConnections?: MatchConnection[];
+              };
+              if (Array.isArray(data.members) && data.members.length > 0) {
+                const serverIds = new Set(data.members.map((m) => m.id));
+                const localExtras = nextMembers.filter((m) => !serverIds.has(m.id));
+                nextMembers = [...localExtras, ...data.members];
+              }
+              if (Array.isArray(data.missions) && data.missions.length > 0) {
+                const sIds = new Set(data.missions.map((m) => m.id));
+                const lExtras = nextMissions.filter((m) => !sIds.has(m.id));
+                nextMissions = [...lExtras, ...data.missions];
+              }
+              if (Array.isArray(data.shippedVessels) && data.shippedVessels.length > 0) {
+                const vIds = new Set(data.shippedVessels.map((v) => v.id));
+                const lVessels = nextVessels.filter((v) => !vIds.has(v.id));
+                nextVessels = [...lVessels, ...data.shippedVessels];
+              }
+              if (Array.isArray(data.matchConnections) && data.matchConnections.length > 0) {
+                const cIds = new Set(data.matchConnections.map((c) => c.id));
+                const lConns = nextConnections.filter((c) => !cIds.has(c.id));
+                nextConnections = [...lConns, ...data.matchConnections];
+              }
+            }
+
+            if (sessRes.ok) {
+              const sess = (await sessRes.json()) as {
+                authenticated?: boolean;
+                oauthConfigured?: boolean;
+                member?: MemberProfile | null;
+              };
+              oauthConfigured = Boolean(sess.oauthConfigured);
+              if (sess.authenticated && sess.member) {
+                const exists = nextMembers.some((m) => m.id === sess.member!.id);
+                if (!exists) {
+                  nextMembers = [sess.member, ...nextMembers];
+                }
+                nextCurrentId = sess.member.id;
+              }
+            }
+
+            set({
+              members: nextMembers,
+              missions: nextMissions,
+              shippedVessels: nextVessels,
+              matchConnections: nextConnections,
+              currentMemberId: nextCurrentId,
+              oauthConfigured,
+              serverSynced: true,
+            });
+          } catch {
+            // Retain local hydrated state seamlessly when offline
+          }
+        })();
+        return pendingSyncPromise;
+      },
 
       getCurrentMember: () => {
         const { members, currentMemberId } = get();
@@ -130,15 +235,20 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
       },
 
       updateMemberProfile: (id: string, updates: Partial<MemberProfile>) => {
+        let updatedTarget: MemberProfile | undefined;
         set((state) => {
           const updatedMembers = state.members.map((m) => {
             if (m.id === id) {
-              return { ...m, ...updates, updatedAt: new Date().toISOString() };
+              updatedTarget = { ...m, ...updates, updatedAt: new Date().toISOString() };
+              return updatedTarget;
             }
             return m;
           });
           return { members: updatedMembers };
         });
+        if (updatedTarget) {
+          pushCommunityMutation({ action: "upsert_member", member: updatedTarget });
+        }
       },
 
       upsertBuilderProfile: (input) => {
@@ -228,6 +338,7 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
             : [updatedProfile, ...state.members],
         }));
 
+        pushCommunityMutation({ action: "upsert_member", member: updatedProfile });
         return updatedProfile;
       },
 
@@ -237,12 +348,15 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
 
         const newStatus = !member.isOpenForCollaboration;
         const now = new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+        const nextMember = {
+          ...member,
+          isOpenForCollaboration: newStatus,
+          updatedAt: new Date().toISOString(),
+        };
 
         set((state) => ({
           isRoleSyncing: true,
-          members: state.members.map((m) =>
-            m.id === id ? { ...m, isOpenForCollaboration: newStatus, updatedAt: new Date().toISOString() } : m
-          ),
+          members: state.members.map((m) => (m.id === id ? nextMember : m)),
           roleSyncLogs: [
             {
               timestamp: now,
@@ -253,6 +367,8 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
             ...state.roleSyncLogs,
           ],
         }));
+
+        pushCommunityMutation({ action: "upsert_member", member: nextMember });
 
         setTimeout(() => {
           set({ isRoleSyncing: false });
@@ -277,6 +393,8 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
               ]
             : state.roleSyncLogs,
         }));
+
+        pushCommunityMutation({ action: "delete_member", memberId: id });
       },
 
       exportMemberDataJson: (id: string) => {
@@ -305,9 +423,11 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
         set((state) => ({
           matchConnections: [newConnection, ...(state.matchConnections ?? [])],
         }));
+        pushCommunityMutation({ action: "send_match", proposal: newConnection });
       },
 
       updateVessel: (memberId: string, vesselUpdates: Partial<Vessel>) => {
+        let updatedOwner: MemberProfile | undefined;
         set((state) => ({
           members: state.members.map((m) => {
             if (m.id === memberId) {
@@ -319,18 +439,23 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
                 description: "",
                 crewCount: 1,
               };
-              return {
+              updatedOwner = {
                 ...m,
                 activeVessel: { ...currentVessel, ...vesselUpdates },
                 updatedAt: new Date().toISOString(),
               };
+              return updatedOwner;
             }
             return m;
           }),
         }));
+        if (updatedOwner) {
+          pushCommunityMutation({ action: "upsert_member", member: updatedOwner });
+        }
       },
 
       launchVessel: (memberId: string) => {
+        let launchedShip: ShippedVessel | null = null;
         set((state) => {
           let newlyShippedVessel: ShippedVessel | null = null;
           const updatedMembers = state.members.map((m) => {
@@ -353,6 +478,7 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
                 speedSeconds: 45,
                 verticalPercent: 40,
               };
+              launchedShip = newlyShippedVessel;
               return { ...m, activeVessel: updatedVessel };
             }
             return m;
@@ -365,6 +491,39 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
               : state.shippedVessels,
           };
         });
+        if (launchedShip) {
+          pushCommunityMutation({
+            action: "launch_ship",
+            vessel: launchedShip,
+            ownerMemberId: memberId,
+          });
+        }
+      },
+
+      launchCustomShip: (ship) => {
+        const current = get().getCurrentMember();
+        const vessel: ShippedVessel = {
+          id: `ves-${Date.now()}`,
+          name: ship.name.trim(),
+          type: ship.type,
+          description: `${ship.description.trim()} · Hemmahamn: ${ship.harbor}`,
+          stack: ship.stack,
+          llmsUsed: ship.llmsUsed,
+          authorName: current?.displayName || "Skeppare",
+          shippedAgo: "Just nu",
+          direction: get().shippedVessels.length % 2 === 0 ? "left-to-right" : "right-to-left",
+          speedSeconds: 44,
+          verticalPercent: 42,
+        };
+        set((state) => ({
+          shippedVessels: [vessel, ...state.shippedVessels],
+        }));
+        pushCommunityMutation({
+          action: "launch_ship",
+          vessel,
+          ownerMemberId: current?.id,
+        });
+        return vessel;
       },
 
       createMission: (missionData) => {
@@ -378,6 +537,7 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
         set((state) => ({
           missions: [newMission, ...state.missions],
         }));
+        pushCommunityMutation({ action: "create_mission", mission: newMission });
       },
 
       applyToMission: (missionId: string, _applicantName: string) => {
@@ -386,6 +546,7 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
             m.id === missionId ? { ...m, applicantsCount: m.applicantsCount + 1 } : m
           ),
         }));
+        pushCommunityMutation({ action: "apply_mission", missionId });
       },
 
       createTeam: (teamData) => {

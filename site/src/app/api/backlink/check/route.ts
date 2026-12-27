@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSiteHostname } from "@/lib/site-url";
 
 export async function POST(req: NextRequest) {
   try {
@@ -36,6 +37,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const siteHost = getSiteHostname();
+
     // Fetch page with timeout
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 3500);
@@ -43,7 +46,7 @@ export async function POST(req: NextRequest) {
     const res = await fetch(url, {
       signal: controller.signal,
       headers: {
-        "User-Agent": "OpenSverige-Bot/2.0 (+https://opensverige.se)",
+        "User-Agent": `Skeppsvarvet-Crawler/2.1 (+https://${siteHost})`,
         Accept: "text/html,application/xhtml+xml",
       },
     });
@@ -58,25 +61,28 @@ export async function POST(req: NextRequest) {
     }
 
     // Read max 1MB
-    const html = (await res.text()).slice(0, 1024 * 1024);
+    const html = (await res.text()).slice(0, 1024 * 1024).toLowerCase();
 
     const hasBacklink =
-      html.includes("opensverige.se") ||
+      (siteHost && siteHost !== "localhost" && html.includes(siteHost)) ||
+      html.includes("skeppsvarvet") ||
+      html.includes("the-shipyard") ||
       html.includes("theshipyard") ||
-      html.includes("github.com/opensverige");
+      html.includes("github.com/hammaarn/the-shipyard") ||
+      html.includes("opensverige.se");
 
     if (hasBacklink) {
       return NextResponse.json({
         verified: true,
-        message: "Sjöduglig! Vi hittade en länk till OpenSverige på din webbplats.",
-      });
-    } else {
-      return NextResponse.json({
-        verified: false,
-        message:
-          "Sidan kunde läsas, men vi hittade ingen länk till 'opensverige.se'. Lägg till en länk och prova igen!",
+        message: "Sjöduglig! Vi hittade en giltig länk tillbaka till Skeppsvarvet på din webbplats.",
       });
     }
+
+    return NextResponse.json({
+      verified: false,
+      message:
+        `Sidan kunde läsas, men vi hittade ingen länk till '${siteHost !== "localhost" ? siteHost : "github.com/Hammaarn/the-shipyard"}'. Lägg till Sjöduglig-badgen och prova igen!`,
+    });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Nätverksfel vid kontroll av URL";
     return NextResponse.json({ verified: false, error: message }, { status: 500 });

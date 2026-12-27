@@ -53,6 +53,8 @@ export type OceanParams = typeof DEFAULT_PARAMS;
 type Destroyable = { destroy(): void };
 type Size = readonly [number, number];
 
+export type OceanWeatherPreset = "calm" | "golden" | "fresh";
+
 export interface ProjectedShipAnchor {
   id: string;
   mastX: number;
@@ -60,6 +62,13 @@ export interface ProjectedShipAnchor {
   hullX: number;
   hullY: number;
   isForeground: boolean;
+  visible: boolean;
+}
+
+export interface ProjectedLandmarkAnchor {
+  id: string;
+  x: number;
+  y: number;
   visible: boolean;
 }
 
@@ -89,9 +98,9 @@ const DEG = Math.PI / 180;
 const CLEAR = [0.015, 0.02, 0.04, 1] as const;
 
 const LTR_LANES = [
-  { z: 28, halfSpanX: 64, phase: 0.20 },
-  { z: -6, halfSpanX: 46, phase: 0.48 },
-  { z: -42, halfSpanX: 82, phase: 0.80 },
+  { z: 28, halfSpanX: 52, phase: 0.22 },
+  { z: -6, halfSpanX: 44, phase: 0.54 },
+  { z: -42, halfSpanX: 46, phase: 0.84 },
 ] as const;
 
 const RTL_LANES = [
@@ -434,16 +443,17 @@ export function buildOcean(gpu: Gpu, size: Size) {
       let rtlCount = 0;
       shipEntities = vessels.slice(0, 8).map((vessel) => {
         const dirRight = vessel.direction !== "right-to-left";
-        const lane = dirRight
-          ? LTR_LANES[ltrCount++ % LTR_LANES.length]
-          : RTL_LANES[rtlCount++ % RTL_LANES.length];
+        const idx = dirRight ? ltrCount++ : rtlCount++;
+        const laneArr = dirRight ? LTR_LANES : RTL_LANES;
+        const lane = laneArr[idx % laneArr.length];
+        const stagger = Math.floor(idx / laneArr.length) * 0.21;
         const laneZ = lane.z;
         const halfSpanX = lane.halfSpanX;
         const heading = dirRight ? -0.14 : Math.PI + 0.14;
         const scale = CLASS_SCALE[vessel.type] ?? 7.4;
         const draftOffset = -0.11;
         const hullAccent = CLASS_ACCENT[vessel.type] ?? [0.2, 0.8, 0.6];
-        const phaseOffset = lane.phase;
+        const phaseOffset = (lane.phase + stagger) % 1;
         const geomSet = meshSets[vessel.type] ?? meshSets.schooner;
 
         const initState = {
@@ -461,7 +471,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
           cull: "back",
           label: `ship-solid-${vessel.id}`,
           set: {
-            u: shipUniform(identity, [0, 0, 0], initState, 0),
+            u: shipUniform(identity, [0, 0, 0], initState, 0, sunDir(), 0),
             disp: displacementTarget,
             dispSamp: displacementSampler,
           },
@@ -473,7 +483,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
           cull: "none",
           label: `ship-sails-${vessel.id}`,
           set: {
-            u: shipUniform(identity, [0, 0, 0], initState, 0),
+            u: shipUniform(identity, [0, 0, 0], initState, 0, sunDir(), 0),
             disp: displacementTarget,
             dispSamp: displacementSampler,
           },
@@ -540,6 +550,40 @@ export function buildOcean(gpu: Gpu, size: Size) {
       clear: CLEAR,
       setShips,
       rebuildSpectrum() {
+        const nextH0 = own(storage(gpu, VEC4_BYTES, "read-write"));
+        try {
+          const nextPass = compute(gpu, spectrumInitWgsl, {
+            set: { h0: nextH0, sim: simUniform(0) },
+          });
+          nextPass.dispatch(N / 8, N / 8);
+          updatePass.set({ h0: nextH0 });
+        } catch (error) {
+          rethrow(error, () => release(nextH0));
+        }
+        const previous = h0;
+        h0 = nextH0;
+        release(previous);
+      },
+      setConditionsPreset(preset: OceanWeatherPreset) {
+        if (preset === "calm") {
+          params.windSpeed = 14;
+          params.amplitude = 2.6;
+          params.heightScale = 20;
+          params.choppyScale = 8;
+          params.foamScale = 0.62;
+          params.sunElevation = 9.5;
+          params.timeScale = 0.62;
+        } else if (preset === "fresh") {
+          params.windSpeed = 29;
+          params.amplitude = 4.6;
+          params.heightScale = 40;
+          params.choppyScale = 16;
+          params.foamScale = 0.44;
+          params.sunElevation = 5.5;
+          params.timeScale = 1.08;
+        } else {
+          Object.assign(params, DEFAULT_PARAMS);
+        }
         const nextH0 = own(storage(gpu, VEC4_BYTES, "read-write"));
         try {
           const nextPass = compute(gpu, spectrumInitWgsl, {
@@ -635,6 +679,37 @@ export function buildOcean(gpu: Gpu, size: Size) {
               mastProj.x <= width - 48 &&
               mastProj.y >= 20 &&
               mastProj.y <= height - 20,
+          };
+        });
+      },
+      projectLandmarkAnchors(
+        viewProj: Float32Array,
+        width: number,
+        height: number
+      ): ProjectedLandmarkAnchor[] {
+        return ARCHIPELAGO_PLACEMENTS.filter(
+          (p) =>
+            p.id === "island-smogen-cove" ||
+            p.id === "island-landsort-fyr" ||
+            p.id === "moored-fiskesnipa"
+        ).map((p) => {
+          const targetY =
+            p.id === "island-landsort-fyr"
+              ? 30
+              : p.id === "island-smogen-cove"
+              ? 22
+              : 8;
+          const proj = projectPoint(viewProj, p.worldX, targetY, p.worldZ, width, height);
+          return {
+            id: p.id,
+            x: proj.x,
+            y: proj.y,
+            visible:
+              proj.visible &&
+              proj.x >= 36 &&
+              proj.x <= width - 36 &&
+              proj.y >= 20 &&
+              proj.y <= height - 20,
           };
         });
       },

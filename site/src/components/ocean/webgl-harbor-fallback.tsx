@@ -5,12 +5,19 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { ShipModel } from "@/components/ui/ship-model";
 import type { ShippedVessel } from "@/types/member";
-import type { ProjectedShipAnchor } from "./fft-ocean-scene";
+import type {
+  OceanWeatherPreset,
+  ProjectedLandmarkAnchor,
+  ProjectedShipAnchor,
+} from "./fft-ocean-scene";
 
 interface WebglHarborFallbackProps {
   vessels: readonly ShippedVessel[];
+  weatherPreset?: OceanWeatherPreset;
   onAnchorsUpdate?: (anchors: ProjectedShipAnchor[]) => void;
+  onLandmarksUpdate?: (landmarks: ProjectedLandmarkAnchor[]) => void;
   onSelectVessel?: (vessel: ShippedVessel) => void;
+  onSelectHarborIsland?: (islandId: string) => void;
 }
 
 const LANE_Z = [-8, -18, -28, -38] as const;
@@ -68,7 +75,7 @@ const oceanFrag = /* glsl */ `
   }
 `;
 
-function NocturnalOceanSurface() {
+function NocturnalOceanSurface({ weatherPreset = "golden" }: { weatherPreset?: OceanWeatherPreset }) {
   const matRef = useRef<THREE.ShaderMaterial | null>(null);
   const uniforms = useMemo(
     () => ({
@@ -87,7 +94,8 @@ function NocturnalOceanSurface() {
 
   useFrame(({ clock }) => {
     if (matRef.current) {
-      matRef.current.uniforms.uTime.value = clock.getElapsedTime();
+      const speed = weatherPreset === "fresh" ? 1.45 : weatherPreset === "calm" ? 0.6 : 1.0;
+      matRef.current.uniforms.uTime.value = clock.getElapsedTime() * speed;
     }
   });
 
@@ -107,10 +115,12 @@ function NocturnalOceanSurface() {
 function SailingWebglFleet({
   vessels,
   onAnchorsUpdate,
+  onLandmarksUpdate,
   onSelectVessel,
 }: {
   vessels: readonly ShippedVessel[];
   onAnchorsUpdate?: (anchors: ProjectedShipAnchor[]) => void;
+  onLandmarksUpdate?: (landmarks: ProjectedLandmarkAnchor[]) => void;
   onSelectVessel?: (vessel: ShippedVessel) => void;
 }) {
   const { camera, size } = useThree();
@@ -168,6 +178,24 @@ function SailingWebglFleet({
     });
 
     onAnchorsUpdate?.(anchors);
+
+    const islandSpecs: Array<{ id: string; pos: [number, number, number] }> = [
+      { id: "island-smogen-cove", pos: [-16, 2.8, -22] },
+      { id: "island-landsort-fyr", pos: [18.5, 4.1, -28] },
+    ];
+    onLandmarksUpdate?.(
+      islandSpecs.map((isl) => {
+        tmpVec.set(isl.pos[0], isl.pos[1], isl.pos[2]).project(camera);
+        const x = (tmpVec.x * 0.5 + 0.5) * size.width;
+        const y = (0.5 - tmpVec.y * 0.5) * size.height;
+        return {
+          id: isl.id,
+          x,
+          y,
+          visible: tmpVec.z < 1 && x >= 24 && x <= size.width - 24 && y >= 20 && y <= size.height - 20,
+        };
+      })
+    );
   });
 
   return (
@@ -198,11 +226,18 @@ function SailingWebglFleet({
   );
 }
 
-function ArchipelagoIslands() {
+function ArchipelagoIslands({ onSelectHarborIsland }: { onSelectHarborIsland?: (id: string) => void }) {
   return (
     <group>
       {/* West Granite Cove Island with Two Falu-Red Sjöbodar + Timber Pier */}
-      <group position={[-17, -0.35, -24]} rotation={[0, 0.35, 0]}>
+      <group
+        position={[-17, -0.35, -24]}
+        rotation={[0, 0.35, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelectHarborIsland?.("island-smogen-cove");
+        }}
+      >
         <mesh scale={[4.8, 1.45, 3.6]}>
           <sphereGeometry args={[1, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
           <meshStandardMaterial color="#756b65" roughness={0.9} flatShading />
@@ -230,7 +265,14 @@ function ArchipelagoIslands() {
       </group>
 
       {/* East Granite Skerry with White Swedish Coastal Lighthouse ("Fyr") */}
-      <group position={[18.5, -0.35, -28]} rotation={[0, -0.3, 0]}>
+      <group
+        position={[18.5, -0.35, -28]}
+        rotation={[0, -0.3, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelectHarborIsland?.("island-landsort-fyr");
+        }}
+      >
         <mesh scale={[4.0, 1.15, 3.2]}>
           <sphereGeometry args={[1, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
           <meshStandardMaterial color="#6d645e" roughness={0.9} flatShading />
@@ -258,8 +300,11 @@ function ArchipelagoIslands() {
 
 export function WebglHarborFallback({
   vessels,
+  weatherPreset = "golden",
   onAnchorsUpdate,
+  onLandmarksUpdate,
   onSelectVessel,
+  onSelectHarborIsland,
 }: WebglHarborFallbackProps) {
   return (
     <div className="relative h-full w-full bg-gradient-to-b from-[#172838] via-[#1c2b3a] to-[#0f2331]">
@@ -273,11 +318,12 @@ export function WebglHarborFallback({
         <directionalLight position={[-25, 8, -30]} intensity={2.6} color="#ffaa66" />
         <directionalLight position={[12, 10, 14]} intensity={0.75} color="#7dd3fc" />
 
-        <NocturnalOceanSurface />
-        <ArchipelagoIslands />
+        <NocturnalOceanSurface weatherPreset={weatherPreset} />
+        <ArchipelagoIslands onSelectHarborIsland={onSelectHarborIsland} />
         <SailingWebglFleet
           vessels={vessels}
           onAnchorsUpdate={onAnchorsUpdate}
+          onLandmarksUpdate={onLandmarksUpdate}
           onSelectVessel={onSelectVessel}
         />
       </Canvas>

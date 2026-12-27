@@ -21,6 +21,8 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
+import { useHasHydrated } from "@/lib/utils/use-has-hydrated";
+import { INITIAL_MEMBERS } from "@/lib/data/community-data";
 import { VesselBlueprint } from "@/components/vessel/vessel-blueprint";
 import { SeaworthySeal } from "@/components/vessel/seaworthy-seal";
 
@@ -32,12 +34,21 @@ export default function MemberProfilePage({
   const resolvedParams = use(params);
   const username = decodeURIComponent(resolvedParams.username);
 
-  const getMemberByUsername = useCommunityStore((state) => state.getMemberByUsername);
-  const currentMember = useCommunityStore((state) => state.getCurrentMember());
+  const hydrated = useHasHydrated();
+  const storeMembers = useCommunityStore((state) => state.members);
+  const storeCurrentMember = useCommunityStore((state) => state.getCurrentMember());
+
+  const members = hydrated ? storeMembers : INITIAL_MEMBERS;
+  const currentMember = hydrated ? storeCurrentMember : INITIAL_MEMBERS[0];
 
   const member = useMemo(() => {
-    return getMemberByUsername(username);
-  }, [username, getMemberByUsername]);
+    const clean = username.toLowerCase().replace("@", "");
+    return members.find(
+      (m) =>
+        m.discordUsername.toLowerCase() === clean ||
+        m.displayName.toLowerCase().replace(/\s+/g, "-") === clean
+    );
+  }, [username, members]);
 
   if (!member || member.visibility === "hidden") {
     return (
@@ -72,12 +83,12 @@ export default function MemberProfilePage({
 
       {/* Main Profile Showcase Card */}
       <div className="overflow-hidden rounded-[7px] border border-[#d7d5ca] bg-[#ffffff] shadow-[0_18px_40px_-18px_rgba(20,8,4,0.16)]">
-        {/* Dark OpenSverige Nautical Header Band */}
-        <div className="relative h-36 sm:h-44 w-full bg-[#0f2331] border-b border-[#d7d5ca] p-6 flex items-end justify-between text-white">
+        {/* Baltic Navy Nautical Header Band */}
+        <div className="relative h-36 sm:h-44 w-full bg-[#0f2331] border-b border-[#d7d5ca] p-5 sm:p-6 flex items-start justify-end gap-2 text-white">
           <div className="absolute inset-0 blueprint-canvas opacity-60 pointer-events-none" />
 
           {member.activeVessel && (
-            <div className="relative z-10 hidden sm:flex items-center gap-2 rounded-full bg-[#111010] border border-[#3d3935] px-3 py-1 text-xs text-[#f2f0ec] font-mono">
+            <div className="relative z-10 hidden sm:flex items-center gap-2 rounded-full bg-[#0b1b26] border border-[#203a4c] px-3 py-1 text-xs text-[#f6f4ed] font-mono">
               <IconShip size={14} className="text-[#b3381c]" />
               <span>
                 {member.activeVessel.status === "shipped"

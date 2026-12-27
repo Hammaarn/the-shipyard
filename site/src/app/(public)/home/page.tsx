@@ -28,7 +28,7 @@ import { HarborFlowRibbon } from "@/components/ocean/harbor-flow-ribbon";
 import { HarborStorySpine } from "@/components/ocean/harbor-story-spine";
 import { KnowledgePartnerMatcher } from "@/components/matchmaking/knowledge-partner-matcher";
 
-const QUOTE_POOL = [
+const FALLBACK_VHF_QUOTES = [
   {
     text: "Byter gärna Rust-inferens och WebGPU-shadrar mot Next.js 16 & skarpt designsystem vid bryggan.",
     channel: "VHF CH 16 · SMÖGEN",
@@ -36,14 +36,6 @@ const QUOTE_POOL = [
   {
     text: "Ensam i sjöboden snurrar man bara runt samma ritning. En lots ser grynnorna direkt.",
     channel: "VHF CH 72 · SANDHAMN",
-  },
-  {
-    text: "Sjösatt S/Y AgentForge på en helg efter att ha mönstrat på en frontend-navigatör i farleden.",
-    channel: "VHF CH 09 · MARSTRAND",
-  },
-  {
-    text: "Någon i Göteborg eller Vaxholm som vill bygga lokal röstagent i helgen? Har riggen redo.",
-    channel: "VHF CH 16 · VAXHOLM",
   },
 ];
 
@@ -132,12 +124,44 @@ export default function HomePage() {
   const [heroSearch, setHeroSearch] = useState("");
   const [quoteIdx, setQuoteIdx] = useState(0);
 
+  const liveVhfQuotes = useMemo(() => {
+    const derived = members
+      .filter((m) => m.visibility !== "hidden" && m.exchangeTopics && m.exchangeTopics.length > 0)
+      .slice(0, 4)
+      .map((m) => ({
+        text: `${m.displayName}: "${m.exchangeTopics![0]}" (${m.skills.slice(0, 2).join(" / ")})`,
+        channel: `VHF · ${(m.location || "SKÄRGÅRDEN").toUpperCase()}`,
+      }));
+    return derived.length >= 2 ? derived : FALLBACK_VHF_QUOTES;
+  }, [members]);
+
+  const activeRigSummary = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of members) {
+      for (const llm of m.llms ?? []) {
+        counts.set(llm, (counts.get(llm) ?? 0) + 1);
+      }
+    }
+    const top = [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([name]) => name.toUpperCase());
+    return top.length > 0 ? top.join(" + ") : "CLAUDE OPUS 5.6 + DEEPSEEK-V4.1";
+  }, [members]);
+
   useEffect(() => {
     const id = window.setInterval(() => {
-      setQuoteIdx((prev) => (prev + 1) % QUOTE_POOL.length);
-    }, 4500);
+      setQuoteIdx((prev) => (prev + 1) % liveVhfQuotes.length);
+    }, 4800);
     return () => window.clearInterval(id);
-  }, []);
+  }, [liveVhfQuotes.length]);
+
+  const jumpToHarbor = (harborId: "smogen" | "sandhamn" | "marstrand" | "vaxholm") => {
+    document.getElementById("flotta")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("skeppsvarvet:open-harbor", { detail: harborId }));
+    }, 320);
+  };
 
   const metrics = useMemo(() => {
     const builders = members.filter((m) => m.visibility !== "hidden" && m.id !== currentMember?.id).length;
@@ -161,8 +185,8 @@ export default function HomePage() {
     }
   };
 
-  const activeQuote1 = QUOTE_POOL[quoteIdx % QUOTE_POOL.length];
-  const activeQuote2 = QUOTE_POOL[(quoteIdx + 1) % QUOTE_POOL.length];
+  const activeQuote1 = liveVhfQuotes[quoteIdx % liveVhfQuotes.length];
+  const activeQuote2 = liveVhfQuotes[(quoteIdx + 1) % liveVhfQuotes.length];
 
   return (
     <div className="bg-[#f6f4ed] text-[#0f2331]">
@@ -283,16 +307,52 @@ export default function HomePage() {
                       strokeDasharray="4 4"
                     />
 
-                    {/* West Fishing Cove Island: Smögen w/ Falu Sjöbod */}
-                    <path d="M18 96 Q32 76 58 82 Q72 90 66 106 Q36 112 18 96 Z" fill="#1e3d52" stroke="#53768d" strokeWidth="1" />
-                    <rect x="38" y="80" width="9" height="6" fill="#b3381c" />
-                    <rect x="49" y="82" width="7" height="5" fill="#b3381c" />
-                    <text x="18" y="121" fill="#8fa3b0" fontFamily="monospace" fontSize="8">SMÖGEN</text>
+                    {/* West Fishing Cove Island: Smögen w/ Falu Sjöbod (Interactive) */}
+                    <g
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => jumpToHarbor("smogen")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") jumpToHarbor("smogen");
+                      }}
+                      className="cursor-pointer group/isl"
+                      aria-label="Utforska Smögen i 3D-skärgården"
+                    >
+                      <path
+                        d="M18 96 Q32 76 58 82 Q72 90 66 106 Q36 112 18 96 Z"
+                        className="fill-[#1e3d52] group-hover/isl:fill-[#2b5470] transition-colors"
+                        stroke="#53768d"
+                        strokeWidth="1"
+                      />
+                      <rect x="38" y="80" width="9" height="6" fill="#b3381c" />
+                      <rect x="49" y="82" width="7" height="5" fill="#b3381c" />
+                      <text x="18" y="121" fill="#c5d4dd" fontFamily="monospace" fontSize="8">
+                        SMÖGEN ↗
+                      </text>
+                    </g>
 
-                    {/* Mid Sound Skerries: Marstrand */}
-                    <path d="M148 38 Q168 24 188 38 Q178 52 152 48 Z" fill="#1e3d52" stroke="#53768d" strokeWidth="1" />
-                    <circle cx="166" cy="39" r="2.2" fill="#f6f4ed" />
-                    <text x="140" y="21" fill="#8fa3b0" fontFamily="monospace" fontSize="8">MARSTRAND</text>
+                    {/* Mid Sound Skerries: Marstrand (Interactive) */}
+                    <g
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => jumpToHarbor("marstrand")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") jumpToHarbor("marstrand");
+                      }}
+                      className="cursor-pointer group/isl"
+                      aria-label="Utforska Marstrand i 3D-skärgården"
+                    >
+                      <path
+                        d="M148 38 Q168 24 188 38 Q178 52 152 48 Z"
+                        className="fill-[#1e3d52] group-hover/isl:fill-[#2b5470] transition-colors"
+                        stroke="#53768d"
+                        strokeWidth="1"
+                      />
+                      <circle cx="166" cy="39" r="2.2" fill="#f6f4ed" />
+                      <text x="140" y="21" fill="#c5d4dd" fontFamily="monospace" fontSize="8">
+                        MARSTRAND ↗
+                      </text>
+                    </g>
 
                     {/* Central Active Builder Vessel in Sound */}
                     <g transform="translate(208, 60)">
@@ -302,18 +362,35 @@ export default function HomePage() {
                       <path d="M-1 -5 L-8 4 L-1 4 Z" fill="#f6f4ed" fillOpacity="0.55" />
                     </g>
 
-                    {/* East Outer Lighthouse Island: Sandhamn / Landsort Fyr */}
-                    <path d="M312 44 Q334 26 356 42 Q364 56 342 62 Q318 60 312 44 Z" fill="#1e3d52" stroke="#53768d" strokeWidth="1" />
-                    {/* Lighthouse Tower & Beacon Rays */}
-                    <rect x="336" y="26" width="5" height="14" fill="#f6f4ed" />
-                    <rect x="336" y="30" width="5" height="4" fill="#b3381c" />
-                    <circle cx="338.5" cy="24" r="3" fill="#d4a259" />
-                    <path d="M338 24 L310 12 L310 36 Z" fill="#d4a259" fillOpacity="0.16" />
-                    <text x="304" y="76" fill="#8fa3b0" fontFamily="monospace" fontSize="8">SANDHAMN FYR</text>
+                    {/* East Outer Lighthouse Island: Sandhamn Fyr (Interactive) */}
+                    <g
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => jumpToHarbor("sandhamn")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") jumpToHarbor("sandhamn");
+                      }}
+                      className="cursor-pointer group/isl"
+                      aria-label="Utforska Sandhamn Fyr i 3D-skärgården"
+                    >
+                      <path
+                        d="M312 44 Q334 26 356 42 Q364 56 342 62 Q318 60 312 44 Z"
+                        className="fill-[#1e3d52] group-hover/isl:fill-[#2b5470] transition-colors"
+                        stroke="#53768d"
+                        strokeWidth="1"
+                      />
+                      <rect x="336" y="26" width="5" height="14" fill="#f6f4ed" />
+                      <rect x="336" y="30" width="5" height="4" fill="#b3381c" />
+                      <circle cx="338.5" cy="24" r="3" fill="#d4a259" />
+                      <path d="M338 24 L310 12 L310 36 Z" fill="#d4a259" fillOpacity="0.16" />
+                      <text x="298" y="76" fill="#c5d4dd" fontFamily="monospace" fontSize="8">
+                        SANDHAMN FYR ↗
+                      </text>
+                    </g>
                   </svg>
-                  <div className="mt-2 flex items-center justify-between font-mono text-[10.5px] text-[#8fa3b0]">
-                    <span>RIGG: CLAUDE OPUS 5.6 + DEEPSEEK-V4.1</span>
-                    <span className="text-[#f6f4ed]">{metrics.docked} I SJÖBODARNA</span>
+                  <div className="mt-2 flex items-center justify-between font-mono text-[10.5px] text-[#8fa3b0] gap-2">
+                    <span className="truncate">RIGG: {activeRigSummary}</span>
+                    <span className="text-[#f6f4ed] shrink-0">{metrics.docked} I SJÖBODARNA</span>
                   </div>
                 </div>
 

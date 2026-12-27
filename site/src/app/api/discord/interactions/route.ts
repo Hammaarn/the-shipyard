@@ -1,64 +1,151 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { INITIAL_MEMBERS } from "@/lib/data/community-data";
+import {
+  getCommunitySnapshot,
+  upsertMemberInRepo,
+} from "@/lib/server/community-repo";
+import { getSiteUrl } from "@/lib/site-url";
 
-// Discord Interaction Types
 const INTERACTION_TYPE_PING = 1;
 const INTERACTION_TYPE_APPLICATION_COMMAND = 2;
 const INTERACTION_TYPE_MESSAGE_COMPONENT = 3;
 
 const RESPONSE_PONG = { type: 1 };
 const RESPONSE_CHANNEL_MESSAGE = 4;
-const RESPONSE_DEFERRED_CHANNEL_MESSAGE = 5;
+const RESPONSE_UPDATE_MESSAGE = 7;
+
+const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
+
+function verifyDiscordSignature(
+  rawBody: string,
+  signatureHex: string | null,
+  timestamp: string | null,
+  publicKeyHex: string
+): boolean {
+  if (!signatureHex || !timestamp || signatureHex.length !== 128) return false;
+  try {
+    const pubBytes = Buffer.from(publicKeyHex.trim(), "hex");
+    if (pubBytes.length !== 32) return false;
+    const keyObj = crypto.createPublicKey({
+      key: Buffer.concat([ED25519_SPKI_PREFIX, pubBytes]),
+      format: "der",
+      type: "spki",
+    });
+    return crypto.verify(
+      null,
+      Buffer.from(timestamp + rawBody),
+      keyObj,
+      Buffer.from(signatureHex, "hex")
+    );
+  } catch {
+    return false;
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const rawBody = await req.text();
+    const publicKey = process.env.DISCORD_PUBLIC_KEY;
 
-    // 1. Handle Discord Ping verification
+    if (publicKey) {
+      const signature = req.headers.get("x-signature-ed25519");
+      const timestamp = req.headers.get("x-signature-timestamp");
+      if (!verifyDiscordSignature(rawBody, signature, timestamp, publicKey)) {
+        return NextResponse.json({ error: "Invalid request signature" }, { status: 401 });
+      }
+    }
+
+    const body = JSON.parse(rawBody);
+    const siteUrl = getSiteUrl();
+
     if (body.type === INTERACTION_TYPE_PING) {
       return NextResponse.json(RESPONSE_PONG);
     }
 
-    // 2. Handle Application Commands (/profil, /hitta)
-    if (body.type === INTERACTION_TYPE_APPLICATION_COMMAND) {
-      const { name, options } = body.data;
-      const callerId = body.member?.user?.id || body.user?.id;
-      const callerUsername = body.member?.user?.username || body.user?.username || "medlem";
+    const snapshot = await getCommunitySnapshot();
+    const members = snapshot.members;
+    const callerId = body.member?.user?.id || body.user?.id;
+    const callerUsername = body.member?.user?.username || body.user?.username || "medlem";
 
-      // Command: /profil
+    if (body.type === INTERACTION_TYPE_MESSAGE_COMPONENT) {
+      const customId = String(body.data?.custom_id || "");
+      if (customId.startsWith("toggle_collab_")) {
+        const targetId = customId.replace("toggle_collab_", "");
+        const member =
+          members.find((m) => m.discordUserId === targetId || m.id === targetId) ||
+          members[0];
+
+        if (member) {
+          const updated = {
+            ...member,
+            isOpenForCollaboration: !member.isOpenForCollaboration,
+            updatedAt: new Date().toISOString(),
+          };
+          await upsertMemberInRepo(updated);
+
+          return NextResponse.json({
+            type: RESPONSE_UPDATE_MESSAGE,
+            data: {
+              components: [
+                {
+                  type: 1,
+                  components: [
+                    {
+                      type: 2,
+                      style: 5,
+                      label: "Redigera i Båtbyggarstudion",
+                      url: `${siteUrl}/profil/installningar`,
+                    },
+                    {
+                      type: 2,
+                      style: updated.isOpenForCollaboration ? 3 : 2,
+                      custom_id: `toggle_collab_${updated.discordUserId}`,
+                      label: updated.isOpenForCollaboration
+                        ? "Tillgänglig för besättning"
+                        : "Bygger solo just nu",
+                    },
+                  ],
+                },
+              ],
+            },
+          });
+        }
+      }
+      return NextResponse.json({ error: "Okänd knappinteraktion" }, { status: 400 });
+    }
+
+    if (body.type === INTERACTION_TYPE_APPLICATION_COMMAND) {
+      const { name, options } = body.data || {};
+
       if (name === "profil") {
-        const member = INITIAL_MEMBERS.find(
-          (m) => m.discordUserId === callerId || m.discordUsername === callerUsername
-        ) || INITIAL_MEMBERS[0];
+        const member =
+          members.find(
+            (m) => m.discordUserId === callerId || m.discordUsername === callerUsername
+          ) || members[0];
 
         const embed = {
-          title: `⚓ Medlemsprofil: ${member.displayName}`,
+          title: `Skeppsvarvet · ${member.displayName}`,
           description: member.headline || member.bio,
-          color: member.isOpenForCollaboration ? 0x10b981 : 0x64748b, // Emerald / Slate
+          color: member.isOpenForCollaboration ? 0x1f6b53 : 0x4d5c66,
           fields: [
             {
-              name: "🛠️ Kompetenser",
-              value: member.skills.join(" • ") || "Inga angivna än",
+              name: "Kompetenser",
+              value: member.skills.join(" · ") || "Inga angivna än",
               inline: false,
             },
             {
-              name: "🎯 Söker",
-              value: member.seeking.length > 0 ? member.seeking.join(", ") : "Ingen specifik",
-              inline: true,
-            },
-            {
-              name: "📍 Plats",
+              name: "Hamn / Ö",
               value: member.location || "Sverige",
               inline: true,
             },
             {
-              name: "⛵ Skepp i varvet",
-              value: member.activeVessel?.name || "Inget aktivt skepp just nu",
-              inline: false,
+              name: "Skepp i varvet",
+              value: member.activeVessel?.name || "Inget aktivt skepp",
+              inline: true,
             },
           ],
           footer: {
-            text: "OpenSverige Matchmaking • Ändra när som helst på opensverige.se",
+            text: `Skeppsvarvet · ${siteUrl}`,
           },
         };
 
@@ -68,21 +155,21 @@ export async function POST(req: NextRequest) {
             embeds: [embed],
             components: [
               {
-                type: 1, // Action Row
+                type: 1,
                 components: [
                   {
-                    type: 2, // Button
-                    style: 5, // Link
-                    label: "✏️ Redigera i Båtbyggarstudion",
-                    url: "https://opensverige.se/profil/installningar",
+                    type: 2,
+                    style: 5,
+                    label: "Redigera i Båtbyggarstudion",
+                    url: `${siteUrl}/profil/installningar`,
                   },
                   {
                     type: 2,
-                    style: member.isOpenForCollaboration ? 3 : 2, // Green / Grey
-                    custom_id: `toggle_collab_${callerId}`,
+                    style: member.isOpenForCollaboration ? 3 : 2,
+                    custom_id: `toggle_collab_${member.discordUserId}`,
                     label: member.isOpenForCollaboration
-                      ? "🟢 Tillgänglig för samarbete"
-                      : "⚪ Upptagen / Bygger",
+                      ? "Tillgänglig för besättning"
+                      : "Bygger solo just nu",
                   },
                 ],
               },
@@ -91,51 +178,57 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      // Command: /hitta <teknik> [söker]
       if (name === "hitta") {
-        const queryOption = options?.find((o: { name: string }) => o.name === "teknik")?.value || "";
-        const seekingOption = options?.find((o: { name: string }) => o.name === "söker")?.value;
+        const queryOption =
+          options?.find((o: { name: string }) => o.name === "teknik")?.value || "";
+        const seekingOption = options?.find(
+          (o: { name: string }) => o.name === "söker"
+        )?.value;
 
-        const term = queryOption.toLowerCase().trim();
-
-        // Search active profiles
-        const matches = INITIAL_MEMBERS.filter((m) => {
-          if (m.visibility === "hidden") return false;
-          const matchesSkill = m.skills.some((s) => s.toLowerCase().includes(term));
-          if (!matchesSkill && term) return false;
-          if (seekingOption && !m.seeking.includes(seekingOption)) return false;
-          return true;
-        }).slice(0, 4);
+        const term = String(queryOption).toLowerCase().trim();
+        const matches = members
+          .filter((m) => {
+            if (m.visibility === "hidden") return false;
+            const matchesTerm =
+              !term ||
+              m.skills.some((s) => s.toLowerCase().includes(term)) ||
+              m.location.toLowerCase().includes(term) ||
+              (m.llms ?? []).some((l) => l.toLowerCase().includes(term));
+            if (!matchesTerm) return false;
+            if (seekingOption && !m.seeking.includes(seekingOption)) return false;
+            return true;
+          })
+          .slice(0, 4);
 
         if (matches.length === 0) {
           return NextResponse.json({
             type: RESPONSE_CHANNEL_MESSAGE,
             data: {
-              content: `Inga medlemmar hittades för tekniken **"${queryOption}"** med angivna sökkriterier. Prova en annan teknik eller se hela katalogen på https://opensverige.se/medlemmar`,
+              content: `Inga byggare hittades för **"${queryOption}"**. Se hela besättningen på ${siteUrl}/medlemmar`,
             },
           });
         }
 
         const fields = matches.map((m) => ({
-          name: `${m.isOpenForCollaboration ? "🟢" : "⚪"} ${m.displayName} (@${m.discordUsername})`,
-          value: `${m.headline}\n🛠️ **Tekniker:** ${m.skills.slice(0, 4).join(", ")}\n🔗 [Se profil](https://opensverige.se/u/${m.discordUsername})`,
+          name: `${m.isOpenForCollaboration ? "[Redo]" : "[Solo]"} ${m.displayName} (@${m.discordUsername})`,
+          value: `${m.headline}\n**Hamn:** ${m.location} · **Teknik:** ${m.skills.slice(0, 4).join(", ")}\n[Öppna sjöfartsprofil](${siteUrl}/u/${m.discordUsername})`,
           inline: false,
         }));
-
-        const embed = {
-          title: `🔍 Matchade byggare för "${queryOption}"`,
-          description: `Hittade ${matches.length} medlemmar i varvet redo för samarbete:`,
-          color: 0x06b6d4, // Cyan
-          fields,
-          footer: {
-            text: "Klicka på en profil eller tagga medlemmen för att ta kontakt!",
-          },
-        };
 
         return NextResponse.json({
           type: RESPONSE_CHANNEL_MESSAGE,
           data: {
-            embeds: [embed],
+            embeds: [
+              {
+                title: `Skeppsvarvet · Träffar för "${queryOption}"`,
+                description: `Hittade ${matches.length} matchande byggare i skärgården:`,
+                color: 0xb3381c,
+                fields,
+                footer: {
+                  text: `Svenska Skärgårdens Matchningsmotor · ${siteUrl}`,
+                },
+              },
+            ],
           },
         });
       }

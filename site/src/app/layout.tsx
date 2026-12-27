@@ -67,7 +67,7 @@ export default function RootLayout({
   return (
     <html
       lang="sv"
-      className={`${familjenGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+      className={`${familjenGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} overflow-x-clip`}
     >
       <body className="relative bg-[#f6f4ed] text-[#0f2331] antialiased overflow-x-clip selection:bg-[#b3381c] selection:text-white">
         <a href="#main-content" className="skip-nav">

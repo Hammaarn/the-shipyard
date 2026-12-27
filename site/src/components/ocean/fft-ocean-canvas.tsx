@@ -7,6 +7,8 @@ import {
   buildOcean,
   OCEAN_CAMERA,
   type OceanScene,
+  type OceanWeatherPreset,
+  type ProjectedLandmarkAnchor,
   type ProjectedShipAnchor,
 } from "./fft-ocean-scene";
 
@@ -19,21 +21,28 @@ interface FftOceanCanvasProps {
   className?: string;
   intensity?: number;
   vessels?: readonly ShippedVessel[];
+  weatherPreset?: OceanWeatherPreset;
   onAnchorsUpdate?: (anchors: ProjectedShipAnchor[]) => void;
+  onLandmarksUpdate?: (landmarks: ProjectedLandmarkAnchor[]) => void;
   onSelectVessel?: (vessel: ShippedVessel) => void;
+  onSelectHarborIsland?: (islandId: string) => void;
 }
 
 export function FftOceanCanvas({
   className = "",
   intensity = 0.92,
   vessels = [],
+  weatherPreset = "golden",
   onAnchorsUpdate,
+  onLandmarksUpdate,
   onSelectVessel,
+  onSelectHarborIsland,
 }: FftOceanCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<OceanScene | null>(null);
   const vesselsRef = useRef(vessels);
   const anchorsCallbackRef = useRef(onAnchorsUpdate);
+  const landmarksCallbackRef = useRef(onLandmarksUpdate);
   const [hasWebGpu, setHasWebGpu] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -42,8 +51,16 @@ export function FftOceanCanvas({
   }, [vessels]);
 
   useEffect(() => {
+    sceneRef.current?.setConditionsPreset(weatherPreset);
+  }, [weatherPreset]);
+
+  useEffect(() => {
     anchorsCallbackRef.current = onAnchorsUpdate;
   }, [onAnchorsUpdate]);
+
+  useEffect(() => {
+    landmarksCallbackRef.current = onLandmarksUpdate;
+  }, [onLandmarksUpdate]);
 
   useEffect(() => {
     let disposed = false;
@@ -134,6 +151,8 @@ export function FftOceanCanvas({
           const cssH = canvas.clientHeight || output.size[1];
           const anchors = scene.projectShipAnchors(camera.viewProjection, cssW, cssH);
           anchorsCallbackRef.current?.(anchors);
+          const landmarks = scene.projectLandmarkAnchors(camera.viewProjection, cssW, cssH);
+          landmarksCallbackRef.current?.(landmarks);
         });
 
         setHasWebGpu(true);
@@ -165,8 +184,11 @@ export function FftOceanCanvas({
       {hasWebGpu === false ? (
         <WebglHarborFallback
           vessels={vessels}
+          weatherPreset={weatherPreset}
           onAnchorsUpdate={onAnchorsUpdate}
+          onLandmarksUpdate={onLandmarksUpdate}
           onSelectVessel={onSelectVessel}
+          onSelectHarborIsland={onSelectHarborIsland}
         />
       ) : (
         <canvas

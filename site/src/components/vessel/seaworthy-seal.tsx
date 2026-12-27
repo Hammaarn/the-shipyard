@@ -21,8 +21,14 @@ export function SeaworthySeal({
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : "https://the-shipyard.vercel.app";
+  const badgeUrl = `${origin}/api/badge/seaworthy?member=${encodeURIComponent(
+    memberDisplayName || "Sjöduglig"
+  )}`;
+  const badgeMarkdown = `[![Skeppsvarvet Sjöduglig](${badgeUrl})](${origin})`;
+
   const handleCopyBadge = () => {
-    const badgeMarkdown = `[![The Shipyard Sjöduglig](https://opensverige.se/badge/seaworthy.svg)](https://opensverige.se)`;
     navigator.clipboard.writeText(badgeMarkdown);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -121,7 +127,7 @@ export function SeaworthySeal({
                   )}
                   <div className="flex justify-between">
                     <span className="text-[#6c7982]">DESTINATIONSLÄNK:</span>
-                    <span className="text-[#0f2331] font-semibold">opensverige.se</span>
+                    <span className="text-[#0f2331] font-semibold">skeppsvarvet / opensverige</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[#6c7982]">STATUS:</span>
@@ -136,7 +142,7 @@ export function SeaworthySeal({
                 <div className="pt-3 border-t border-[#d7d5ca] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-sans font-semibold text-[#0f2331]">
-                      GitHub README / Webbplats-badge:
+                      GitHub README / Webbplats-badge (Live SVG):
                     </span>
                     {copied ? (
                       <span className="text-[10px] text-[#1f6b53] flex items-center gap-1 font-mono">
@@ -155,7 +161,7 @@ export function SeaworthySeal({
                     )}
                   </div>
                   <div className="rounded-[3px] bg-[#f6f4ed] p-2.5 text-[10px] text-[#23333f] font-mono overflow-x-auto select-all border border-[#d7d5ca]">
-                    {`[![The Shipyard Sjöduglig](https://opensverige.se/badge/seaworthy.svg)](https://opensverige.se)`}
+                    {badgeMarkdown}
                   </div>
                 </div>
               </div>

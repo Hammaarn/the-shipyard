@@ -15,11 +15,13 @@ site/.vercel
 site/tsconfig.tsbuildinfo
 site/next-env.d.ts
 
-# Env files
+# Env & runtime data files
 .env*.local
 .env
 site/.env*.local
 site/.env
+.shipyard-data/
+site/.shipyard-data/
 
 # OS files
 .DS_Store

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -13,45 +13,153 @@ import {
   IconX,
   IconArrowUpRight,
 } from "@tabler/icons-react";
+import { MapPin, Navigation, Plus, Radio, Users, Wind } from "lucide-react";
+import { toast } from "sonner";
 import { useCommunityStore } from "@/lib/store";
-import { INITIAL_SHIPPED_VESSELS } from "@/lib/data/community-data";
+import {
+  CANONICAL_LLMS,
+  INITIAL_MEMBERS,
+  INITIAL_MISSIONS,
+  INITIAL_SHIPPED_VESSELS,
+} from "@/lib/data/community-data";
+import {
+  ARCHIPELAGO_HARBORS,
+  findHarborByIslandId,
+  type ArchipelagoHarbor,
+} from "@/lib/data/archipelago-harbors";
 import { useHasHydrated } from "@/lib/utils/use-has-hydrated";
-import type { ShippedVessel } from "@/types/member";
-import type { ProjectedShipAnchor } from "./fft-ocean-scene";
+import type { ShippedVessel, VesselType } from "@/types/member";
+import type {
+  OceanWeatherPreset,
+  ProjectedLandmarkAnchor,
+  ProjectedShipAnchor,
+} from "./fft-ocean-scene";
 
 const FftOceanCanvas = dynamic(
   () => import("./fft-ocean-canvas").then((m) => m.FftOceanCanvas),
   { ssr: false }
 );
 
-const VESSEL_HARBOR_ISLAND: Record<string, string> = {
-  "ves-001": "Smögen",
-  "ves-002": "Sandhamn",
-  "ves-003": "Marstrand",
-  "ves-004": "Vaxholm",
-};
+const WEATHER_OPTIONS: { id: OceanWeatherPreset; label: string; knots: string }[] = [
+  { id: "calm", label: "Stilla bris", knots: "5 m/s" },
+  { id: "golden", label: "Skärgårdsvind", knots: "11 m/s" },
+  { id: "fresh", label: "Frisk kuling", knots: "15 m/s" },
+];
 
 export function SailingShipsFleet() {
   const hydrated = useHasHydrated();
   const storeVessels = useCommunityStore((state) => state.shippedVessels);
+  const storeMembers = useCommunityStore((state) => state.members);
+  const storeMissions = useCommunityStore((state) => state.missions);
+  const storeCurrentMember = useCommunityStore((state) => state.getCurrentMember());
+  const updateMemberProfile = useCommunityStore((state) => state.updateMemberProfile);
+  const launchCustomShip = useCommunityStore((state) => state.launchCustomShip);
+
   const shippedVessels = hydrated ? storeVessels : INITIAL_SHIPPED_VESSELS;
+  const members = hydrated ? storeMembers : INITIAL_MEMBERS;
+  const missions = hydrated ? storeMissions : INITIAL_MISSIONS;
+  const currentMember = hydrated ? storeCurrentMember : INITIAL_MEMBERS[0];
+
   const [activeVessel, setActiveVessel] = useState<ShippedVessel | null>(null);
+  const [activeHarbor, setActiveHarbor] = useState<ArchipelagoHarbor | null>(null);
+  const [showLaunchModal, setShowLaunchModal] = useState(false);
+  const [weatherPreset, setWeatherPreset] = useState<OceanWeatherPreset>("golden");
+
+  // Launch custom 3D ship form state
+  const [shipName, setShipName] = useState("S/Y Skärgårdsbris");
+  const [shipType, setShipType] = useState<VesselType>("sloop");
+  const [shipLlm, setShipLlm] = useState<string>(CANONICAL_LLMS[0]);
+  const [shipStackText, setShipStackText] = useState("Next.js 16, Rust, WebGPU");
+  const [shipHarbor, setShipHarbor] = useState<string>("Smögen");
+  const [shipDescription, setShipDescription] = useState(
+    "Öppen AI-agent riggad för skärgårdens kunskapsutbyte och parprogrammering."
+  );
 
   const pinRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const hullHitRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const landmarkRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const latestLandmarksRef = useRef<ProjectedLandmarkAnchor[]>([]);
+  const containerSizeRef = useRef<{ h: number }>({ h: 520 });
+  const containerRootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = containerRootRef.current;
+    if (!el) return;
+    containerSizeRef.current.h = el.clientHeight || 520;
+    const ro = new ResizeObserver(() => {
+      if (containerRootRef.current) {
+        containerSizeRef.current.h = containerRootRef.current.clientHeight || 520;
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onOpenHarborEvent = (ev: Event) => {
+      const harborId = (ev as CustomEvent<string>).detail;
+      const found = ARCHIPELAGO_HARBORS.find((h) => h.id === harborId);
+      if (found) setActiveHarbor(found);
+    };
+    window.addEventListener("skeppsvarvet:open-harbor", onOpenHarborEvent);
+    return () => window.removeEventListener("skeppsvarvet:open-harbor", onOpenHarborEvent);
+  }, []);
 
   const handleAnchorsUpdate = useCallback((anchors: ProjectedShipAnchor[]) => {
+    const safeMinY = 50;
+    const safeMaxY = Math.max(220, containerSizeRef.current.h - 86);
+    const placed: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+
+    // Reserve active 3D island pin boxes so cruising boat plaques never overlap islands
+    for (const lm of latestLandmarksRef.current) {
+      if (!lm.visible || lm.id === "moored-fiskesnipa") continue;
+      const el = landmarkRefs.current[lm.id];
+      const w = el
+        ? Number(el.dataset.cachedW || (el.dataset.cachedW = String(el.offsetWidth || 120)))
+        : 120;
+      const h = 36;
+      placed.push({
+        x1: lm.x - w * 0.5 - 8,
+        y1: lm.y - h * 1.25 - 6,
+        x2: lm.x + w * 0.5 + 8,
+        y2: lm.y - h * 0.25 + 6,
+      });
+    }
+
+    const overlaps = (x1: number, y1: number, x2: number, y2: number) =>
+      placed.some((r) => x1 < r.x2 && x2 > r.x1 && y1 < r.y2 && y2 > r.y1);
+
     for (const a of anchors) {
       const pinEl = pinRefs.current[a.id];
       if (pinEl) {
         if (a.visible) {
+          const w = Number(
+            pinEl.dataset.cachedW || (pinEl.dataset.cachedW = String(pinEl.offsetWidth || 205))
+          );
+          const h = 36;
+          const cx = a.isForeground ? a.hullX : a.mastX;
+          const baseTop = a.isForeground ? a.hullY + 20 : a.mastY - h * 1.45;
+          let chosenTop = Math.max(safeMinY, Math.min(safeMaxY, baseTop));
+
+          const offsets = [0, -40, 40, -80, 80, -120, 120];
+          for (const dy of offsets) {
+            const candTop = Math.max(safeMinY, Math.min(safeMaxY, baseTop + dy));
+            if (!overlaps(cx - w * 0.5 - 6, candTop - 4, cx + w * 0.5 + 6, candTop + h + 4)) {
+              chosenTop = candTop;
+              break;
+            }
+          }
+
+          placed.push({
+            x1: cx - w * 0.5 - 6,
+            y1: chosenTop - 4,
+            x2: cx + w * 0.5 + 6,
+            y2: chosenTop + h + 4,
+          });
+
           pinEl.style.opacity = "1";
           pinEl.style.pointerEvents = "auto";
-          if (a.isForeground) {
-            pinEl.style.transform = `translate3d(${a.hullX.toFixed(1)}px, ${(a.hullY + 24).toFixed(1)}px, 0) translate(-50%, 0)`;
-          } else {
-            pinEl.style.transform = `translate3d(${a.mastX.toFixed(1)}px, ${a.mastY.toFixed(1)}px, 0) translate(-50%, -145%)`;
-          }
+          pinEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${chosenTop.toFixed(1)}px, 0) translate(-50%, 0)`;
         } else {
           pinEl.style.opacity = "0";
           pinEl.style.pointerEvents = "none";
@@ -70,40 +178,169 @@ export function SailingShipsFleet() {
     }
   }, []);
 
+  const handleLandmarksUpdate = useCallback((landmarks: ProjectedLandmarkAnchor[]) => {
+    latestLandmarksRef.current = landmarks;
+    for (const lm of landmarks) {
+      const el = landmarkRefs.current[lm.id];
+      if (!el) continue;
+      if (lm.visible) {
+        el.style.opacity = "1";
+        el.style.pointerEvents = "auto";
+        el.style.transform = `translate3d(${lm.x.toFixed(1)}px, ${lm.y.toFixed(1)}px, 0) translate(-50%, -125%)`;
+      } else {
+        el.style.opacity = "0";
+        el.style.pointerEvents = "none";
+      }
+    }
+  }, []);
+
+  const handleSelectIsland = useCallback((islandId: string) => {
+    const harbor = findHarborByIslandId(islandId) || ARCHIPELAGO_HARBORS[0];
+    setActiveHarbor(harbor);
+  }, []);
+
+  const harborMatches = useMemo(() => {
+    if (!activeHarbor) return { builders: [], harborMissions: [] };
+    const kws = activeHarbor.matchKeywords;
+    const builders = members.filter((m) => {
+      if (m.visibility === "hidden") return false;
+      const hay = `${m.location} ${m.skills.join(" ")} ${(m.llms ?? []).join(" ")}`.toLowerCase();
+      return kws.some((k) => hay.includes(k));
+    });
+    const harborMissions = missions.filter((mis) => {
+      const hay = `${mis.title} ${mis.description} ${mis.requiredSkills.join(" ")} ${mis.targetLlms.join(" ")}`.toLowerCase();
+      return kws.some((k) => hay.includes(k));
+    });
+    return {
+      builders: builders.slice(0, 4),
+      harborMissions: harborMissions.slice(0, 2),
+    };
+  }, [activeHarbor, members, missions]);
+
+  const handleDockAtHarbor = (harbor: ArchipelagoHarbor) => {
+    if (currentMember) {
+      updateMemberProfile(currentMember.id, { location: `${harbor.name} · Skärgården` });
+      toast.success(`Hemmahamn uppdaterad till ${harbor.name}`, {
+        description: `Din byggprofil är nu förtöjd vid ${harbor.region}.`,
+      });
+    }
+  };
+
+  const handleLaunchCustomShip = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!shipName.trim()) return;
+    const stack = shipStackText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 5);
+    const created = launchCustomShip({
+      name: shipName,
+      type: shipType,
+      description: shipDescription,
+      stack: stack.length > 0 ? stack : ["TypeScript", "WebGPU"],
+      llmsUsed: [shipLlm],
+      harbor: shipHarbor,
+    });
+    setShowLaunchModal(false);
+    toast.success(`${created.name} sjösatt från ${shipHarbor}!`, {
+      description: "Skeppet seglar nu direkt över 3D-skärgården.",
+    });
+  };
+
   return (
-    <div className="relative w-full h-[390px] sm:h-[460px] lg:h-[510px] overflow-hidden select-none bg-[#0f2331]">
+    <div ref={containerRootRef} className="relative w-full h-[410px] sm:h-[470px] lg:h-[520px] overflow-hidden select-none bg-[#0f2331]">
       {/* Real 3D WebGPU FFT Ocean + Swedish Archipelago Islands + Falu Sjöbodar + Lighthouse + Ships */}
       <FftOceanCanvas
         className="h-full w-full"
-        intensity={0.94}
+        intensity={0.95}
         vessels={shippedVessels}
+        weatherPreset={weatherPreset}
         onAnchorsUpdate={handleAnchorsUpdate}
+        onLandmarksUpdate={handleLandmarksUpdate}
         onSelectVessel={setActiveVessel}
+        onSelectHarborIsland={handleSelectIsland}
       />
 
-      {/* Svenska Skärgården Telemetry Bar */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 px-[var(--gut,20px)] pt-4 flex items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0f2331]/85 border border-white/15 backdrop-blur-md text-[10.5px] font-mono tracking-[0.15em] text-[#f6f4ed] uppercase shadow-sm">
+      {/* Interactive Top Control Deck */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-[var(--gut,20px)] pt-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0f2331]/88 border border-white/15 backdrop-blur-md text-[10.5px] font-mono tracking-[0.14em] text-[#f6f4ed] uppercase shadow-sm">
           <span className="os-pulse" />
           <span>Svenska Skärgården · Farled ({shippedVessels.length} skepp)</span>
         </div>
-        <span className="hidden sm:inline font-mono text-[10.5px] text-[#f6f4ed]/90 tracking-[0.12em] uppercase bg-[#0f2331]/75 px-3 py-1 rounded-full border border-white/10 backdrop-blur-md">
-          Smögen · Sandhamn · Klicka på ett skepp
-        </span>
+
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+          {/* Wind & Sea-state Control Pills */}
+          <div className="hidden md:inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[#0f2331]/85 border border-white/15 backdrop-blur-md">
+            <Wind className="h-3 w-3 text-[#d4a259] ml-2 mr-1" />
+            {WEATHER_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setWeatherPreset(opt.id)}
+                className={`px-2.5 py-1 rounded-full font-mono text-[10px] transition-colors cursor-pointer ${
+                  weatherPreset === opt.id
+                    ? "bg-[#f6f4ed] text-[#0f2331] font-semibold"
+                    : "text-[#c5d4dd] hover:text-white"
+                }`}
+                title={`Växla vind & vågor: ${opt.label}`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowLaunchModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#b3381c] hover:bg-[#992d14] border border-white/15 text-white font-mono text-[10.5px] uppercase tracking-[0.08em] font-semibold shadow-sm transition-colors cursor-pointer btn-tactile"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Sjösätt skepp</span>
+          </button>
+        </div>
       </div>
 
-      {/* Archipelago Island Landmarks Subtle Corner Tags */}
-      <div className="pointer-events-none absolute bottom-3 inset-x-0 z-10 px-[var(--gut,20px)] hidden sm:flex items-center justify-between font-mono text-[10px] tracking-[0.14em] uppercase text-[#f6f4ed]/85">
-        <span className="bg-[#0f2331]/75 px-2.5 py-1 rounded-[3px] border border-white/10 backdrop-blur-sm">
-          ◀ Västra kobben · Sjöbod &amp; brygga
-        </span>
-        <span className="bg-[#0f2331]/75 px-2.5 py-1 rounded-[3px] border border-white/10 backdrop-blur-sm">
-          Ytterskär · Svensk kustfyr ▶
-        </span>
-      </div>
-
-      {/* Projected Masthead Plaques (OpenSverige floating .qc card style) */}
+      {/* Projected 3D Ship & Island Pins */}
       <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+        {/* 3D Archipelago Island Waypoint Pins */}
+        {ARCHIPELAGO_HARBORS.filter(
+          (h) => h.islandId === "island-smogen-cove" || h.islandId === "island-landsort-fyr"
+        ).map((harbor) => (
+          <button
+            key={harbor.islandId}
+            type="button"
+            ref={(el) => {
+              landmarkRefs.current[harbor.islandId] = el;
+            }}
+            onClick={() => setActiveHarbor(harbor)}
+            style={{ opacity: 0, pointerEvents: "none" }}
+            className="absolute top-0 left-0 group flex flex-col items-center cursor-pointer transition-opacity duration-300 focus:outline-none"
+          >
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0f2331]/90 border border-[#d4a259]/55 group-hover:border-[#f6f4ed] text-[#f6f4ed] shadow-[0_10px_24px_-8px_rgba(15,35,49,0.55)] backdrop-blur-sm transition-colors">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#d4a259]" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.1em] font-semibold whitespace-nowrap">
+                {harbor.name} · Ö
+              </span>
+            </span>
+            <span className="w-px h-2.5 bg-gradient-to-b from-[#d4a259]/75 to-transparent" />
+          </button>
+        ))}
+
+        {/* Anchored Fishing Cutter clickable hotspot (no cluttered label, tooltip on hover) */}
+        <button
+          type="button"
+          ref={(el) => {
+            landmarkRefs.current["moored-fiskesnipa"] = el;
+          }}
+          onClick={() => handleSelectIsland("moored-fiskesnipa")}
+          style={{ opacity: 0, pointerEvents: "none" }}
+          aria-label="Inspektera fiskesnipa och Marstrand"
+          title="Klicka för att utforska fiskehamnen"
+          className="absolute top-0 left-0 w-16 h-12 rounded-full cursor-pointer focus:outline-none"
+        />
+
+        {/* Cruising 3D Vessels */}
         {shippedVessels.map((vessel) => (
           <div key={vessel.id}>
             <button
@@ -143,7 +380,29 @@ export function SailingShipsFleet() {
         ))}
       </div>
 
-      {/* Radix Portal Inspection Modal (OpenSverige Editorial Paper Surface) */}
+      {/* Bottom Interactive Archipelago Harbors Dock Strip */}
+      <div className="pointer-events-auto absolute bottom-3 inset-x-0 z-20 px-[var(--gut,20px)] flex flex-wrap items-center justify-center sm:justify-between gap-2">
+        <div className="inline-flex flex-wrap items-center justify-center gap-1.5">
+          {ARCHIPELAGO_HARBORS.map((harbor) => (
+            <button
+              key={harbor.id}
+              type="button"
+              onClick={() => setActiveHarbor(harbor)}
+              className="inline-flex items-center gap-1.5 bg-[#0f2331]/85 hover:bg-[#b3381c] border border-white/15 hover:border-white/30 backdrop-blur-md px-2.5 py-1 rounded-[4px] font-mono text-[10px] tracking-[0.1em] uppercase text-[#f6f4ed] transition-colors cursor-pointer"
+            >
+              <MapPin className="h-3 w-3 text-[#d4a259]" />
+              <span>{harbor.name}</span>
+            </button>
+          ))}
+        </div>
+
+        <span className="hidden lg:inline-flex items-center gap-1.5 bg-[#0f2331]/78 px-3 py-1 rounded-full border border-white/10 font-mono text-[10px] tracking-[0.1em] uppercase text-[#c5d4dd] backdrop-blur-md">
+          <Navigation className="h-3 w-3 text-[#e07257]" />
+          <span>Klicka på en ö eller ett skepp för att utforska</span>
+        </span>
+      </div>
+
+      {/* Vessel Inspection Modal */}
       <Dialog.Root
         open={Boolean(activeVessel)}
         onOpenChange={(open) => {
@@ -192,7 +451,7 @@ export function SailingShipsFleet() {
                             {activeVessel.name}
                           </Dialog.Title>
                           <span className="inline-flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.11em] px-2 py-0.5 rounded-[2px] bg-[#dcefe2] text-[#1f6b53]">
-                            Sjösatt {VESSEL_HARBOR_ISLAND[activeVessel.id] ? `· ${VESSEL_HARBOR_ISLAND[activeVessel.id]}` : ""}
+                            Till havs
                           </span>
                         </div>
                         <Dialog.Description className="text-xs text-[#4d5c66] mt-0.5">
@@ -258,6 +517,287 @@ export function SailingShipsFleet() {
                         </button>
                       </Dialog.Close>
                     </div>
+                  </motion.div>
+                </Dialog.Content>
+              </div>
+            </Dialog.Portal>
+          )}
+        </AnimatePresence>
+      </Dialog.Root>
+
+      {/* Harbor Island Interactive Modal (Smögen / Sandhamn / Marstrand / Vaxholm) */}
+      <Dialog.Root
+        open={Boolean(activeHarbor)}
+        onOpenChange={(open) => {
+          if (!open) setActiveHarbor(null);
+        }}
+      >
+        <AnimatePresence>
+          {activeHarbor && (
+            <Dialog.Portal forceMount>
+              <Dialog.Overlay asChild>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 z-50 bg-[#0f2331]/65 backdrop-blur-sm"
+                />
+              </Dialog.Overlay>
+
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+                <Dialog.Content asChild>
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: 10 }}
+                    className="pointer-events-auto relative w-full max-w-lg rounded-[7px] bg-[#f6f4ed] border border-[#d7d5ca] p-6 shadow-[0_24px_56px_-18px_rgba(15,35,49,0.45)] space-y-4 focus:outline-none text-[#0f2331]"
+                  >
+                    <Dialog.Close asChild>
+                      <button
+                        type="button"
+                        className="absolute top-4 right-4 p-1.5 rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] text-[#4d5c66] hover:text-[#0f2331] hover:border-[#0f2331] transition-colors cursor-pointer"
+                        aria-label="Stäng"
+                      >
+                        <IconX size={16} />
+                      </button>
+                    </Dialog.Close>
+
+                    <div className="space-y-1 pr-8">
+                      <div className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#b3381c]">
+                        <Radio className="h-3.5 w-3.5" />
+                        <span>{activeHarbor.vhfChannel} · FYR {activeHarbor.beaconCode}</span>
+                      </div>
+                      <Dialog.Title className="font-sans text-2xl font-bold text-[#0f2331] tracking-[-0.03em]">
+                        {activeHarbor.name}{" "}
+                        <span className="font-display italic font-normal text-[#4d5c66] text-xl">
+                          · {activeHarbor.region}
+                        </span>
+                      </Dialog.Title>
+                      <Dialog.Description className="text-[13.5px] text-[#23333f] leading-relaxed pt-1">
+                        {activeHarbor.summary}
+                      </Dialog.Description>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeHarbor.localSpecialty.map((tag) => (
+                        <span
+                          key={tag}
+                          className="font-mono text-[11px] px-2.5 py-0.5 rounded-[3px] bg-[#ffffff] border border-[#d7d5ca] text-[#0f2331]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Matching Builders in Harbor */}
+                    <div className="rounded-[5px] bg-[#ffffff] border border-[#d7d5ca] p-4 space-y-2.5">
+                      <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.11em] text-[#6c7982]">
+                        <span className="flex items-center gap-1.5">
+                          <Users className="h-3.5 w-3.5 text-[#b3381c]" />
+                          <span>Byggare i närliggande farled ({harborMatches.builders.length})</span>
+                        </span>
+                        <span>{activeHarbor.coordinates}</span>
+                      </div>
+
+                      <div className="divide-y divide-[#d7d5ca]/70">
+                        {harborMatches.builders.map((b) => (
+                          <Link
+                            key={b.id}
+                            href={`/u/${b.discordUsername}`}
+                            onClick={() => setActiveHarbor(null)}
+                            className="py-2 flex items-center justify-between gap-3 hover:bg-[#f6f4ed] px-1.5 rounded-[3px] transition-colors"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-[#0f2331] truncate">
+                                {b.displayName}{" "}
+                                <span className="font-normal text-[#4d5c66]">· {b.location}</span>
+                              </p>
+                              <p className="text-[11px] font-mono text-[#6c7982] truncate">
+                                {b.skills.slice(0, 3).join(" · ")}
+                              </p>
+                            </div>
+                            <IconArrowUpRight size={14} className="text-[#b3381c] shrink-0" />
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="pt-2 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#d7d5ca]">
+                      <button
+                        type="button"
+                        onClick={() => handleDockAtHarbor(activeHarbor)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white text-xs font-bold transition-colors cursor-pointer btn-tactile"
+                      >
+                        <MapPin className="h-3.5 w-3.5" />
+                        <span>Sätt som min hemmahamn</span>
+                      </button>
+
+                      <Link
+                        href={`/medlemmar?q=${encodeURIComponent(activeHarbor.localSpecialty[0] || activeHarbor.name)}`}
+                        onClick={() => setActiveHarbor(null)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#d7d5ca] hover:border-[#0f2331] bg-[#ffffff] text-[#0f2331] text-xs font-bold transition-colors"
+                      >
+                        <span>Sök besättning i {activeHarbor.name}</span>
+                        <IconArrowUpRight size={14} />
+                      </Link>
+                    </div>
+                  </motion.div>
+                </Dialog.Content>
+              </div>
+            </Dialog.Portal>
+          )}
+        </AnimatePresence>
+      </Dialog.Root>
+
+      {/* Launch Your Own 3D Ship Modal */}
+      <Dialog.Root open={showLaunchModal} onOpenChange={setShowLaunchModal}>
+        <AnimatePresence>
+          {showLaunchModal && (
+            <Dialog.Portal forceMount>
+              <Dialog.Overlay asChild>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 z-50 bg-[#0f2331]/65 backdrop-blur-sm"
+                />
+              </Dialog.Overlay>
+
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+                <Dialog.Content asChild>
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: 10 }}
+                    className="pointer-events-auto relative w-full max-w-md rounded-[7px] bg-[#f6f4ed] border border-[#d7d5ca] p-6 shadow-[0_24px_56px_-18px_rgba(15,35,49,0.45)] space-y-4 focus:outline-none text-[#0f2331]"
+                  >
+                    <Dialog.Close asChild>
+                      <button
+                        type="button"
+                        className="absolute top-4 right-4 p-1.5 rounded-[4px] bg-[#ffffff] border border-[#d7d5ca] text-[#4d5c66] hover:text-[#0f2331] hover:border-[#0f2331] transition-colors cursor-pointer"
+                        aria-label="Stäng"
+                      >
+                        <IconX size={16} />
+                      </button>
+                    </Dialog.Close>
+
+                    <div>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#b3381c]">
+                        Live 3D-Sjösättning
+                      </span>
+                      <Dialog.Title className="font-sans text-xl font-bold text-[#0f2331] mt-0.5">
+                        Sjösätt ett nytt skepp i skärgården
+                      </Dialog.Title>
+                      <Dialog.Description className="text-xs text-[#4d5c66] mt-1">
+                        Ditt projekt blir direkt ett 3D-skepp som seglar förbi kobbarna på startsidan.
+                      </Dialog.Description>
+                    </div>
+
+                    <form onSubmit={handleLaunchCustomShip} className="space-y-3.5 text-xs">
+                      <div>
+                        <label className="block font-mono text-[10px] uppercase tracking-[0.1em] text-[#4d5c66] mb-1">
+                          Skeppsnamn *
+                        </label>
+                        <input
+                          type="text"
+                          value={shipName}
+                          onChange={(e) => setShipName(e.target.value)}
+                          required
+                          className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#ffffff] px-3 py-2 text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block font-mono text-[10px] uppercase tracking-[0.1em] text-[#4d5c66] mb-1">
+                            Skeppsklass
+                          </label>
+                          <select
+                            value={shipType}
+                            onChange={(e) => setShipType(e.target.value as VesselType)}
+                            className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#ffffff] px-2.5 py-2 text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
+                          >
+                            <option value="sloop">Slup (Solo)</option>
+                            <option value="schooner">Skonare (Team)</option>
+                            <option value="galleon">Galeon (Plattform)</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block font-mono text-[10px] uppercase tracking-[0.1em] text-[#4d5c66] mb-1">
+                            Hemmahamn
+                          </label>
+                          <select
+                            value={shipHarbor}
+                            onChange={(e) => setShipHarbor(e.target.value)}
+                            className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#ffffff] px-2.5 py-2 text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
+                          >
+                            {ARCHIPELAGO_HARBORS.map((h) => (
+                              <option key={h.id} value={h.name}>
+                                {h.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block font-mono text-[10px] uppercase tracking-[0.1em] text-[#4d5c66] mb-1">
+                          Huvud-LLM
+                        </label>
+                        <select
+                          value={shipLlm}
+                          onChange={(e) => setShipLlm(e.target.value)}
+                          className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#ffffff] px-2.5 py-2 font-mono text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
+                        >
+                          {CANONICAL_LLMS.map((llm) => (
+                            <option key={llm} value={llm}>
+                              {llm}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block font-mono text-[10px] uppercase tracking-[0.1em] text-[#4d5c66] mb-1">
+                          Teknikstack (komma-separerad)
+                        </label>
+                        <input
+                          type="text"
+                          value={shipStackText}
+                          onChange={(e) => setShipStackText(e.target.value)}
+                          className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#ffffff] px-3 py-2 font-mono text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-mono text-[10px] uppercase tracking-[0.1em] text-[#4d5c66] mb-1">
+                          Kort skeppslogg
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={shipDescription}
+                          onChange={(e) => setShipDescription(e.target.value)}
+                          className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#ffffff] px-3 py-2 text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
+                        />
+                      </div>
+
+                      <div className="pt-2 flex justify-end gap-2 border-t border-[#d7d5ca]">
+                        <button
+                          type="button"
+                          onClick={() => setShowLaunchModal(false)}
+                          className="px-4 py-2 rounded-full border border-[#d7d5ca] text-[#4d5c66] hover:text-[#0f2331] font-semibold cursor-pointer"
+                        >
+                          Avbryt
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-5 py-2 rounded-full bg-[#b3381c] hover:bg-[#992d14] text-white font-bold cursor-pointer btn-tactile"
+                        >
+                          Sjösätt skeppet i 3D →
+                        </button>
+                      </div>
+                    </form>
                   </motion.div>
                 </Dialog.Content>
               </div>

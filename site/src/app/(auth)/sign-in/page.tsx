@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Anchor, ShieldCheck, ArrowRight, Sparkles } from "lucide-react";
+import { Anchor, ShieldCheck, ArrowRight, Sparkles, MapPin } from "lucide-react";
 import { DiscordIcon } from "@/components/ui/icons";
 import { useCommunityStore } from "@/lib/store";
 import { CANONICAL_LLMS, CANONICAL_SKILLS } from "@/lib/data/community-data";
+import { SAILOR_PORT_PRESETS } from "@/lib/data/archipelago-harbors";
 import { cn } from "@/lib/utils/cn";
 import { toast } from "sonner";
 
@@ -21,12 +22,14 @@ export default function SignInPage() {
   const router = useRouter();
   const members = useCommunityStore((state) => state.members);
   const upsertBuilderProfile = useCommunityStore((state) => state.upsertBuilderProfile);
+  const oauthConfigured = useCommunityStore((state) => state.oauthConfigured);
+  const syncFromServer = useCommunityStore((state) => state.syncFromServer);
 
   const [displayName, setDisplayName] = useState("");
   const [headline, setHeadline] = useState("");
   const [discordUsername, setDiscordUsername] = useState("");
   const [githubUsername, setGithubUsername] = useState("");
-  const [location] = useState("Stockholm / Distans");
+  const [location, setLocation] = useState("Smögen");
   const [commitment, setCommitment] = useState(COMMITMENT_PRESETS[0]);
   const [selectedSkills, setSelectedSkills] = useState<string[]>(["TypeScript", "Next.js", "Python"]);
   const [wantedSkills, setWantedSkills] = useState<string[]>(["Rust", "UI/UX Design"]);
@@ -34,6 +37,18 @@ export default function SignInPage() {
   const [exchangeTopic, setExchangeTopic] = useState("");
   const [gdprConsent, setGdprConsent] = useState(true);
   const [showDemoSwitch, setShowDemoSwitch] = useState(false);
+
+  useEffect(() => {
+    void syncFromServer();
+    if (typeof window !== "undefined") {
+      const qs = new URLSearchParams(window.location.search);
+      if (qs.get("oauth") === "unconfigured") {
+        toast.info("Discord OAuth kräver DISCORD_CLIENT_ID — fyll i snabbprofilen nedan.");
+      } else if (qs.get("oauth") === "failed" || qs.get("oauth") === "error") {
+        toast.error("Discord-inloggningen avbröts. Försök igen eller skapa profil lokalt.");
+      }
+    }
+  }, [syncFromServer]);
 
   const toggleItem = (
     list: string[],
@@ -84,9 +99,24 @@ export default function SignInPage() {
               Gå med i Skeppsvarvet
             </h1>
             <p className="text-xs sm:text-sm text-[#4d5c66] mt-0.5">
-              Registrera din byggprofil, dina utbytesämnen och din AI-stack för att matcha direkt med svenska byggare.
+              Välj skärgårdshamn, registrera din byggprofil och AI-stack — eller anslut via Discord OAuth.
             </p>
           </div>
+        </div>
+
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
+          <a
+            href="/api/auth/discord/login"
+            className="inline-flex items-center gap-2 rounded-[4px] bg-[#5865F2] hover:bg-[#4752c4] px-4 py-2 text-xs font-bold text-white transition-colors btn-tactile"
+          >
+            <DiscordIcon className="h-4 w-4 text-white" />
+            <span>
+              {oauthConfigured ? "Logga in med Discord OAuth →" : "Logga in med Discord (kräver OAuth-env)"}
+            </span>
+          </a>
+          <span className="font-mono text-[10.5px] text-[#6c7982]">
+            Eller mönstra på direkt nedan på 30 sek
+          </span>
         </div>
       </div>
 
@@ -161,6 +191,41 @@ export default function SignInPage() {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
+              Skärgårdshamn / Stad
+            </label>
+            <div className="space-y-2">
+              <div className="relative">
+                <MapPin className="h-3.5 w-3.5 text-[#b3381c] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="t.ex. Smögen, Sandhamn eller Göteborg"
+                  className="w-full rounded-[4px] border border-[#d7d5ca] bg-[#f6f4ed] pl-8 pr-3.5 py-2.5 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {SAILOR_PORT_PRESETS.map((port) => (
+                  <button
+                    key={port}
+                    type="button"
+                    onClick={() => setLocation(port)}
+                    className={cn(
+                      "rounded-full px-2.5 py-1 text-[10.5px] font-mono border transition-colors cursor-pointer",
+                      location === port
+                        ? "bg-[#b3381c] border-[#b3381c] text-white"
+                        : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
+                    )}
+                  >
+                    {port}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
