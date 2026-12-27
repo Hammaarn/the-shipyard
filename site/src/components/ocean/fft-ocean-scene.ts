@@ -10,7 +10,8 @@ import {
   type Gpu,
 } from "vgpu";
 import { sphere } from "vgpu/scene";
-import type { ShippedVessel, VesselType } from "@/types/member";
+import type { ShippedVessel, VesselStatus, VesselType } from "@/types/member";
+import { getPaintOption } from "@/lib/data/ship-stages";
 
 import bakeShader from "./shaders/bake.wgsl";
 import compositeWgsl from "./shaders/composite.wgsl";
@@ -23,6 +24,7 @@ import spectrumInitWgsl from "./shaders/spectrum-init.wgsl";
 import spectrumUpdateWgsl from "./shaders/spectrum-update.wgsl";
 import {
   buildArchipelagoMeshSet,
+  buildDockStageMeshSet,
   buildShipMeshSet,
   type ArchipelagoVariant,
   type MeshBuffers,
@@ -62,6 +64,8 @@ export interface ProjectedShipAnchor {
   hullX: number;
   hullY: number;
   isForeground: boolean;
+  isDocked?: boolean;
+  stage?: VesselStatus;
   visible: boolean;
 }
 
@@ -75,7 +79,8 @@ export interface ProjectedLandmarkAnchor {
 interface ShipEntity {
   vessel: ShippedVessel;
   solidDraw: Draw;
-  sailsDraw: Draw;
+  sailsDraw: Draw | null;
+  isDocked: boolean;
   laneZ: number;
   halfSpanX: number;
   phaseOffset: number;
@@ -106,6 +111,13 @@ const LTR_LANES = [
 const RTL_LANES = [
   { z: 54, halfSpanX: 58, phase: 0.38 },
   { z: 42, halfSpanX: 64, phase: 0.78 },
+] as const;
+
+const HARBOR_BERTHS = [
+  { harbor: "Smögen",    worldX: -48, worldZ: -14, heading: 0.36 },
+  { harbor: "Sandhamn",  worldX: 50,  worldZ: -18, heading: -0.45 },
+  { harbor: "Marstrand", worldX: -28, worldZ: -28, heading: 0.52 },
+  { harbor: "Vaxholm",   worldX: 28,  worldZ: -32, heading: -0.28 },
 ] as const;
 
 interface IslandPlacement {
@@ -337,6 +349,21 @@ export function buildOcean(gpu: Gpu, size: Size) {
       })(),
     };
 
+    const dockMeshSets = {
+      sloop: {
+        building: uploadMesh(buildDockStageMeshSet("sloop", "building").solid, "dock-sloop-keel"),
+        setting_sail: uploadMesh(buildDockStageMeshSet("sloop", "setting_sail").solid, "dock-sloop-painted"),
+      },
+      schooner: {
+        building: uploadMesh(buildDockStageMeshSet("schooner", "building").solid, "dock-schooner-keel"),
+        setting_sail: uploadMesh(buildDockStageMeshSet("schooner", "setting_sail").solid, "dock-schooner-painted"),
+      },
+      galleon: {
+        building: uploadMesh(buildDockStageMeshSet("galleon", "building").solid, "dock-galleon-keel"),
+        setting_sail: uploadMesh(buildDockStageMeshSet("galleon", "setting_sail").solid, "dock-galleon-painted"),
+      },
+    };
+
     const archipelagoMeshSets = {
       fishing_cove: (() => {
         const m = buildArchipelagoMeshSet("fishing_cove");
@@ -441,7 +468,14 @@ export function buildOcean(gpu: Gpu, size: Size) {
     function setShips(vessels: readonly ShippedVessel[]) {
       let ltrCount = 0;
       let rtlCount = 0;
-      shipEntities = vessels.slice(0, 8).map((vessel) => {
+      let berthIdx = 0;
+
+      const cruising = vessels.filter((v) => (v.stage ?? "shipped") === "shipped").slice(0, 7);
+      const docked = vessels
+        .filter((v) => v.stage === "building" || v.stage === "setting_sail")
+        .slice(0, 6);
+
+      const cruisingEntities: ShipEntity[] = cruising.map((vessel) => {
         const dirRight = vessel.direction !== "right-to-left";
         const idx = dirRight ? ltrCount++ : rtlCount++;
         const laneArr = dirRight ? LTR_LANES : RTL_LANES;
@@ -452,7 +486,9 @@ export function buildOcean(gpu: Gpu, size: Size) {
         const heading = dirRight ? -0.14 : Math.PI + 0.14;
         const scale = CLASS_SCALE[vessel.type] ?? 7.4;
         const draftOffset = -0.11;
-        const hullAccent = CLASS_ACCENT[vessel.type] ?? [0.2, 0.8, 0.6];
+        const hullAccent = vessel.paintColor
+          ? getPaintOption(vessel.paintColor).rgb
+          : CLASS_ACCENT[vessel.type] ?? [0.2, 0.8, 0.6];
         const phaseOffset = (lane.phase + stagger) % 1;
         const geomSet = meshSets[vessel.type] ?? meshSets.schooner;
 
@@ -493,6 +529,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
           vessel,
           solidDraw,
           sailsDraw,
+          isDocked: false,
           laneZ,
           halfSpanX,
           phaseOffset,
@@ -505,6 +542,67 @@ export function buildOcean(gpu: Gpu, size: Size) {
           worldZ: laneZ,
         };
       });
+
+      const dockedEntities: ShipEntity[] = docked.map((vessel) => {
+        const requestedHarbor = (vessel.harbor || "").toLowerCase();
+        const matchingBerthIdx = HARBOR_BERTHS.findIndex((b) =>
+          requestedHarbor.includes(b.harbor.toLowerCase())
+        );
+        const chosenIdx = matchingBerthIdx >= 0 ? matchingBerthIdx : berthIdx;
+        const berth = HARBOR_BERTHS[(chosenIdx + Math.floor(berthIdx / HARBOR_BERTHS.length)) % HARBOR_BERTHS.length];
+        const stackOffset = Math.floor(berthIdx / HARBOR_BERTHS.length) * 14;
+        berthIdx++;
+
+        const dockX = berth.worldX + (berth.worldX < 0 ? stackOffset : -stackOffset);
+        const dockZ = berth.worldZ + (berthIdx % 2 === 0 ? 5 : -4);
+        const dockStage = vessel.stage === "setting_sail" ? "setting_sail" : "building";
+        const geom = (dockMeshSets[vessel.type] ?? dockMeshSets.schooner)[dockStage];
+        const scale = (CLASS_SCALE[vessel.type] ?? 7.4) * 0.92;
+        const draftOffset = dockStage === "building" ? -0.02 : -0.10;
+        const hullAccent = vessel.paintColor
+          ? getPaintOption(vessel.paintColor).rgb
+          : CLASS_ACCENT[vessel.type] ?? [0.76, 0.22, 0.11];
+
+        const initState = {
+          scale,
+          heading: berth.heading,
+          hullAccent,
+          worldX: dockX,
+          worldZ: dockZ,
+          draftOffset,
+        };
+
+        const solidDraw = draw(gpu, {
+          shader: shipSurfaceWgsl,
+          geometry: geom,
+          cull: "none",
+          label: `dock-solid-${vessel.id}`,
+          set: {
+            u: shipUniform(identity, [0, 0, 0], initState, 0, sunDir(), 0),
+            disp: displacementTarget,
+            dispSamp: displacementSampler,
+          },
+        });
+
+        return {
+          vessel,
+          solidDraw,
+          sailsDraw: null,
+          isDocked: true,
+          laneZ: dockZ,
+          halfSpanX: 0,
+          phaseOffset: 0,
+          scale,
+          draftOffset,
+          mastHeightLocal: dockStage === "building" ? 0.85 : (CLASS_MAST_LOCAL[vessel.type] ?? 2.1),
+          heading: berth.heading,
+          hullAccent,
+          worldX: dockX,
+          worldZ: dockZ,
+        };
+      });
+
+      shipEntities = [...cruisingEntities, ...dockedEntities];
     }
 
     let hdr = own(
@@ -542,7 +640,8 @@ export function buildOcean(gpu: Gpu, size: Size) {
           if (isl.extraDraw) list.push(isl.extraDraw);
         }
         for (const s of shipEntities) {
-          list.push(s.solidDraw, s.sailsDraw);
+          list.push(s.solidDraw);
+          if (s.sailsDraw) list.push(s.sailsDraw);
         }
         return list;
       },
@@ -607,8 +706,9 @@ export function buildOcean(gpu: Gpu, size: Size) {
         colPass.dispatch(N, 1);
         bake.draw(displacementTarget);
 
-        // Advance ship course positions along ocean lanes with synchronized convoy spacing
+        // Advance cruising ships along open lanes; docked harbor builds stay moored beside their cove
         for (const s of shipEntities) {
+          if (s.isDocked) continue;
           const loopSec = 64;
           const progress = ((realTime / loopSec) + s.phaseOffset) % 1;
           const dir = s.vessel.direction !== "right-to-left" ? 1 : -1;
@@ -651,7 +751,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
         for (const s of shipEntities) {
           const u = shipUniform(viewProj, position, s, realTime, sun, 0);
           s.solidDraw.set({ u });
-          s.sailsDraw.set({ u });
+          s.sailsDraw?.set({ u });
         }
       },
       projectShipAnchors(
@@ -672,7 +772,9 @@ export function buildOcean(gpu: Gpu, size: Size) {
             mastY: mastProj.y,
             hullX: hullProj.x,
             hullY: hullProj.y,
-            isForeground: s.laneZ >= 38,
+            isForeground: !s.isDocked && s.laneZ >= 38,
+            isDocked: s.isDocked,
+            stage: s.vessel.stage || "shipped",
             visible:
               mastProj.visible &&
               mastProj.x >= 48 &&

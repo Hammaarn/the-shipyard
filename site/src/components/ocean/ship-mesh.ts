@@ -1,4 +1,4 @@
-import { VesselType } from "@/types/member";
+import { VesselStatus, VesselType } from "@/types/member";
 
 export interface MeshBuffers {
   vertexData: Float32Array;
@@ -327,11 +327,19 @@ interface HullStation {
   railHalfW: number;
 }
 
-function buildLoftedHull(solid: MeshBuilder, stations: HullStation[], sternOverhang = true) {
+function buildLoftedHull(
+  solid: MeshBuilder,
+  stations: HullStation[],
+  sternOverhang = true,
+  paintUpperHull = false
+) {
   const hullDark: Vec3 = [0.22, 0.14, 0.09];
   const hullMid: Vec3 = [0.34, 0.21, 0.12];
+  const hullPainted: Vec3 = [0.92, 0.90, 0.88];
   const deckTeak: Vec3 = [0.56, 0.39, 0.23];
   const brassTrim: Vec3 = [0.88, 0.68, 0.26];
+  const upperMat = paintUpperHull ? 5 : 0;
+  const upperCol = paintUpperHull ? hullPainted : hullMid;
 
   for (let i = 0; i < stations.length - 1; i++) {
     const a = stations[i];
@@ -358,11 +366,11 @@ function buildLoftedHull(solid: MeshBuilder, stations: HullStation[], sternOverh
 
     // Starboard side (+Z): outward normal points +Z / -Y
     solid.addFlatQuad(aKeel, bKeel, bBilgeS, aBilgeS, hullDark, 0);
-    solid.addFlatQuad(aBilgeS, bBilgeS, bRailS, aRailS, hullMid, 0);
+    solid.addFlatQuad(aBilgeS, bBilgeS, bRailS, aRailS, upperCol, upperMat);
 
     // Port side (-Z): outward normal points -Z / -Y
     solid.addFlatQuad(bKeel, aKeel, aBilgeP, bBilgeP, hullDark, 0);
-    solid.addFlatQuad(bBilgeP, aBilgeP, aRailP, bRailP, hullMid, 0);
+    solid.addFlatQuad(bBilgeP, aBilgeP, aRailP, bRailP, upperCol, upperMat);
 
     // Brass sheer rubbing strake along upper rail
     solid.addFlatQuad(
@@ -405,10 +413,113 @@ function buildLoftedHull(solid: MeshBuilder, stations: HullStation[], sternOverh
       [s0.x, s0.bilgeY, s0.bilgeHalfW],
       [s0.x, s0.railY, s0.railHalfW],
       [s0.x, s0.railY, -s0.railHalfW],
-      hullMid,
-      0
+      upperCol,
+      upperMat
     );
   }
+}
+
+function getStationsForType(type: VesselType): HullStation[] {
+  if (type === "sloop") {
+    return [
+      { x: -0.95, keelY: -0.18, bilgeY: 0.04, deckY: 0.24, railY: 0.30, bilgeHalfW: 0.18, deckHalfW: 0.22, railHalfW: 0.24 },
+      { x: -0.55, keelY: -0.24, bilgeY: 0.00, deckY: 0.22, railY: 0.29, bilgeHalfW: 0.26, deckHalfW: 0.31, railHalfW: 0.33 },
+      { x: 0.00,  keelY: -0.26, bilgeY: -0.02, deckY: 0.21, railY: 0.29, bilgeHalfW: 0.30, deckHalfW: 0.36, railHalfW: 0.38 },
+      { x: 0.55,  keelY: -0.22, bilgeY: 0.02, deckY: 0.23, railY: 0.32, bilgeHalfW: 0.21, deckHalfW: 0.27, railHalfW: 0.30 },
+      { x: 1.00,  keelY: -0.06, bilgeY: 0.12, deckY: 0.28, railY: 0.37, bilgeHalfW: 0.06, deckHalfW: 0.09, railHalfW: 0.11 },
+      { x: 1.22,  keelY: 0.16,  bilgeY: 0.26, deckY: 0.35, railY: 0.42, bilgeHalfW: 0.01, deckHalfW: 0.015, railHalfW: 0.02 },
+    ];
+  }
+  if (type === "schooner") {
+    return [
+      { x: -1.12, keelY: -0.16, bilgeY: 0.06, deckY: 0.28, railY: 0.36, bilgeHalfW: 0.20, deckHalfW: 0.25, railHalfW: 0.27 },
+      { x: -0.72, keelY: -0.26, bilgeY: -0.02, deckY: 0.24, railY: 0.33, bilgeHalfW: 0.30, deckHalfW: 0.36, railHalfW: 0.38 },
+      { x: 0.00,  keelY: -0.28, bilgeY: -0.04, deckY: 0.22, railY: 0.32, bilgeHalfW: 0.34, deckHalfW: 0.40, railHalfW: 0.43 },
+      { x: 0.65,  keelY: -0.24, bilgeY: 0.00, deckY: 0.25, railY: 0.35, bilgeHalfW: 0.24, deckHalfW: 0.30, railHalfW: 0.33 },
+      { x: 1.14,  keelY: -0.06, bilgeY: 0.14, deckY: 0.31, railY: 0.42, bilgeHalfW: 0.07, deckHalfW: 0.10, railHalfW: 0.12 },
+      { x: 1.38,  keelY: 0.18,  bilgeY: 0.30, deckY: 0.40, railY: 0.48, bilgeHalfW: 0.01, deckHalfW: 0.015, railHalfW: 0.02 },
+    ];
+  }
+  return [
+    { x: -1.25, keelY: -0.14, bilgeY: 0.12, deckY: 0.44, railY: 0.58, bilgeHalfW: 0.24, deckHalfW: 0.30, railHalfW: 0.32 },
+    { x: -0.82, keelY: -0.28, bilgeY: -0.02, deckY: 0.34, railY: 0.46, bilgeHalfW: 0.34, deckHalfW: 0.40, railHalfW: 0.42 },
+    { x: -0.10, keelY: -0.32, bilgeY: -0.06, deckY: 0.26, railY: 0.38, bilgeHalfW: 0.38, deckHalfW: 0.45, railHalfW: 0.48 },
+    { x: 0.62,  keelY: -0.28, bilgeY: -0.02, deckY: 0.28, railY: 0.40, bilgeHalfW: 0.30, deckHalfW: 0.36, railHalfW: 0.39 },
+    { x: 1.15,  keelY: -0.08, bilgeY: 0.16, deckY: 0.36, railY: 0.48, bilgeHalfW: 0.11, deckHalfW: 0.15, railHalfW: 0.17 },
+    { x: 1.46,  keelY: 0.20,  bilgeY: 0.34, deckY: 0.46, railY: 0.55, bilgeHalfW: 0.02, deckHalfW: 0.025, railHalfW: 0.03 },
+  ];
+}
+
+export function buildDockStageMeshSet(
+  type: VesselType,
+  stage: Extract<VesselStatus, "building" | "setting_sail">
+): ShipMeshSet {
+  const solid = new MeshBuilder();
+  const sails = new MeshBuilder();
+  const stations = getStationsForType(type);
+
+  const rawOak: Vec3 = [0.68, 0.50, 0.30];
+  const darkBeam: Vec3 = [0.42, 0.28, 0.16];
+  const sparWood: Vec3 = [0.46, 0.30, 0.16];
+  const brassColor: Vec3 = [0.90, 0.70, 0.28];
+  const furledCanvas: Vec3 = [0.92, 0.88, 0.79];
+  const lanternAmber: Vec3 = [2.4, 1.35, 0.45];
+  const cabinWood: Vec3 = [0.40, 0.26, 0.15];
+
+  if (stage === "building") {
+    for (let i = 0; i < stations.length - 1; i++) {
+      const a = stations[i];
+      const b = stations[i + 1];
+      solid.addCylinderSegment([a.x, a.keelY, 0], [b.x, b.keelY, 0], 0.044, 0.044, 6, darkBeam, 1);
+      solid.addCylinderSegment([a.x, a.railY, a.railHalfW], [b.x, b.railY, b.railHalfW], 0.024, 0.024, 6, rawOak, 1);
+      solid.addCylinderSegment([a.x, a.railY, -a.railHalfW], [b.x, b.railY, -b.railHalfW], 0.024, 0.024, 6, rawOak, 1);
+    }
+
+    for (const s of stations) {
+      solid.addCylinderSegment([s.x, s.keelY, 0], [s.x, s.bilgeY, s.bilgeHalfW], 0.026, 0.022, 6, rawOak, 1);
+      solid.addCylinderSegment([s.x, s.bilgeY, s.bilgeHalfW], [s.x, s.railY, s.railHalfW], 0.022, 0.018, 6, rawOak, 1);
+      solid.addCylinderSegment([s.x, s.keelY, 0], [s.x, s.bilgeY, -s.bilgeHalfW], 0.026, 0.022, 6, rawOak, 1);
+      solid.addCylinderSegment([s.x, s.bilgeY, -s.bilgeHalfW], [s.x, s.railY, -s.railHalfW], 0.022, 0.018, 6, rawOak, 1);
+      if (s.railHalfW > 0.14) {
+        solid.addCylinderSegment([s.x, s.deckY, -s.deckHalfW], [s.x, s.deckY, s.deckHalfW], 0.020, 0.020, 6, darkBeam, 1);
+      }
+    }
+
+    const sFirst = stations[0];
+    const sLast = stations[stations.length - 1];
+    solid.addCylinderSegment([sFirst.x, sFirst.keelY, 0], [sFirst.x, sFirst.railY + 0.08, 0], 0.04, 0.032, 6, darkBeam, 1);
+    solid.addCylinderSegment([sLast.x, sLast.keelY, 0], [sLast.x + 0.14, sLast.railY + 0.18, 0], 0.04, 0.026, 6, darkBeam, 1);
+    solid.addBox(-0.45, -0.28, 0, 0.18, 0.12, 0.85, darkBeam, 1);
+    solid.addBox(0.45, -0.28, 0, 0.18, 0.12, 0.80, darkBeam, 1);
+
+    return { solid: solid.build(), sails: sails.build() };
+  }
+
+  buildLoftedHull(solid, stations, true, true);
+  solid.addBox(-0.32, 0.30, 0, 0.46, 0.15, 0.32, cabinWood, 1);
+  solid.addBox(-0.56, 0.32, 0, 0.04, 0.06, 0.18, lanternAmber, 4);
+
+  if (type === "sloop") {
+    solid.addCylinderSegment([0.05, 0.20, 0], [-0.02, 1.88, 0], 0.036, 0.016, 8, sparWood, 0);
+    solid.addCylinderSegment([-0.02, 1.88, 0], [-0.02, 1.94, 0], 0.02, 0.006, 6, brassColor, 3);
+    solid.addCylinderSegment([0.05, 0.46, 0], [-0.88, 0.43, 0], 0.022, 0.016, 6, sparWood, 0);
+    solid.addCylinderSegment([0.02, 0.50, 0], [-0.82, 0.47, 0], 0.055, 0.042, 7, furledCanvas, 2);
+  } else if (type === "schooner") {
+    solid.addCylinderSegment([0.52, 0.22, 0], [0.46, 1.78, 0], 0.036, 0.016, 8, sparWood, 0);
+    solid.addCylinderSegment([-0.18, 0.20, 0], [-0.26, 2.08, 0], 0.040, 0.018, 8, sparWood, 0);
+    solid.addCylinderSegment([0.50, 0.48, 0], [-0.08, 0.46, 0], 0.022, 0.016, 6, sparWood, 0);
+    solid.addCylinderSegment([-0.20, 0.50, 0], [-1.04, 0.48, 0], 0.024, 0.018, 6, sparWood, 0);
+    solid.addCylinderSegment([0.46, 0.52, 0], [-0.04, 0.50, 0], 0.05, 0.04, 7, furledCanvas, 2);
+    solid.addCylinderSegment([-0.24, 0.54, 0], [-0.98, 0.52, 0], 0.058, 0.044, 7, furledCanvas, 2);
+  } else {
+    solid.addCylinderSegment([0.75, 0.26, 0], [0.73, 1.94, 0], 0.038, 0.018, 8, sparWood, 0);
+    solid.addCylinderSegment([0.00, 0.22, 0], [-0.03, 2.34, 0], 0.046, 0.020, 8, sparWood, 0);
+    solid.addCylinderSegment([-0.75, 0.40, 0], [-0.80, 1.74, 0], 0.032, 0.015, 8, sparWood, 0);
+    solid.addCylinderSegment([0.76, 1.24, -0.44], [0.76, 1.24, 0.44], 0.04, 0.04, 6, furledCanvas, 2);
+    solid.addCylinderSegment([0.01, 1.44, -0.56], [0.01, 1.44, 0.56], 0.05, 0.05, 6, furledCanvas, 2);
+  }
+
+  return { solid: solid.build(), sails: sails.build() };
 }
 
 export function buildShipMeshSet(type: VesselType): ShipMeshSet {
@@ -432,7 +543,7 @@ export function buildShipMeshSet(type: VesselType): ShipMeshSet {
       { x: 1.00,  keelY: -0.06, bilgeY: 0.12, deckY: 0.28, railY: 0.37, bilgeHalfW: 0.06, deckHalfW: 0.09, railHalfW: 0.11 },
       { x: 1.22,  keelY: 0.16,  bilgeY: 0.26, deckY: 0.35, railY: 0.42, bilgeHalfW: 0.01, deckHalfW: 0.015, railHalfW: 0.02 },
     ];
-    buildLoftedHull(solid, stations);
+    buildLoftedHull(solid, stations, true, true);
 
     // Keel ballast fin
     solid.addBox(-0.1, -0.34, 0, 0.72, 0.24, 0.04, [0.16, 0.11, 0.08], 0);
@@ -484,7 +595,7 @@ export function buildShipMeshSet(type: VesselType): ShipMeshSet {
       { x: 1.14,  keelY: -0.06, bilgeY: 0.14, deckY: 0.31, railY: 0.42, bilgeHalfW: 0.07, deckHalfW: 0.10, railHalfW: 0.12 },
       { x: 1.38,  keelY: 0.18,  bilgeY: 0.30, deckY: 0.40, railY: 0.48, bilgeHalfW: 0.01, deckHalfW: 0.015, railHalfW: 0.02 },
     ];
-    buildLoftedHull(solid, stations);
+    buildLoftedHull(solid, stations, true, true);
 
     // Raised stern deckhouse & warm windows
     solid.addBox(-0.68, 0.33, 0, 0.56, 0.18, 0.38, cabinWood, 1);
@@ -538,7 +649,7 @@ export function buildShipMeshSet(type: VesselType): ShipMeshSet {
       { x: 1.15,  keelY: -0.08, bilgeY: 0.16, deckY: 0.36, railY: 0.48, bilgeHalfW: 0.11, deckHalfW: 0.15, railHalfW: 0.17 },
       { x: 1.46,  keelY: 0.20,  bilgeY: 0.34, deckY: 0.46, railY: 0.55, bilgeHalfW: 0.02, deckHalfW: 0.025, railHalfW: 0.03 },
     ];
-    buildLoftedHull(solid, stations);
+    buildLoftedHull(solid, stations, true, true);
 
     // Stern gallery castle & glowing lantern bank
     solid.addBox(-0.92, 0.48, 0, 0.62, 0.22, 0.48, cabinWood, 1);

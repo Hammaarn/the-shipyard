@@ -118,10 +118,18 @@ export async function POST(req: NextRequest) {
       const { name, options } = body.data || {};
 
       if (name === "profil") {
-        const member =
-          members.find(
-            (m) => m.discordUserId === callerId || m.discordUsername === callerUsername
-          ) || members[0];
+        const member = members.find(
+          (m) => m.discordUserId === callerId || m.discordUsername === callerUsername
+        );
+
+        if (!member) {
+          return NextResponse.json({
+            type: RESPONSE_CHANNEL_MESSAGE,
+            data: {
+              content: `Ingen skepparprofil registrerad för **@${callerUsername}** ännu. Skapa din profil på ${siteUrl}/sign-in för att synkas i varvet.`,
+            },
+          });
+        }
 
         const embed = {
           title: `Skeppsvarvet · ${member.displayName}`,

@@ -360,6 +360,7 @@ export default function SignInPage() {
 
       {/* Secondary collapsed profile preview switcher */}
       <div className="pt-3 border-t border-[#d7d5ca] space-y-2">
+        {/* Empty state or profile preview switcher */}
         <div className="flex items-center justify-between text-[11px] text-[#6c7982]">
           <span className="flex items-center gap-1">
             <ShieldCheck className="h-3.5 w-3.5 text-[#1f6b53]" />
@@ -371,19 +372,21 @@ export default function SignInPage() {
             </span>
           </span>
 
-          <button
-            type="button"
-            onClick={() => setShowDemoSwitch((s) => !s)}
-            className="text-[#4d5c66] hover:text-[#0f2331] underline cursor-pointer"
-          >
-            {showDemoSwitch ? "Dölj profilväljare" : "Byt aktiv profil"}
-          </button>
+          {members.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowDemoSwitch((s) => !s)}
+              className="text-[#4d5c66] hover:text-[#0f2331] underline cursor-pointer"
+            >
+              {showDemoSwitch ? "Dölj profilväljare" : "Byt aktiv profil"}
+            </button>
+          )}
         </div>
 
-        {showDemoSwitch && (
+        {showDemoSwitch && members.length > 0 && (
           <div className="flex items-center gap-2 pt-1">
             <select
-              value={members[0]?.id || "m-current"}
+              value={members[0]?.id || ""}
               onChange={(e) => {
                 useCommunityStore.setState({ currentMemberId: e.target.value });
                 toast.success("Aktiv byggprofil uppdaterad");

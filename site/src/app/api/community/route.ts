@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   addMatchProposalInRepo,
   addMissionInRepo,
+  advanceShipStageInRepo,
   deleteMemberInRepo,
   getCommunitySnapshot,
   incrementMissionApplicantInRepo,
@@ -13,6 +14,8 @@ import type {
   MemberProfile,
   MissionListing,
   ShippedVessel,
+  VesselPaintId,
+  VesselStatus,
 } from "@/types/member";
 
 export async function GET() {
@@ -36,6 +39,13 @@ type CommunityMutationBody =
   | { action: "create_mission"; mission: MissionListing }
   | { action: "apply_mission"; missionId: string }
   | { action: "launch_ship"; vessel: ShippedVessel; ownerMemberId?: string }
+  | {
+      action: "advance_stage";
+      vesselId: string;
+      nextStage: VesselStatus;
+      paintColor?: VesselPaintId;
+      harbor?: string;
+    }
   | { action: "send_match"; proposal: MatchConnection };
 
 export async function POST(req: NextRequest) {
@@ -76,6 +86,18 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ error: "Ogiltigt skepp" }, { status: 400 });
         }
         const snap = await launchShipInRepo(body.vessel, body.ownerMemberId);
+        return NextResponse.json({ ok: true, updatedAt: snap.updatedAt });
+      }
+      case "advance_stage": {
+        if (!body.vesselId || !body.nextStage) {
+          return NextResponse.json({ error: "Saknar skepps-ID eller stadium" }, { status: 400 });
+        }
+        const snap = await advanceShipStageInRepo(
+          body.vesselId,
+          body.nextStage,
+          body.paintColor,
+          body.harbor
+        );
         return NextResponse.json({ ok: true, updatedAt: snap.updatedAt });
       }
       case "send_match": {

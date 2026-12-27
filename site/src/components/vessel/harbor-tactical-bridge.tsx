@@ -14,7 +14,8 @@ import {
 import { DiscordIcon } from "@/components/ui/icons";
 import { useCommunityStore } from "@/lib/store";
 import { useHasHydrated } from "@/lib/utils/use-has-hydrated";
-import { INITIAL_MEMBERS, INITIAL_TEAMS } from "@/lib/data/community-data";
+import { AMBIENT_SAILING_VESSELS } from "@/lib/data/community-data";
+import { getStageMeta } from "@/lib/data/ship-stages";
 
 export interface VesselBerth {
   id: string;
@@ -47,59 +48,53 @@ export function HarborTacticalBridge() {
   const shouldReduce = useReducedMotion();
   const hydrated = useHasHydrated();
   const storeMembers = useCommunityStore((state) => state.members);
+  const storeBuilds = useCommunityStore((state) => state.shippedVessels);
   const storeTeams = useCommunityStore((state) => state.teams);
-  const storeCurrentMember = useCommunityStore((state) => state.getCurrentMember());
 
-  const members = hydrated ? storeMembers : INITIAL_MEMBERS;
-  const teams = hydrated ? storeTeams : INITIAL_TEAMS;
-  const currentMember = hydrated ? storeCurrentMember : INITIAL_MEMBERS[0];
+  const members = useMemo(() => (hydrated ? storeMembers : []), [hydrated, storeMembers]);
+  const builds = useMemo(() => (hydrated ? storeBuilds : []), [hydrated, storeBuilds]);
+  const teams = useMemo(() => (hydrated ? storeTeams : []), [hydrated, storeTeams]);
 
   const liveBerths = useMemo<VesselBerth[]>(() => {
     const list: VesselBerth[] = [];
 
-    if (currentMember?.activeVessel) {
-      const v = currentMember.activeVessel;
-      const coords = getDeterministicRadarCoords(v.id || "current-vessel");
+    builds.forEach((b) => {
+      const coords = getDeterministicRadarCoords(b.id);
+      const st = b.stage || "shipped";
       list.push({
-        id: v.id,
-        name: v.name,
-        designation: v.hullDesignation || (v.type === "sloop" ? "SLUP-01" : v.type === "galleon" ? "GALEON-01" : "SKONARE-01"),
-        type: v.type,
+        id: b.id,
+        name: b.name,
+        designation: `${b.type.toUpperCase()} · ${getStageMeta(st).shortLabel.toUpperCase()}`,
+        type: b.type,
         bearingDeg: coords.bearingDeg,
         distanceNm: coords.distanceNm,
-        status: v.status === "shipped" ? "shipped" : v.status === "setting_sail" ? "docked" : "building",
-        lead: v.crewStationLead || `${currentMember.displayName} (Skeppare)`,
-        rolesNeeded: v.crewRolesNeeded && v.crewRolesNeeded.length > 0
-          ? v.crewRolesNeeded
-          : currentMember.isOpenForCollaboration
-          ? ["Besättningsman (Söker)"]
-          : ["Fulltalig besättning"],
-        stack: v.cargo && v.cargo.length > 0 ? v.cargo : currentMember.skills.slice(0, 4),
-        readinessPct: v.status === "shipped" ? 100 : v.status === "setting_sail" ? 85 : 65,
-        description: v.description,
+        status: st === "shipped" ? "shipped" : st === "setting_sail" ? "docked" : "building",
+        lead: `${b.authorName} (${b.harbor || "Skärgården"})`,
+        rolesNeeded: st === "shipped" ? ["Skippat projekt till havs"] : [getStageMeta(st).title],
+        stack: b.stack.length > 0 ? b.stack : ["TypeScript", "Next.js"],
+        readinessPct: st === "shipped" ? 100 : st === "setting_sail" ? 72 : 35,
+        description: b.description,
       });
-    }
+    });
 
     members.forEach((m) => {
-      if (m.id !== currentMember?.id && m.activeVessel) {
+      if (m.activeVessel && !list.some((item) => item.id === m.activeVessel!.id)) {
         const v = m.activeVessel;
         const coords = getDeterministicRadarCoords(v.id || m.id);
         list.push({
           id: v.id,
           name: v.name,
-          designation: v.hullDesignation || (v.type === "sloop" ? "SLUP-02" : v.type === "galleon" ? "GALEON-02" : "SKONARE-02"),
+          designation: v.hullDesignation || v.type.toUpperCase(),
           type: v.type,
           bearingDeg: coords.bearingDeg,
           distanceNm: coords.distanceNm,
           status: v.status === "shipped" ? "shipped" : v.status === "setting_sail" ? "docked" : "building",
-          lead: v.crewStationLead || `${m.displayName} (Skeppare)`,
+          lead: v.crewStationLead || m.displayName,
           rolesNeeded: v.crewRolesNeeded && v.crewRolesNeeded.length > 0
             ? v.crewRolesNeeded
-            : m.isOpenForCollaboration
-            ? ["Besättningsman (Söker)"]
-            : ["Fulltalig"],
+            : [getStageMeta(v.status).shortLabel],
           stack: v.cargo && v.cargo.length > 0 ? v.cargo : m.skills.slice(0, 4),
-          readinessPct: v.status === "shipped" ? 100 : 75,
+          readinessPct: v.status === "shipped" ? 100 : v.status === "setting_sail" ? 75 : 35,
           description: v.description,
         });
       }
@@ -112,38 +107,41 @@ export function HarborTacticalBridge() {
       list.push({
         id: t.id,
         name: t.vesselName || `S/Y ${t.teamName}`,
-        designation: t.vesselType === "sloop" ? "SLUP-T1" : t.vesselType === "galleon" ? "GALEON-T1" : "SKONARE-T1",
+        designation: t.vesselType.toUpperCase(),
         type: t.vesselType,
         bearingDeg: coords.bearingDeg,
         distanceNm: coords.distanceNm,
         status: "building",
         lead: `${t.creatorName} (Team Lead)`,
         rolesNeeded: openRoleTitles.length > 0 ? openRoleTitles : ["Fulltalig besättning"],
-        stack: stack.length > 0 ? stack : ["TypeScript", "Next.js", "AI Pipeline"],
+        stack: stack.length > 0 ? stack : ["TypeScript", "Next.js"],
         readinessPct: Math.min(95, Math.max(35, 100 - openRoleTitles.length * 15)),
         description: t.pitch,
       });
     });
 
-    if (list.length < 2) {
-      list.push({
-        id: "vessel-openllm-fallback",
-        name: "S/Y Polstjärnan (OpenLLM-Sverige)",
-        designation: "SKONARE-01",
-        type: "schooner",
-        bearingDeg: 138,
-        distanceNm: 3.8,
-        status: "docked",
-        lead: "Varvsledningen",
-        rolesNeeded: ["Rorsman (Frontend UI)", "Maskinist (ML-Pipeline)"],
-        stack: ["Rust", "Next.js 16", "PyTorch", "FastAPI"],
-        readinessPct: 82,
-        description: "Öppet svenskspråkigt agentramverk optimerat för lokala modeller.",
+    if (list.length === 0) {
+      AMBIENT_SAILING_VESSELS.forEach((amb) => {
+        const coords = getDeterministicRadarCoords(amb.id);
+        list.push({
+          id: amb.id,
+          name: amb.name,
+          designation: "FARLED",
+          type: amb.type,
+          bearingDeg: coords.bearingDeg,
+          distanceNm: coords.distanceNm,
+          status: "shipped",
+          lead: `Skärgårdsflottan · ${amb.harbor || "Skärgården"}`,
+          rolesNeeded: ["Patrullerar farleden"],
+          stack: amb.stack,
+          readinessPct: 100,
+          description: amb.description,
+        });
       });
     }
 
     return list;
-  }, [members, teams, currentMember]);
+  }, [builds, members, teams]);
 
   const [selectedBerthId, setSelectedBerthId] = useState<string | null>(null);
   const selectedBerth = useMemo(() => {
@@ -392,7 +390,13 @@ export function HarborTacticalBridge() {
                     }`}
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                    <span>{selectedBerth.status === "shipped" ? "Till havs" : "I Sjöboden"}</span>
+                    <span>
+                      {selectedBerth.status === "shipped"
+                        ? "Skippat · Till havs"
+                        : selectedBerth.status === "docked"
+                        ? "Detaljer & Målning"
+                        : "I hamn · Kölsträckning"}
+                    </span>
                   </span>
                 </div>
 

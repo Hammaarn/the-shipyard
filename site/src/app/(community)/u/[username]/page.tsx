@@ -22,7 +22,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
 import { useHasHydrated } from "@/lib/utils/use-has-hydrated";
-import { INITIAL_MEMBERS } from "@/lib/data/community-data";
+import { getStageMeta } from "@/lib/data/ship-stages";
 import { VesselBlueprint } from "@/components/vessel/vessel-blueprint";
 import { SeaworthySeal } from "@/components/vessel/seaworthy-seal";
 
@@ -37,9 +37,10 @@ export default function MemberProfilePage({
   const hydrated = useHasHydrated();
   const storeMembers = useCommunityStore((state) => state.members);
   const storeCurrentMember = useCommunityStore((state) => state.getCurrentMember());
+  const advanceVesselStage = useCommunityStore((state) => state.advanceVesselStage);
 
-  const members = hydrated ? storeMembers : INITIAL_MEMBERS;
-  const currentMember = hydrated ? storeCurrentMember : INITIAL_MEMBERS[0];
+  const members = useMemo(() => (hydrated ? storeMembers : []), [hydrated, storeMembers]);
+  const currentMember = hydrated ? storeCurrentMember : undefined;
 
   const member = useMemo(() => {
     const clean = username.toLowerCase().replace("@", "");
@@ -91,9 +92,7 @@ export default function MemberProfilePage({
             <div className="relative z-10 hidden sm:flex items-center gap-2 rounded-full bg-[#0b1b26] border border-[#203a4c] px-3 py-1 text-xs text-[#f6f4ed] font-mono">
               <IconShip size={14} className="text-[#b3381c]" />
               <span>
-                {member.activeVessel.status === "shipped"
-                  ? `Satt segel: ${member.activeVessel.name}`
-                  : `Bygger i varvet: ${member.activeVessel.name}`}
+                {getStageMeta(member.activeVessel.status).shortLabel}: {member.activeVessel.name}
               </span>
             </div>
           )}
@@ -281,6 +280,16 @@ export default function MemberProfilePage({
                   </div>
                   <VesselBlueprint
                     vessel={member.activeVessel}
+                    onAdvanceStage={
+                      isOwnProfile
+                        ? (nextStage) => {
+                            advanceVesselStage(member.activeVessel!.id, nextStage);
+                            toast.success(
+                              `${member.activeVessel!.name} → ${getStageMeta(nextStage).shortLabel}!`
+                            );
+                          }
+                        : undefined
+                    }
                     onRoleClick={() => {
                       window.open(`https://discord.com/users/${member.discordUserId}`, "_blank");
                     }}

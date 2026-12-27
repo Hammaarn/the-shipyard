@@ -28,8 +28,6 @@ import { useHasHydrated } from "@/lib/utils/use-has-hydrated";
 import {
   CANONICAL_LLMS,
   CANONICAL_SKILLS,
-  INITIAL_MEMBERS,
-  INITIAL_MISSIONS,
 } from "@/lib/data/community-data";
 import {
   buildMatchProfile,
@@ -99,13 +97,25 @@ export function KnowledgePartnerMatcher() {
   const storeConnections = useCommunityStore((state) => state.matchConnections ?? []);
   const sendMatchProposal = useCommunityStore((state) => state.sendMatchProposal);
 
-  const members = hydrated ? storeMembers : INITIAL_MEMBERS;
-  const missions = hydrated ? storeMissions : INITIAL_MISSIONS;
-  const currentMember = hydrated ? storeCurrentMember : INITIAL_MEMBERS[0];
+  const members = useMemo(() => (hydrated ? storeMembers : []), [hydrated, storeMembers]);
+  const missions = useMemo(() => (hydrated ? storeMissions : []), [hydrated, storeMissions]);
+  const currentMember = hydrated ? storeCurrentMember : undefined;
   const matchConnections = useMemo(
     () => (hydrated ? storeConnections : []),
     [hydrated, storeConnections]
   );
+
+  const [guestDraft, setGuestDraft] = useState<{
+    skills: string[];
+    llms: string[];
+    wanted: string[];
+    seeking: CollaborationIntent[];
+  }>({
+    skills: DEFAULT_SKILLS,
+    llms: DEFAULT_LLMS,
+    wanted: DEFAULT_WANTED_SKILLS,
+    seeking: DEFAULT_SEEKING,
+  });
 
   const [matchFilter, setMatchFilter] = useState<"all" | "mutual" | "cofounder" | "sent">("all");
   const [inspectedMember, setInspectedMember] = useState<MemberProfile | null>(null);
@@ -114,25 +124,33 @@ export function KnowledgePartnerMatcher() {
   const [proposalNote, setProposalNote] = useState("");
 
   const activeSkills = useMemo(
-    () => currentMember?.skills ?? DEFAULT_SKILLS,
-    [currentMember]
+    () => currentMember?.skills ?? guestDraft.skills,
+    [currentMember, guestDraft.skills]
   );
   const activeLlms = useMemo(
-    () => currentMember?.llms ?? DEFAULT_LLMS,
-    [currentMember]
+    () => currentMember?.llms ?? guestDraft.llms,
+    [currentMember, guestDraft.llms]
   );
   const activeSeeking = useMemo(
-    () => currentMember?.seeking ?? DEFAULT_SEEKING,
-    [currentMember]
+    () => currentMember?.seeking ?? guestDraft.seeking,
+    [currentMember, guestDraft.seeking]
   );
   const activeWanted = useMemo(
-    () => currentMember?.knowledgeWanted ?? DEFAULT_WANTED_SKILLS,
-    [currentMember]
+    () => currentMember?.knowledgeWanted ?? guestDraft.wanted,
+    [currentMember, guestDraft.wanted]
   );
 
   const matchProfile = useMemo(
-    () => buildMatchProfile(currentMember),
-    [currentMember]
+    () =>
+      currentMember
+        ? buildMatchProfile(currentMember)
+        : {
+            skills: guestDraft.skills,
+            llms: guestDraft.llms,
+            seeking: guestDraft.seeking,
+            wantedSkills: guestDraft.wanted,
+          },
+    [currentMember, guestDraft]
   );
 
   const rankedPartners = useMemo(
@@ -166,50 +184,62 @@ export function KnowledgePartnerMatcher() {
   }, [matchProfile, missions]);
 
   const toggleSkill = (skill: string) => {
-    if (!currentMember) return;
     const exists = activeSkills.includes(skill);
-    const next = exists
-      ? activeSkills.filter((s) => s !== skill)
-      : [...activeSkills, skill];
-    updateMemberProfile(currentMember.id, { skills: next });
+    const next = exists ? activeSkills.filter((s) => s !== skill) : [...activeSkills, skill];
+    if (currentMember) {
+      updateMemberProfile(currentMember.id, { skills: next });
+    } else {
+      setGuestDraft((prev) => ({ ...prev, skills: next }));
+    }
   };
 
   const toggleLlm = (llm: string) => {
-    if (!currentMember) return;
     const exists = activeLlms.includes(llm);
-    const next = exists
-      ? activeLlms.filter((l) => l !== llm)
-      : [...activeLlms, llm];
-    updateMemberProfile(currentMember.id, { llms: next });
+    const next = exists ? activeLlms.filter((l) => l !== llm) : [...activeLlms, llm];
+    if (currentMember) {
+      updateMemberProfile(currentMember.id, { llms: next });
+    } else {
+      setGuestDraft((prev) => ({ ...prev, llms: next }));
+    }
   };
 
   const toggleWantedSkill = (skill: string) => {
-    if (!currentMember) return;
     const exists = activeWanted.includes(skill);
-    const next = exists
-      ? activeWanted.filter((s) => s !== skill)
-      : [...activeWanted, skill];
-    updateMemberProfile(currentMember.id, { knowledgeWanted: next });
+    const next = exists ? activeWanted.filter((s) => s !== skill) : [...activeWanted, skill];
+    if (currentMember) {
+      updateMemberProfile(currentMember.id, { knowledgeWanted: next });
+    } else {
+      setGuestDraft((prev) => ({ ...prev, wanted: next }));
+    }
   };
 
   const toggleSeeking = (intent: CollaborationIntent) => {
-    if (!currentMember) return;
     const exists = activeSeeking.includes(intent);
-    const next = exists
-      ? activeSeeking.filter((i) => i !== intent)
-      : [...activeSeeking, intent];
-    updateMemberProfile(currentMember.id, { seeking: next });
+    const next = exists ? activeSeeking.filter((i) => i !== intent) : [...activeSeeking, intent];
+    if (currentMember) {
+      updateMemberProfile(currentMember.id, { seeking: next });
+    } else {
+      setGuestDraft((prev) => ({ ...prev, seeking: next }));
+    }
   };
 
   const applyPreset = (preset: (typeof QUICK_PRESETS)[number]) => {
-    if (!currentMember) return;
-    updateMemberProfile(currentMember.id, {
-      skills: preset.skills,
-      llms: preset.llms,
-      knowledgeWanted: preset.wanted,
-      seeking: preset.seeking,
-    });
-    toast.success(`Profil riggad: ${preset.label}`);
+    if (currentMember) {
+      updateMemberProfile(currentMember.id, {
+        skills: preset.skills,
+        llms: preset.llms,
+        knowledgeWanted: preset.wanted,
+        seeking: preset.seeking,
+      });
+    } else {
+      setGuestDraft({
+        skills: preset.skills,
+        llms: preset.llms,
+        wanted: preset.wanted,
+        seeking: preset.seeking,
+      });
+    }
+    toast.success(`Kompass riggad: ${preset.label}`);
   };
 
   const openProposalModal = (match: PartnerMatchResult) => {
@@ -317,7 +347,7 @@ export function KnowledgePartnerMatcher() {
                   Din Kompass
                 </span>
                 <h3 className="font-sans text-base font-bold text-[#0f2331] truncate">
-                  {currentMember?.displayName || "Gästskeppare"}
+                  {currentMember?.displayName || "Din kompass"}
                 </h3>
               </div>
             </div>
@@ -507,18 +537,30 @@ export function KnowledgePartnerMatcher() {
 
             {/* Ranked Match Cards */}
             {filteredPartners.length === 0 ? (
-              <div className="rounded-[5px] border border-[#d7d5ca] bg-[#f6f4ed] p-10 text-center space-y-2">
-                <IconCompass size={28} className="mx-auto text-[#6c7982]" />
+              <div className="rounded-[5px] border border-[#d7d5ca] bg-[#f6f4ed] p-10 text-center space-y-3">
+                <IconCompass size={28} className="mx-auto text-[#b3381c]" />
                 <p className="text-sm font-semibold text-[#0f2331]">
-                  {matchFilter === "sent"
+                  {members.length === 0
+                    ? "Varvet är redo för sina första riktiga byggare"
+                    : matchFilter === "sent"
                     ? "Du har inte skickat några matchningsförfrågningar ännu"
                     : "Inga partners matchade det aktiva filtret"}
                 </p>
-                <p className="text-xs text-[#4d5c66]">
-                  {matchFilter === "sent"
+                <p className="text-xs text-[#4d5c66] max-w-md mx-auto">
+                  {members.length === 0
+                    ? "All mockdata är borttagen. När du skapar din profil med färdigheter till vänster blir du direkt sök- och matchbar för alla andra i varvet."
+                    : matchFilter === "sent"
                     ? "Välj 'Alla' och klicka på Föreslå matchning hos en byggare som kompletterar dig."
                     : "Byt flik eller välj fler färdigheter i din kompass till vänster."}
                 </p>
+                {members.length === 0 && (
+                  <Link
+                    href="/sign-in"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white px-5 py-2 text-xs font-bold transition-colors btn-tactile"
+                  >
+                    <span>Skapa byggprofil på 30 sek →</span>
+                  </Link>
+                )}
               </div>
             ) : (
               <div className="space-y-3">

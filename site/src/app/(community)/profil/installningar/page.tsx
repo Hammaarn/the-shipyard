@@ -27,7 +27,20 @@ import {
 import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
 import { CANONICAL_SKILLS, CANONICAL_LLMS } from "@/lib/data/community-data";
-import { CollaborationIntent, ProfileVisibility, VesselType } from "@/types/member";
+import { ARCHIPELAGO_HARBORS } from "@/lib/data/archipelago-harbors";
+import {
+  getStageMeta,
+  VESSEL_PAINT_LIST,
+  VESSEL_STAGE_ORDER,
+  VESSEL_STAGES,
+} from "@/lib/data/ship-stages";
+import {
+  CollaborationIntent,
+  ProfileVisibility,
+  VesselPaintId,
+  VesselStatus,
+  VesselType,
+} from "@/types/member";
 import { VesselBlueprint } from "@/components/vessel/vessel-blueprint";
 import { SonarRadar } from "@/components/vessel/sonar-radar";
 import { toast } from "sonner";
@@ -40,7 +53,7 @@ export default function ProfilInstallningarPage() {
   const deleteMemberProfile = useCommunityStore((state) => state.deleteMemberProfile);
   const exportMemberDataJson = useCommunityStore((state) => state.exportMemberDataJson);
   const updateVessel = useCommunityStore((state) => state.updateVessel);
-  const launchVessel = useCommunityStore((state) => state.launchVessel);
+  const advanceVesselStage = useCommunityStore((state) => state.advanceVesselStage);
   const verifyBacklink = useCommunityStore((state) => state.verifyBacklink);
   const isRoleSyncing = useCommunityStore((state) => state.isRoleSyncing);
 
@@ -74,6 +87,15 @@ export default function ProfilInstallningarPage() {
   const [vesselType, setVesselType] = useState<VesselType>(
     currentMember?.activeVessel?.type || "schooner"
   );
+  const [vesselStatus, setVesselStatus] = useState<VesselStatus>(
+    currentMember?.activeVessel?.status || "building"
+  );
+  const [vesselPaint, setVesselPaint] = useState<VesselPaintId>(
+    currentMember?.activeVessel?.paintColor || "falu"
+  );
+  const [vesselHarbor, setVesselHarbor] = useState<string>(
+    currentMember?.activeVessel?.harbor || "Smögen"
+  );
   const [vesselDescription, setVesselDescription] = useState(
     currentMember?.activeVessel?.description || ""
   );
@@ -87,8 +109,18 @@ export default function ProfilInstallningarPage() {
 
   if (!currentMember) {
     return (
-      <div className="py-20 text-center text-[#4d5c66]">
-        <p>Ingen aktiv medlemsprofil laddad.</p>
+      <div className="py-20 px-4 text-center space-y-4 text-[#0f2331]">
+        <IconAnchor size={40} className="mx-auto text-[#b3381c]" />
+        <h2 className="text-xl font-bold">Ingen byggprofil aktiv ännu</h2>
+        <p className="text-sm text-[#4d5c66] max-w-md mx-auto">
+          Skapa din profil på 30 sekunder för att hantera din båt, hamn och evolutionsstadier.
+        </p>
+        <Link
+          href="/sign-in"
+          className="inline-flex items-center gap-2 rounded-full bg-[#0f2331] hover:bg-[#b3381c] text-white px-5 py-2.5 text-xs font-bold transition-colors"
+        >
+          <span>Skapa byggprofil →</span>
+        </Link>
       </div>
     );
   }
@@ -121,6 +153,9 @@ export default function ProfilInstallningarPage() {
       updateVessel(currentMember.id, {
         name: vesselName,
         type: vesselType,
+        status: vesselStatus,
+        paintColor: vesselPaint,
+        harbor: vesselHarbor,
         description: vesselDescription,
       });
     }
@@ -626,38 +661,78 @@ export default function ProfilInstallningarPage() {
           </div>
         )}
 
-        {/* Tab 3: Vessel in Drydock */}
+        {/* Tab 3: Vessel in Drydock -> Stages */}
         {activeTab === "vessel" && (
           <div className="rounded-[7px] bg-[#ffffff] border border-[#d7d5ca] p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-base font-bold text-[#0f2331] flex items-center gap-2">
                   <IconShip size={18} className="text-[#b3381c]" />
-                  <span>Ditt Skepp i Varvet (Projekt)</span>
+                  <span>Ditt Skepp &amp; Evolutionsstadier</span>
                 </h3>
                 <p className="text-xs text-[#4d5c66] mt-0.5">
-                  Ett skepp representerar ett projekt eller en idé du bygger.
+                  Börja bygga i din hamn, lägg på färg &amp; detaljer, och skippa ut på öppet hav när projektet är färdigt.
                 </p>
               </div>
 
-              {currentMember.activeVessel?.status === "building" && (
+              {getStageMeta(vesselStatus).nextStage && (
                 <button
                   type="button"
                   onClick={() => {
-                    launchVessel(currentMember.id);
-                    toast.success("Skeppet har satt segel!", {
-                      description: "Ditt projekt är nu markerat som sjösatt.",
-                    });
+                    const nextSt = getStageMeta(vesselStatus).nextStage!;
+                    setVesselStatus(nextSt);
+                    if (currentMember.activeVessel) {
+                      advanceVesselStage(currentMember.activeVessel.id, nextSt, {
+                        paintColor: vesselPaint,
+                        harbor: vesselHarbor,
+                      });
+                    } else {
+                      updateVessel(currentMember.id, {
+                        name: vesselName.trim() || "Mitt Projekt",
+                        type: vesselType,
+                        status: nextSt,
+                        paintColor: vesselPaint,
+                        harbor: vesselHarbor,
+                        description: vesselDescription,
+                      });
+                    }
+                    toast.success(`${vesselName || "Skeppet"} → ${getStageMeta(nextSt).shortLabel}!`);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0f2331] hover:bg-[#b3381c] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#b3381c] hover:bg-[#992d14] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
                 >
                   <IconCompass size={14} />
-                  <span>Sätt segel! (Skeppa projekt)</span>
+                  <span>{getStageMeta(vesselStatus).nextActionLabel}</span>
                 </button>
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {/* 3 Evolution Stages Selector */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {VESSEL_STAGE_ORDER.map((st) => {
+                const meta = VESSEL_STAGES[st];
+                const selected = vesselStatus === st;
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setVesselStatus(st)}
+                    className={cn(
+                      "p-3.5 rounded-[5px] border text-left transition-colors cursor-pointer",
+                      selected
+                        ? "bg-[#0f2331] border-[#0f2331] text-white"
+                        : "bg-[#f6f4ed] border-[#d7d5ca] text-[#4d5c66] hover:border-[#0f2331] hover:text-[#0f2331]"
+                    )}
+                  >
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] block opacity-80">
+                      STADIUM {meta.step}/3
+                    </span>
+                    <span className="font-bold text-xs block mt-0.5">{meta.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
               <div className="sm:col-span-2">
                 <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
                   Projektets / Skeppets namn
@@ -666,27 +741,71 @@ export default function ProfilInstallningarPage() {
                   type="text"
                   value={vesselName}
                   onChange={(e) => setVesselName(e.target.value)}
-                  placeholder="t.ex. S/Y Polstjärnan (OpenLLM-Sverige)"
+                  placeholder="t.ex. S/Y Nordlys"
                   className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                 />
               </div>
 
               <div>
                 <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
-                  Skeppstyp (Skala)
+                  Skeppstyp
                 </label>
                 <select
                   value={vesselType}
                   onChange={(e) => setVesselType(e.target.value as VesselType)}
                   className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3 py-2 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
                 >
-                  <option value="sloop">Slup (1–2 byggare, snabbt hack)</option>
-                  <option value="schooner">Skonare (2–4 besättning, ramverk)</option>
-                  <option value="galleon">Galeon (Full besättning, plattform)</option>
+                  <option value="sloop">Slup (Solo)</option>
+                  <option value="schooner">Skonare (Team)</option>
+                  <option value="galleon">Galeon (Plattform)</option>
                 </select>
               </div>
 
-              <div className="sm:col-span-3">
+              <div>
+                <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
+                  Hemmahamn
+                </label>
+                <select
+                  value={vesselHarbor}
+                  onChange={(e) => setVesselHarbor(e.target.value)}
+                  className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3 py-2 text-xs text-[#0f2331] focus:outline-none focus:border-[#0f2331]"
+                >
+                  {ARCHIPELAGO_HARBORS.map((h) => (
+                    <option key={h.id} value={h.name}>
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-4">
+                <span className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
+                  Skrovets målarfärg (Stadium 2 &amp; 3)
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {VESSEL_PAINT_LIST.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setVesselPaint(p.id)}
+                      className={cn(
+                        "inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-mono transition-colors cursor-pointer",
+                        vesselPaint === p.id
+                          ? "border-[#0f2331] bg-[#0f2331] text-white font-bold"
+                          : "border-[#d7d5ca] bg-[#f6f4ed] text-[#4d5c66] hover:border-[#0f2331]"
+                      )}
+                    >
+                      <span
+                        className="h-3 w-3 rounded-full border border-white/40"
+                        style={{ backgroundColor: p.hex }}
+                      />
+                      <span>{p.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="sm:col-span-4">
                 <label className="block text-[11px] font-mono uppercase tracking-[0.12em] text-[#4d5c66] mb-1.5">
                   Beskrivning av projektet
                 </label>
@@ -694,7 +813,7 @@ export default function ProfilInstallningarPage() {
                   type="text"
                   value={vesselDescription}
                   onChange={(e) => setVesselDescription(e.target.value)}
-                  placeholder="t.ex. Öppet svenskspråkigt agentramverk optimerat för lokala modeller."
+                  placeholder="t.ex. Öppet svenskspråkigt agentramverk byggt från grunden."
                   className="w-full rounded-[4px] bg-[#f6f4ed] border border-[#d7d5ca] px-3.5 py-2 text-xs text-[#0f2331] placeholder-[#6c7982] focus:outline-none focus:border-[#0f2331]"
                 />
               </div>
@@ -709,9 +828,11 @@ export default function ProfilInstallningarPage() {
                   id: currentMember.activeVessel?.id || "preview-vessel",
                   name: vesselName.trim() || "Namnlöst Skepp",
                   type: vesselType,
+                  status: vesselStatus,
+                  paintColor: vesselPaint,
+                  harbor: vesselHarbor,
                   description: vesselDescription.trim() || "Ingen projektbeskrivning angiven än.",
-                  hullDesignation: currentMember.activeVessel?.hullDesignation || "DOCKA-01",
-                  status: currentMember.activeVessel?.status || "building",
+                  hullDesignation: currentMember.activeVessel?.hullDesignation || "VARV-01",
                   cargo: skills.length > 0 ? skills : ["Ingen last angiven"],
                   crewStationLead: `${displayName || currentMember.displayName} (Skeppare)`,
                   crewRolesNeeded: currentMember.activeVessel?.crewRolesNeeded || ["Frontend", "LLM-ingenjör"],

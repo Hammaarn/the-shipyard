@@ -9,12 +9,15 @@ export type CollaborationIntent =
 
 export type VesselType = "sloop" | "schooner" | "galleon";
 export type VesselStatus = "building" | "setting_sail" | "shipped";
+export type VesselPaintId = "falu" | "baltic" | "pine" | "ochre";
 
 export interface Vessel {
   id: string;
   name: string;
   type: VesselType;
   status: VesselStatus;
+  harbor?: string;
+  paintColor?: VesselPaintId;
   description: string;
   hullDesignation?: string;
   cargo?: string[];
@@ -152,10 +155,15 @@ export interface ShippedVessel {
   id: string;
   name: string;
   type: VesselType;
+  stage?: VesselStatus;
+  harbor?: string;
+  paintColor?: VesselPaintId;
+  isAmbient?: boolean;
   description: string;
   stack: string[];
   llmsUsed: string[];
   authorName: string;
+  ownerMemberId?: string;
   shippedAgo: string;
   direction: "left-to-right" | "right-to-left";
   speedSeconds: number;

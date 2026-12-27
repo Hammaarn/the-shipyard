@@ -37,6 +37,10 @@ interface ShipModelProps {
   sailBillow?: number;
   /** "default" for merchant, "pirate" for adversarial scanners */
   variant?: "default" | "pirate";
+  /** Build evolution stage */
+  stage?: "building" | "setting_sail" | "shipped";
+  /** Optional custom hull paint hex (applied in stage 2 & 3) */
+  paintHex?: string;
 }
 
 // Warm wood brown for hull — age-of-sail feel
@@ -62,6 +66,8 @@ export function ShipModel({
   opacityOverride,
   sailBillow = 0,
   variant = "default",
+  stage = "shipped",
+  paintHex,
 }: ShipModelProps) {
   const groupRef = useRef<THREE.Group>(null!);
   const mainSailRef = useRef<THREE.Mesh>(null!);
@@ -194,18 +200,23 @@ export function ShipModel({
   const transparent = opacityOverride !== undefined && opacityOverride < 0.99;
   const isPirate = variant === "pirate";
 
+  const isPainted = stage !== "building";
   const hullMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: isPirate ? PIRATE_HULL : HULL_COLOR,
-        roughness: 0.85,
+        color: isPirate
+          ? PIRATE_HULL
+          : isPainted && paintHex
+          ? paintHex
+          : HULL_COLOR,
+        roughness: isPainted && paintHex ? 0.58 : 0.85,
         metalness: 0.0,
-        vertexColors: true,
+        vertexColors: !isPainted || !paintHex,
         transparent,
         opacity: opacityOverride ?? 1,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [opacityOverride, isPirate]
+    [opacityOverride, isPirate, isPainted, paintHex]
   );
   const sailMat = useMemo(
     () =>
@@ -292,6 +303,8 @@ export function ShipModel({
   });
 
   const rotY = rotationYOverride ?? -0.6;
+  const showSails = stage === "shipped";
+  const showMasts = stage === "setting_sail" || stage === "shipped";
 
   return (
     <group
@@ -300,70 +313,91 @@ export function ShipModel({
       scale={scale}
       rotation={[0, rotY, 0]}
     >
-      {/* ── Hull ── */}
-      <mesh geometry={hullGeo} material={hullMat} castShadow={false} />
+      {/* ── Hull or Unpainted Oak Keel/Ribs Frame ── */}
+      {stage === "building" ? (
+        <group>
+          <mesh position={[0, -0.15, 0]}>
+            <boxGeometry args={[3.9, 0.14, 0.16]} />
+            <meshStandardMaterial color="#6e4726" roughness={0.9} />
+          </mesh>
+          {[-1.3, -0.65, 0, 0.65, 1.3].map((rx) => (
+            <mesh key={rx} position={[rx, 0.05, 0]}>
+              <boxGeometry args={[0.1, 0.36, 0.88 - Math.abs(rx) * 0.34]} />
+              <meshStandardMaterial color="#8c5c32" roughness={0.9} wireframe />
+            </mesh>
+          ))}
+        </group>
+      ) : (
+        <mesh geometry={hullGeo} material={hullMat} castShadow={false} />
+      )}
 
-      {/* ── Main mast (center) — tallest ── */}
-      <mesh position={[-0.1, 0.28 + 1.4, 0]} geometry={mastGeo} material={mastMat} />
-      {/* Main yard */}
-      <mesh
-        position={[-0.1, 0.28 + 2.2, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-        geometry={yardGeo}
-        material={mastMat}
-      />
-      {/* Main sail */}
-      <mesh
-        ref={mainSailRef}
-        position={[-0.1, 0.28 + 1.3, 0.12]}
-        rotation={[0.08, 0.15, 0]}
-        geometry={mainSailGeo}
-        material={sailMat}
-      />
+      {showMasts && (
+        <>
+          {/* ── Main mast (center) — tallest ── */}
+          <mesh position={[-0.1, 0.28 + 1.4, 0]} geometry={mastGeo} material={mastMat} />
+          <mesh
+            position={[-0.1, 0.28 + 2.2, 0]}
+            rotation={[0, 0, Math.PI / 2]}
+            geometry={yardGeo}
+            material={mastMat}
+          />
+          {showSails && (
+            <mesh
+              ref={mainSailRef}
+              position={[-0.1, 0.28 + 1.3, 0.12]}
+              rotation={[0.08, 0.15, 0]}
+              geometry={mainSailGeo}
+              material={sailMat}
+            />
+          )}
 
-      {/* ── Fore mast (bow) ── */}
-      <mesh position={[-1.1, 0.28 + 1.1, 0]} geometry={foreMastGeo} material={mastMat} />
-      {/* Fore yard */}
-      <mesh
-        position={[-1.1, 0.28 + 1.75, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-        geometry={foreYardGeo}
-        material={mastMat}
-      />
-      {/* Fore sail */}
-      <mesh
-        ref={foreSailRef}
-        position={[-1.1, 0.28 + 0.9, 0.1]}
-        rotation={[0.06, 0.12, 0]}
-        geometry={foreSailGeo}
-        material={sailMat}
-      />
+          {/* ── Fore mast (bow) ── */}
+          <mesh position={[-1.1, 0.28 + 1.1, 0]} geometry={foreMastGeo} material={mastMat} />
+          <mesh
+            position={[-1.1, 0.28 + 1.75, 0]}
+            rotation={[0, 0, Math.PI / 2]}
+            geometry={foreYardGeo}
+            material={mastMat}
+          />
+          {showSails && (
+            <mesh
+              ref={foreSailRef}
+              position={[-1.1, 0.28 + 0.9, 0.1]}
+              rotation={[0.06, 0.12, 0]}
+              geometry={foreSailGeo}
+              material={sailMat}
+            />
+          )}
 
-      {/* ── Mizzen mast (stern) ── */}
-      <mesh position={[1.3, 0.28 + 0.9, 0]} geometry={mizzenMastGeo} material={mastMat} />
-      {/* Mizzen yard */}
-      <mesh
-        position={[1.3, 0.28 + 1.35, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-        geometry={foreYardGeo}
-        material={mastMat}
-      />
-      {/* Mizzen sail */}
-      <mesh
-        ref={mizzenSailRef}
-        position={[1.3, 0.28 + 0.55, 0.1]}
-        rotation={[0.05, 0.1, 0]}
-        geometry={mizzenSailGeo}
-        material={sailMat}
-      />
+          {/* ── Mizzen mast (stern) ── */}
+          <mesh position={[1.3, 0.28 + 0.9, 0]} geometry={mizzenMastGeo} material={mastMat} />
+          <mesh
+            position={[1.3, 0.28 + 1.35, 0]}
+            rotation={[0, 0, Math.PI / 2]}
+            geometry={foreYardGeo}
+            material={mastMat}
+          />
+          {showSails && (
+            <mesh
+              ref={mizzenSailRef}
+              position={[1.3, 0.28 + 0.55, 0.1]}
+              rotation={[0.05, 0.1, 0]}
+              geometry={mizzenSailGeo}
+              material={sailMat}
+            />
+          )}
 
-      {/* ── Flag on main mast top — flutters independently ── */}
-      <mesh
-        ref={flagRef}
-        position={[-0.1 + 0.12, 0.28 + 2.82, 0]}
-        geometry={flagGeo}
-        material={flagMat}
-      />
+          {/* ── Flag on main mast top — flutters independently ── */}
+          {showSails && (
+            <mesh
+              ref={flagRef}
+              position={[-0.1 + 0.12, 0.28 + 2.82, 0]}
+              geometry={flagGeo}
+              material={flagMat}
+            />
+          )}
+        </>
+      )}
     </group>
   );
 }

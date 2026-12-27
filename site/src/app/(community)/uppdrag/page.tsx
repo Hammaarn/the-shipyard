@@ -26,8 +26,6 @@ import { useHasHydrated } from "@/lib/utils/use-has-hydrated";
 import {
   CANONICAL_LLMS,
   CANONICAL_SKILLS,
-  INITIAL_MEMBERS,
-  INITIAL_MISSIONS,
 } from "@/lib/data/community-data";
 import { buildMatchProfile, computeMissionMatch } from "@/lib/matching";
 import {
@@ -52,8 +50,8 @@ function UppdragMarketplaceContent() {
   const createMission = useCommunityStore((state) => state.createMission);
   const applyToMission = useCommunityStore((state) => state.applyToMission);
 
-  const missions = hydrated ? storeMissions : INITIAL_MISSIONS;
-  const currentMember = hydrated ? storeCurrentMember : INITIAL_MEMBERS[0];
+  const missions = useMemo(() => (hydrated ? storeMissions : []), [hydrated, storeMissions]);
+  const currentMember = hydrated ? storeCurrentMember : undefined;
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
@@ -150,7 +148,7 @@ function UppdragMarketplaceContent() {
       targetLlms: newTargetLlms,
       compensation: newCompensation,
       compensationDetails: newCompensationDetails.trim(),
-      authorId: currentMember?.id || "m-current",
+      authorId: currentMember?.id || "anon-skipper",
       authorName: currentMember?.displayName || "Skeppare",
       authorDiscord: currentMember?.discordUsername || "skeppare",
       authorAvatar:
@@ -417,17 +415,33 @@ function UppdragMarketplaceContent() {
         {filteredMissions.length === 0 ? (
           <div className="py-16 text-center rounded-[5px] bg-[#ffffff] border border-[#d7d5ca] space-y-3">
             <IconBriefcase size={32} className="mx-auto text-[#6c7982]" />
-            <h3 className="text-base font-bold text-[#0f2331]">Inga uppdrag matchade dina filter</h3>
+            <h3 className="text-base font-bold text-[#0f2331]">
+              {missions.length === 0
+                ? "Inga uppdrag upplagda ännu"
+                : "Inga uppdrag matchade dina filter"}
+            </h3>
             <p className="text-xs text-[#4d5c66] max-w-sm mx-auto">
-              Prova att bredda din sökning eller ta bort något av dina LLM- eller teknikfilter.
+              {missions.length === 0
+                ? "Varvet är fritt från fejkdata — bli först att lägga in en efterlysning eller ett kunskapsutbyte."
+                : "Prova att bredda din sökning eller ta bort något av dina LLM- eller teknikfilter."}
             </p>
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="mt-2 px-4 py-2 rounded-full bg-[#0f2331] text-xs font-bold text-white hover:bg-[#b3381c] cursor-pointer"
-            >
-              Rensa alla filter
-            </button>
+            {missions.length === 0 ? (
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(true)}
+                className="mt-2 px-4 py-2 rounded-full bg-[#b3381c] text-xs font-bold text-white hover:bg-[#992d14] cursor-pointer"
+              >
+                + Lägg in första uppdraget
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-2 px-4 py-2 rounded-full bg-[#0f2331] text-xs font-bold text-white hover:bg-[#b3381c] cursor-pointer"
+              >
+                Rensa alla filter
+              </button>
+            )}
           </div>
         ) : (
           filteredMissions.map(({ mission, score }) => {

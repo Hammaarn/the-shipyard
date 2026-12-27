@@ -4,6 +4,7 @@ import React, { useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { ShipModel } from "@/components/ui/ship-model";
+import { getPaintOption } from "@/lib/data/ship-stages";
 import type { ShippedVessel } from "@/types/member";
 import type {
   OceanWeatherPreset,
@@ -22,6 +23,12 @@ interface WebglHarborFallbackProps {
 
 const LANE_Z = [-8, -18, -28, -38] as const;
 const LANE_HALF_SPAN_X = [18, 22, 26, 30] as const;
+const WEBGL_HARBOR_DOCKS = [
+  { harbor: "Smögen", pos: [-11.5, -18.5] as const, rot: 0.45 },
+  { harbor: "Sandhamn", pos: [12.5, -22.5] as const, rot: -0.45 },
+  { harbor: "Marstrand", pos: [-7.0, -25.0] as const, rot: 0.3 },
+  { harbor: "Vaxholm", pos: [7.5, -26.0] as const, rot: -0.3 },
+] as const;
 
 const oceanVert = /* glsl */ `
   uniform float uTime;
@@ -131,7 +138,12 @@ function SailingWebglFleet({
     const t = clock.getElapsedTime();
     const anchors: ProjectedShipAnchor[] = [];
 
-    vessels.slice(0, 8).forEach((vessel, index) => {
+    const cruising = vessels.filter((v) => (v.stage ?? "shipped") === "shipped").slice(0, 7);
+    const docked = vessels
+      .filter((v) => v.stage === "building" || v.stage === "setting_sail")
+      .slice(0, 6);
+
+    cruising.forEach((vessel, index) => {
       const grp = groupRefs.current[vessel.id];
       const laneIdx = index % LANE_Z.length;
       const z = LANE_Z[laneIdx];
@@ -145,7 +157,6 @@ function SailingWebglFleet({
 
       if (grp) {
         grp.position.set(x, 0, swayZ);
-        // ShipModel bow points toward -X at rotationY = 0; rotate accordingly
         grp.rotation.y = dir === 1 ? Math.PI - 0.12 : 0.12;
       }
 
@@ -173,6 +184,49 @@ function SailingWebglFleet({
         hullX,
         hullY,
         isForeground: laneIdx === 0,
+        isDocked: false,
+        stage: "shipped",
+        visible,
+      });
+    });
+
+    docked.forEach((vessel, idx) => {
+      const grp = groupRefs.current[vessel.id];
+      const dockIdx = WEBGL_HARBOR_DOCKS.findIndex((d) =>
+        (vessel.harbor || "").toLowerCase().includes(d.harbor.toLowerCase())
+      );
+      const berth = WEBGL_HARBOR_DOCKS[(dockIdx >= 0 ? dockIdx : idx) % WEBGL_HARBOR_DOCKS.length];
+      const x = berth.pos[0] + Math.floor(idx / WEBGL_HARBOR_DOCKS.length) * 3.0;
+      const z = berth.pos[1] + (idx % 2 === 0 ? 1.2 : -1.0);
+
+      if (grp) {
+        grp.position.set(x, 0, z);
+        grp.rotation.y = berth.rot;
+      }
+
+      const scale = vessel.type === "galleon" ? 0.95 : vessel.type === "schooner" ? 0.84 : 0.72;
+      const topH = vessel.stage === "building" ? 1.1 * scale : 2.8 * scale;
+
+      tmpVec.set(x, topH, z).project(camera);
+      const mastX = (tmpVec.x * 0.5 + 0.5) * size.width;
+      const mastY = (0.5 - tmpVec.y * 0.5) * size.height;
+      const visible =
+        tmpVec.z < 1 &&
+        mastX >= 36 &&
+        mastX <= size.width - 36 &&
+        mastY >= 20 &&
+        mastY <= size.height - 20;
+
+      tmpVec.set(x, 0.5 * scale, z).project(camera);
+      anchors.push({
+        id: vessel.id,
+        mastX,
+        mastY,
+        hullX: (tmpVec.x * 0.5 + 0.5) * size.width,
+        hullY: (0.5 - tmpVec.y * 0.5) * size.height,
+        isForeground: false,
+        isDocked: true,
+        stage: vessel.stage || "building",
         visible,
       });
     });
@@ -200,8 +254,10 @@ function SailingWebglFleet({
 
   return (
     <>
-      {vessels.slice(0, 8).map((vessel, index) => {
-        const scale = vessel.type === "galleon" ? 1.15 : vessel.type === "schooner" ? 0.96 : 0.8;
+      {vessels.slice(0, 12).map((vessel, index) => {
+        const isDocked = vessel.stage === "building" || vessel.stage === "setting_sail";
+        const scale = vessel.type === "galleon" ? (isDocked ? 0.95 : 1.15) : vessel.type === "schooner" ? (isDocked ? 0.84 : 0.96) : (isDocked ? 0.72 : 0.8);
+        const paintHex = vessel.paintColor ? getPaintOption(vessel.paintColor).hex : undefined;
         return (
           <group
             key={vessel.id}
@@ -216,8 +272,10 @@ function SailingWebglFleet({
             <ShipModel
               position={[0, 0, index * -0.01]}
               scale={scale}
-              sailBillow={0.85}
+              sailBillow={vessel.stage === "shipped" || !vessel.stage ? 0.85 : 0}
               rotationYOverride={0}
+              stage={vessel.stage || "shipped"}
+              paintHex={paintHex}
             />
           </group>
         );

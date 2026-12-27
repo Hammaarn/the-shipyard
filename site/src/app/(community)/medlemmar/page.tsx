@@ -22,7 +22,8 @@ import { DiscordIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
 import { useHasHydrated } from "@/lib/utils/use-has-hydrated";
-import { CANONICAL_LLMS, INITIAL_MEMBERS } from "@/lib/data/community-data";
+import { CANONICAL_LLMS } from "@/lib/data/community-data";
+import { getStageMeta } from "@/lib/data/ship-stages";
 import { buildMatchProfile, computePartnerMatch } from "@/lib/matching";
 import { CollaborationIntent, MemberProfile } from "@/types/member";
 import { BuilderDrawer } from "@/components/vessel/builder-drawer";
@@ -37,8 +38,8 @@ function MedlemmarDirectoryContent() {
   const storeMembers = useCommunityStore((state) => state.members);
   const storeCurrentMember = useCommunityStore((state) => state.getCurrentMember());
 
-  const members = hydrated ? storeMembers : INITIAL_MEMBERS;
-  const currentMember = hydrated ? storeCurrentMember : INITIAL_MEMBERS[0];
+  const members = useMemo(() => (hydrated ? storeMembers : []), [hydrated, storeMembers]);
+  const currentMember = hydrated ? storeCurrentMember : undefined;
 
   const [searchQuery, setSearchQuery] = useState(initialQ);
   const [selectedLlm, setSelectedLlm] = useState<string>("all");
@@ -536,11 +537,20 @@ function MedlemmarDirectoryContent() {
                   </div>
 
                   {member.activeVessel && (
-                    <div className="mb-3 px-3 py-2 rounded-[4px] bg-[#eeebe2] border border-[#d7d5ca]">
-                      <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#0f2331]">
-                        <IconShip size={13} className="text-[#b3381c]" />
+                    <div className="mb-3 px-3 py-2 rounded-[4px] bg-[#eeebe2] border border-[#d7d5ca] flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#0f2331] min-w-0">
+                        <IconShip size={13} className="text-[#b3381c] shrink-0" />
                         <span className="truncate">{member.activeVessel.name}</span>
                       </div>
+                      <span
+                        className="font-mono text-[9.5px] uppercase px-1.5 py-0.5 rounded-[2px] shrink-0"
+                        style={{
+                          backgroundColor: getStageMeta(member.activeVessel.status).badgeBg,
+                          color: getStageMeta(member.activeVessel.status).badgeText,
+                        }}
+                      >
+                        {getStageMeta(member.activeVessel.status).shortLabel}
+                      </span>
                     </div>
                   )}
 
@@ -590,24 +600,39 @@ function MedlemmarDirectoryContent() {
         )
       ) : (
         <div className="rounded-[5px] bg-[#ffffff] border border-[#d7d5ca] p-12 text-center my-8">
-          <IconAnchor size={36} className="text-[#6c7982] mx-auto mb-3" />
-          <h3 className="text-sm font-bold text-[#0f2331]">Inga byggare matchade sökningen</h3>
+          <IconAnchor size={36} className="text-[#b3381c] mx-auto mb-3" />
+          <h3 className="text-sm font-bold text-[#0f2331]">
+            {fellowBuildersCount === 0
+              ? "Varvskatalogen väntar på sina första byggare"
+              : "Inga byggare matchade sökningen"}
+          </h3>
           <p className="text-xs text-[#4d5c66] max-w-sm mx-auto mt-1">
-            Testa att rensa sökordet eller bocka ur &quot;Endast tillgängliga&quot;.
+            {fellowBuildersCount === 0
+              ? "Alla fejkade profiler har tagits bort. Skapa din egen byggprofil på 30 sekunder för att dyka upp i katalogen."
+              : "Testa att rensa sökordet eller bocka ur \"Endast tillgängliga\"."}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery("");
-              setSelectedLlm("all");
-              setSelectedIntent("all");
-              setOnlyOpenForCollab(false);
-              setActiveCategory("all");
-            }}
-            className="mt-4 rounded-full bg-[#0f2331] hover:bg-[#b3381c] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
-          >
-            Återställ filter
-          </button>
+          {fellowBuildersCount === 0 ? (
+            <Link
+              href="/sign-in"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#b3381c] hover:bg-[#992d14] px-5 py-2 text-xs font-bold text-white transition-colors"
+            >
+              <span>Skapa byggprofil →</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedLlm("all");
+                setSelectedIntent("all");
+                setOnlyOpenForCollab(false);
+                setActiveCategory("all");
+              }}
+              className="mt-4 rounded-full bg-[#0f2331] hover:bg-[#b3381c] px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer"
+            >
+              Återställ filter
+            </button>
+          )}
         </div>
       )}
 

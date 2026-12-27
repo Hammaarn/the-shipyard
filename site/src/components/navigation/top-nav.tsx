@@ -17,7 +17,6 @@ import {
 import { DiscordIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
-import { INITIAL_MEMBERS } from "@/lib/data/community-data";
 import { useHasHydrated } from "@/lib/utils/use-has-hydrated";
 import { CommandPalette } from "@/components/navigation/command-palette";
 
@@ -34,8 +33,8 @@ export function TopNav() {
   const storeMember = useCommunityStore((state) => state.getCurrentMember());
   const membersCount = hydrated
     ? storeMembers.filter((m) => m.visibility !== "hidden").length
-    : INITIAL_MEMBERS.length;
-  const currentMember = hydrated ? storeMember : INITIAL_MEMBERS[0];
+    : 0;
+  const currentMember = hydrated ? storeMember : undefined;
   const toggleCollaboration = useCommunityStore((state) => state.toggleCollaboration);
   const isRoleSyncing = useCommunityStore((state) => state.isRoleSyncing);
 
