@@ -287,8 +287,8 @@ export function KnowledgePartnerMatcher() {
       note: proposalNote.trim(),
     });
 
-    toast.success(`Matchningsförfrågan skickad till ${proposalTarget.member.displayName}`, {
-      description: `Kopiera @${proposalTarget.member.discordUsername} för direktkontakt i OpenSverige Discord.`,
+    toast.success(`Förslaget till ${proposalTarget.member.displayName} är sparat i din webbläsare`, {
+      description: `Kopiera @${proposalTarget.member.discordUsername} och ta kontakt på Discord.`,
     });
 
     setProposalTarget(null);
@@ -874,7 +874,7 @@ export function KnowledgePartnerMatcher() {
                   <IconBrandDiscord size={20} className="text-[#5865F2] shrink-0" />
                   <div>
                     <span className="text-xs font-semibold text-white block">
-                      Direkt på OpenSverige Discord
+                      Kontakt på Discord
                     </span>
                     <span className="font-mono text-xs text-[#a09a92]">
                       @{proposalTarget.member.discordUsername}

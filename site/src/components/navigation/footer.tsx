@@ -71,14 +71,6 @@ export function Footer() {
               >
                 Tech Embassy<ExternalArrow />
               </a>
-              <a
-                href="https://infra.opensverige.se"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-fit py-0.5 text-[#4d5c66] hover:text-[#b3381c] transition-colors"
-              >
-                AI-Infra<ExternalArrow />
-              </a>
             </div>
           </nav>
 
@@ -87,34 +79,12 @@ export function Footer() {
               id="f-foreningen"
               className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#0f2331] mb-3"
             >
-              Föreningen
+              Om
             </div>
             <div className="flex flex-col space-y-1.5 text-[14.5px]">
               <Link href="/om-integritet" className="w-fit py-0.5 text-[#4d5c66] hover:text-[#b3381c] transition-colors">
                 GDPR &amp; Integritet
               </Link>
-              <a
-                href="https://opensverige.se/stadgar"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-fit py-0.5 text-[#4d5c66] hover:text-[#b3381c] transition-colors"
-              >
-                Stadgar<ExternalArrow />
-              </a>
-              <a
-                href="https://opensverige.se/regler"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-fit py-0.5 text-[#4d5c66] hover:text-[#b3381c] transition-colors"
-              >
-                Regler<ExternalArrow />
-              </a>
-              <a
-                href="mailto:opensverige@gmail.com"
-                className="w-fit py-0.5 text-[#4d5c66] hover:text-[#b3381c] transition-colors"
-              >
-                Kontakt
-              </a>
             </div>
           </nav>
 
@@ -127,28 +97,12 @@ export function Footer() {
             </div>
             <div className="flex flex-col space-y-1.5 text-[14.5px]">
               <a
-                href="https://discord.gg/ZbV4qB34um"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-fit py-0.5 text-[#4d5c66] hover:text-[#b3381c] transition-colors"
-              >
-                Discord<ExternalArrow />
-              </a>
-              <a
                 href="https://github.com/Hammaarn/the-shipyard"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-fit py-0.5 text-[#4d5c66] hover:text-[#b3381c] transition-colors"
               >
                 GitHub<ExternalArrow />
-              </a>
-              <a
-                href="https://opensverige.se"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-fit py-0.5 text-[#4d5c66] hover:text-[#b3381c] transition-colors"
-              >
-                OpenSverige<ExternalArrow />
               </a>
             </div>
           </nav>
@@ -165,14 +119,6 @@ export function Footer() {
                 Dataskyddsschema
               </Link>
               <a
-                href="https://opensverige.se/llms.txt"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-fit py-0.5 text-[#4d5c66] hover:text-[#b3381c] transition-colors"
-              >
-                llms.txt<ExternalArrow />
-              </a>
-              <a
                 href="https://github.com/Hammaarn/the-shipyard"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -187,7 +133,7 @@ export function Footer() {
         {/* Bottom Maritime Archive Bar */}
         <div className="mt-12 pt-5 border-t border-[#d7d5ca] flex flex-wrap gap-x-6 gap-y-2.5 items-baseline justify-between">
           <p className="font-mono text-[12px] text-[#4d5c66] tracking-[0.01em]">
-            Skeppsvarvet · Ett öppet skärgårdsinitiativ inom OpenSverige (Org.nr <b className="font-medium text-[#0f2331]">802557-3422</b>)
+            Skeppsvarvet · Förhandsvisning
           </p>
           <a
             href="https://github.com/Hammaarn/the-shipyard"

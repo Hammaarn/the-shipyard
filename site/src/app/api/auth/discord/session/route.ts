@@ -1,11 +1,14 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getCommunitySnapshot } from "@/lib/server/community-repo";
+import { getSessionSecret } from "@/lib/server/session-secret";
+import { SHOWCASE_MODE } from "@/lib/showcase";
 
 function verifySession(cookieVal: string): { memberId: string; discordUsername: string } | null {
   const [payload, sig] = cookieVal.split(".");
   if (!payload || !sig) return null;
-  const secret = process.env.SESSION_SECRET || process.env.DISCORD_CLIENT_SECRET || "dev-shipyard-secret";
+  const secret = getSessionSecret();
+  if (!secret) return null;
   const expected = crypto.createHmac("sha256", secret).update(payload).digest("hex");
   try {
     if (!crypto.timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(expected, "hex"))) {
@@ -18,8 +21,11 @@ function verifySession(cookieVal: string): { memberId: string; discordUsername: 
 }
 
 export async function GET(req: NextRequest) {
+  if (SHOWCASE_MODE) {
+    return NextResponse.json({ authenticated: false, oauthConfigured: false });
+  }
   const oauthConfigured = Boolean(
-    process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET
+    getSessionSecret() && process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET
   );
   const rawCookie = req.cookies.get("skeppsvarvet_session")?.value;
   if (!rawCookie) {

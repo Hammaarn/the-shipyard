@@ -1,5 +1,6 @@
 "use client";
 
+import { SHOWCASE_MODE } from "@/lib/showcase";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
@@ -113,7 +114,7 @@ interface ShipyardCommunityStore {
 let pendingSyncPromise: Promise<void> | null = null;
 
 function pushCommunityMutation(payload: Record<string, unknown>) {
-  if (typeof window === "undefined") return;
+  if (SHOWCASE_MODE || typeof window === "undefined") return;
   void fetch("/api/community", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -322,7 +323,7 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
               interests: ["Open Source", "AI-system"],
               githubUsername: input.githubUsername?.trim(),
               hasVerifiedBacklink: false,
-              isAssociationMember: true,
+              isAssociationMember: false,
               visibility: "public",
               gdprConsentGiven: input.gdprConsentGiven,
               gdprConsentAt: nowIso,
@@ -403,7 +404,7 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
         return JSON.stringify(
           {
             exportMetadata: {
-              organization: "Skeppsvarvet (OpenSverige)",
+              organization: "Skeppsvarvet",
               regulation: "GDPR Article 20 (Right to Data Portability)",
               exportedAt: new Date().toISOString(),
             },
@@ -754,7 +755,7 @@ export const useCommunityStore = create<ShipyardCommunityStore>()(
             message:
               data.error ||
               data.message ||
-              "Hittade ingen länk till skeppsvarvet eller opensverige.se på den angivna sidan.",
+              "Hittade ingen länk till Skeppsvarvet på den angivna sidan.",
           };
         } catch {
           return { success: false, message: "Kunde inte ansluta till webbplatsen. Kontrollera adressen." };

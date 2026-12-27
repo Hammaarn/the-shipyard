@@ -9,6 +9,7 @@ import {
   launchShipInRepo,
   upsertMemberInRepo,
 } from "@/lib/server/community-repo";
+import { SHOWCASE_MODE } from "@/lib/showcase";
 import type {
   MatchConnection,
   MemberProfile,
@@ -19,6 +20,15 @@ import type {
 } from "@/types/member";
 
 export async function GET() {
+  if (SHOWCASE_MODE) {
+    return NextResponse.json({
+      members: [],
+      missions: [],
+      shippedVessels: [],
+      matchConnections: [],
+      storageMode: "showcase",
+    });
+  }
   const snap = await getCommunitySnapshot();
   return NextResponse.json({
     members: snap.members.filter((m) => m.visibility !== "hidden"),
@@ -49,6 +59,12 @@ type CommunityMutationBody =
   | { action: "send_match"; proposal: MatchConnection };
 
 export async function POST(req: NextRequest) {
+  if (SHOWCASE_MODE) {
+    return NextResponse.json(
+      { error: "Förhandsvisning: delad lagring är avstängd." },
+      { status: 403 }
+    );
+  }
   try {
     const body = (await req.json()) as CommunityMutationBody;
 

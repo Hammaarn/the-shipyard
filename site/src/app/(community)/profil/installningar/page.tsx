@@ -161,7 +161,7 @@ export default function ProfilInstallningarPage() {
     }
 
     toast.success("Ändringarna har sparats!", {
-      description: "Din profil och Discord-status är uppdaterad.",
+      description: "Din profil är sparad i den här webbläsaren.",
     });
   };
 
@@ -209,7 +209,7 @@ export default function ProfilInstallningarPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `opensverige-${currentMember.discordUsername}-data.json`;
+    a.download = `skeppsvarvet-${currentMember.discordUsername}-data.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -245,7 +245,7 @@ export default function ProfilInstallningarPage() {
             Profil &amp; Skeppsinställningar
           </h1>
           <p className="text-[15px] text-[#4d5c66] mt-1.5">
-            Hantera din synlighet i Discord, konfigurera ditt skepp och styr dina personuppgifter.
+            Fyll i din profil, konfigurera ditt skepp och styr dina personuppgifter.
           </p>
         </div>
 
@@ -330,7 +330,7 @@ export default function ProfilInstallningarPage() {
               </div>
 
               <div className="flex flex-col sm:items-end gap-1.5">
-                <span className="text-xs font-medium text-[#4d5c66]">Samarbetsstatus i Discord:</span>
+                <span className="text-xs font-medium text-[#4d5c66]">Samarbetsstatus:</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -849,7 +849,7 @@ export default function ProfilInstallningarPage() {
             <div>
               <h3 className="text-base font-bold text-[#0f2331]">Länkar &amp; Sjöduglig-Backlänk</h3>
               <p className="text-xs text-[#4d5c66] mt-0.5">
-                Länka till ditt GitHub och din portfolio. Lägg till en backlänk till opensverige.se för att erhålla märket &quot;Sjöduglig&quot;.
+                Länka till ditt GitHub och din portfolio. Lägg till en länk till Skeppsvarvet för att erhålla märket &quot;Sjöduglig&quot;.
               </p>
             </div>
 
@@ -893,7 +893,7 @@ export default function ProfilInstallningarPage() {
                   Verifiera Sjöduglig-backlänk på din sajt
                 </span>
                 <span className="text-[11px] text-[#4d5c66]">
-                  Söker efter en aktiv länk till opensverige.se på din angivna hemsida.
+                  Söker efter en länk till Skeppsvarvet på din angivna hemsida.
                 </span>
               </div>
 
@@ -923,7 +923,7 @@ export default function ProfilInstallningarPage() {
             <div>
               <h3 className="text-base font-bold text-[#0f2331]">Synlighet &amp; GDPR Integritetscenter</h3>
               <p className="text-xs text-[#4d5c66] mt-0.5">
-                Strikt opt-in. Föreningens medlemsregister hålls helt separerat från denna profildatabas.
+                Under förhandsvisningen ligger profilen bara i din webbläsare. Valet nedan börjar gälla först när delade profiler öppnar.
               </p>
             </div>
 

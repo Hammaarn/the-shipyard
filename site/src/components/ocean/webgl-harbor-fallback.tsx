@@ -62,8 +62,8 @@ const oceanFrag = /* glsl */ `
     if (normal.y < 0.0) normal = -normal;
 
     float depthFactor = clamp(-vWorldPos.z / 70.0, 0.0, 1.0);
-    const deep = vec3(0.015, 0.048, 0.085);
-    const shallow = vec3(0.036, 0.185, 0.215);
+    const vec3 deep = vec3(0.015, 0.048, 0.085);
+    const vec3 shallow = vec3(0.036, 0.185, 0.215);
     vec3 baseColor = mix(shallow, deep, depthFactor);
 
     float fresnel = pow(1.0 - max(dot(normal, vViewDir), 0.0), 4.0);

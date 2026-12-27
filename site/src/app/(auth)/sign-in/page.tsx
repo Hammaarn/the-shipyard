@@ -43,7 +43,7 @@ export default function SignInPage() {
     if (typeof window !== "undefined") {
       const qs = new URLSearchParams(window.location.search);
       if (qs.get("oauth") === "unconfigured") {
-        toast.info("Discord OAuth kräver DISCORD_CLIENT_ID — fyll i snabbprofilen nedan.");
+        toast.info("Discord-inloggning är inte öppen ännu. Skapa en lokal profil nedan.");
       } else if (qs.get("oauth") === "failed" || qs.get("oauth") === "error") {
         toast.error("Discord-inloggningen avbröts. Försök igen eller skapa profil lokalt.");
       }
@@ -81,7 +81,7 @@ export default function SignInPage() {
     });
 
     toast.success(`Välkommen ombord, ${created.displayName}!`, {
-      description: `Din byggprofil (/u/${created.discordUsername}) är nu aktiv i matchningsmotorn.`,
+      description: "Din byggprofil är sparad i den här webbläsaren. Andra besökare ser den inte.",
     });
     router.push("/home#matchning");
   };
@@ -99,25 +99,25 @@ export default function SignInPage() {
               Gå med i Skeppsvarvet
             </h1>
             <p className="text-xs sm:text-sm text-[#4d5c66] mt-0.5">
-              Välj skärgårdshamn, registrera din byggprofil och AI-stack — eller anslut via Discord OAuth.
+              Välj skärgårdshamn, fyll i din byggprofil och din AI-stack.
             </p>
           </div>
         </div>
 
-        <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
-          <a
-            href="/api/auth/discord/login"
-            className="inline-flex items-center gap-2 rounded-[4px] bg-[#5865F2] hover:bg-[#4752c4] px-4 py-2 text-xs font-bold text-white transition-colors btn-tactile"
-          >
-            <DiscordIcon className="h-4 w-4 text-white" />
-            <span>
-              {oauthConfigured ? "Logga in med Discord OAuth →" : "Logga in med Discord (kräver OAuth-env)"}
+        {oauthConfigured && (
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
+            <a
+              href="/api/auth/discord/login"
+              className="inline-flex items-center gap-2 rounded-[4px] bg-[#5865F2] hover:bg-[#4752c4] px-4 py-2 text-xs font-bold text-white transition-colors btn-tactile"
+            >
+              <DiscordIcon className="h-4 w-4 text-white" />
+              <span>Logga in med Discord →</span>
+            </a>
+            <span className="font-mono text-[10.5px] text-[#6c7982]">
+              Eller mönstra på direkt nedan på 30 sek
             </span>
-          </a>
-          <span className="font-mono text-[10.5px] text-[#6c7982]">
-            Eller mönstra på direkt nedan på 30 sek
-          </span>
-        </div>
+          </div>
+        )}
       </div>
 
       <form onSubmit={handleCreateProfile} className="space-y-5">
@@ -333,7 +333,7 @@ export default function SignInPage() {
             className="mt-0.5 h-4 w-4 rounded border-[#d7d5ca] accent-[#b3381c]"
           />
           <span className="text-[11.5px] leading-relaxed">
-            Jag samtycker till att OpenSverige sparar min lokalt publicerade byggprofil enligt mina valda synlighetsinställningar. Föreningens medlemsregister samkörs inte utan uttryckligt godkännande.
+            Jag förstår att byggprofilen sparas i den här webbläsaren och inte delas med andra under förhandsvisningen.
           </span>
         </label>
 

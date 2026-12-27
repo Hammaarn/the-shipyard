@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Familjen_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { ShowcaseNotice } from "@/components/navigation/showcase-notice";
 import "./globals.css";
 import { Toaster } from "sonner";
 import "sonner/dist/styles.css";
@@ -73,6 +74,7 @@ export default function RootLayout({
         <a href="#main-content" className="skip-nav">
           Hoppa till innehållet
         </a>
+        <ShowcaseNotice />
         <main id="main-content">{children}</main>
         <Toaster
           theme="light"

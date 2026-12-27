@@ -27,8 +27,7 @@ export default function OmIntegritetPage() {
             </em>
           </h1>
           <p className="mt-2.5 text-[#4d5c66] text-[16px] sm:text-[17.5px] leading-relaxed">
-            Hur Skeppsvarvet inom OpenSverige hanterar dina uppgifter på ett lagligt,
-            transparent och integritetssäkert sätt.
+            Vad som händer med dina uppgifter under förhandsvisningen av Skeppsvarvet.
           </p>
         </div>
 
@@ -38,9 +37,9 @@ export default function OmIntegritetPage() {
             <div className="h-8 w-8 rounded-[4px] bg-[#dcefe2] flex items-center justify-center text-[#1f6b53] mb-3">
               <CheckCircle2 className="h-4 w-4" />
             </div>
-            <h3 className="text-sm font-bold text-[#0f2331]">Strikt Opt-In</h3>
+            <h3 className="text-sm font-bold text-[#0f2331]">Stannar hos dig</h3>
             <p className="text-xs text-[#4d5c66] leading-relaxed">
-              Inga profiler skapas automatiskt bara för att du är med i vår Discord. Du väljer själv vad som visas och när.
+              Profiler, skepp och uppdrag sparas i din egen webbläsare. De skickas inte till vår server.
             </p>
           </div>
 
@@ -48,9 +47,9 @@ export default function OmIntegritetPage() {
             <div className="h-8 w-8 rounded-[4px] bg-[#eeebe2] border border-[#d7d5ca] flex items-center justify-center text-[#0f2331] mb-3">
               <Lock className="h-4 w-4" />
             </div>
-            <h3 className="text-sm font-bold text-[#0f2331]">Medlemsregister-Brandvägg</h3>
+            <h3 className="text-sm font-bold text-[#0f2331]">Ingen delning</h3>
             <p className="text-xs text-[#4d5c66] leading-relaxed">
-              Föreningens legala medlemsförteckning (personnummer, avgifter, bokföring) är strikt separerad från denna profildatabas.
+              Andra besökare ser inte det du fyller i. Delade profiler är avstängda.
             </p>
           </div>
 
@@ -60,7 +59,7 @@ export default function OmIntegritetPage() {
             </div>
             <h3 className="text-sm font-bold text-[#0f2331]">1-Klick Radering</h3>
             <p className="text-xs text-[#4d5c66] leading-relaxed">
-              Full rätt till radering (GDPR Art. 17). Ett klick i dina inställningar raderar all data och rensar dina roller omedelbart.
+              Radera profilen i inställningarna, eller rensa webbplatsdata i webbläsaren så försvinner allt.
             </p>
           </div>
         </div>
@@ -69,72 +68,57 @@ export default function OmIntegritetPage() {
         <div className="rounded-[7px] border border-[#d7d5ca] bg-[#ffffff] p-6 sm:p-8 space-y-6 text-[14px] text-[#23333f] leading-relaxed">
           <section className="space-y-2">
             <h2 className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#b3381c]">
-              1. Personuppgiftsansvarig
+              1. Vem driver sajten?
             </h2>
             <p>
-              Personuppgiftsansvarig för behandlingen av personuppgifter i Skeppsvarvet är:
+              Skeppsvarvet är ett öppet projekt av GitHub-användaren Hammaarn. Frågor om sajten och
+              dina uppgifter ställs på{" "}
+              <a
+                href="https://github.com/Hammaarn/the-shipyard/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#b3381c] hover:underline"
+              >
+                projektets GitHub-sida
+              </a>
+              . Inlägg där är offentliga, så skriv inga privata uppgifter.
             </p>
-            <div className="rounded-[4px] border border-[#d7d5ca] bg-[#f6f4ed] p-4 font-mono text-xs text-[#23333f] space-y-1">
-              <p className="font-bold text-[#0f2331]">Föreningen OpenSverige (Ideell förening · Org.nr 802557-3422)</p>
-              <p>Kontakt för dataskyddsfrågor: opensverige@gmail.com</p>
-              <p>Jurisdiktion: Sverige / Europeiska Unionen</p>
-            </div>
           </section>
 
           <section className="space-y-2">
             <h2 className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#b3381c]">
-              2. Laglig grund för behandling (GDPR Art. 6)
+              2. Vad sparas i din webbläsare?
             </h2>
-            <p>Vi behandlar endast dina uppgifter med stöd av följande lagliga grunder:</p>
+            <ul className="list-disc pl-5 space-y-1.5 text-[#4d5c66]">
+              <li>Det du själv fyller i: namn, Discord- och GitHub-namn, ort, kompetenser och AI-modeller.</li>
+              <li>Skepp, uppdrag och matchningsförslag som du skapar.</li>
+            </ul>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#b3381c]">
+              3. Vad når servern?
+            </h2>
             <ul className="list-disc pl-5 space-y-1.5 text-[#4d5c66]">
               <li>
-                <strong className="text-[#0f2331]">Samtycke (Art. 6.1(a)):</strong> När du frivilligt skapar en profil, anger dina kompetenser, projekt, länkar eller väljer publik synlighet.
+                Sajten körs hos Vercel, som behandlar tekniska uppgifter som IP-adress för att kunna
+                leverera sidorna.
               </li>
               <li>
-                <strong className="text-[#0f2331]">Berättigat intresse (Art. 6.1(f)):</strong> För att leverera direkta svar när du anropar Discord-botens kommandon (<code className="font-mono">/hitta</code>, <code className="font-mono">/profil</code>).
+                Om du skannar en backlänk skickas webbadressen till vår server, som hämtar sidan och
+                svarar om länken finns. Vi sparar inte adressen i någon databas.
               </li>
             </ul>
           </section>
 
           <section className="space-y-2">
             <h2 className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#b3381c]">
-              3. Vilka uppgifter lagras?
+              4. Ladda ned eller radera
             </h2>
             <p>
-              Vi tillämpar dataminimering (GDPR Art. 5.1(c)) och sparar bara vad som behövs för matchning:
+              I Båtbyggarstudion kan du ladda ned din profil som JSON och radera den. Eftersom
+              uppgifterna bara finns i din webbläsare kan vi inte se, ändra eller återställa dem.
             </p>
-            <ul className="list-disc pl-5 space-y-1 text-[#4d5c66]">
-              <li>Ditt Discord-ID och valda användarnamn/avatar.</li>
-              <li>Självrapporterade kompetenser, utbytesämnen och AI-modeller.</li>
-              <li>Samarbetsstatus och länkade projekt i skärgården.</li>
-              <li>Länkar till GitHub eller egen sajt om du anger dem.</li>
-            </ul>
-            <p className="text-[#b3381c] font-semibold pt-1">
-              Vi samlar ALDRIG in personnummer, hemadresser, telefonnummer eller betaluppgifter i denna tjänst.
-            </p>
-          </section>
-
-          <section className="space-y-2">
-            <h2 className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#b3381c]">
-              4. Den legala brandväggen mot föreningsregistret
-            </h2>
-            <p>
-              Föreningen OpenSveriges medlemsregister regleras separat. Föreningsregistret och denna matchmakingdatabas hålls fysiskt och logiskt åtskilda.
-            </p>
-          </section>
-
-          <section className="space-y-2">
-            <h2 className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#b3381c]">
-              5. Dina rättigheter (Radering &amp; Portabilitet)
-            </h2>
-            <ul className="list-disc pl-5 space-y-1 text-[#4d5c66]">
-              <li>
-                <strong className="text-[#0f2331]">Dataportabilitet (Art. 15 &amp; 20):</strong> Ladda ned all din data som JSON i Båtbyggarstudion.
-              </li>
-              <li>
-                <strong className="text-[#0f2331]">Rätt till radering (Art. 17):</strong> Radera profilen permanent med ett klick i inställningarna.
-              </li>
-            </ul>
           </section>
         </div>
       </div>

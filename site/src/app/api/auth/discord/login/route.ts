@@ -1,12 +1,14 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { getSessionSecret } from "@/lib/server/session-secret";
+import { SHOWCASE_MODE } from "@/lib/showcase";
 import { getSiteUrl } from "@/lib/site-url";
 
 export async function GET() {
   const clientId = process.env.DISCORD_CLIENT_ID;
   const siteUrl = getSiteUrl();
 
-  if (!clientId || !process.env.DISCORD_CLIENT_SECRET) {
+  if (SHOWCASE_MODE || !getSessionSecret() || !clientId || !process.env.DISCORD_CLIENT_SECRET) {
     return NextResponse.redirect(`${siteUrl}/sign-in?oauth=unconfigured`);
   }
 

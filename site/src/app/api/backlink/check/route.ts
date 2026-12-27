@@ -68,8 +68,7 @@ export async function POST(req: NextRequest) {
       html.includes("skeppsvarvet") ||
       html.includes("the-shipyard") ||
       html.includes("theshipyard") ||
-      html.includes("github.com/hammaarn/the-shipyard") ||
-      html.includes("opensverige.se");
+      html.includes("github.com/hammaarn/the-shipyard");
 
     if (hasBacklink) {
       return NextResponse.json({

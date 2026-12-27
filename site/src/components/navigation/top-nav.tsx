@@ -14,7 +14,6 @@ import {
   Search,
   Briefcase,
 } from "lucide-react";
-import { DiscordIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
 import { useHasHydrated } from "@/lib/utils/use-has-hydrated";
@@ -29,11 +28,7 @@ export function TopNav() {
   const toolsRef = useRef<HTMLDivElement>(null);
   const skipperRef = useRef<HTMLDivElement>(null);
 
-  const storeMembers = useCommunityStore((state) => state.members);
   const storeMember = useCommunityStore((state) => state.getCurrentMember());
-  const membersCount = hydrated
-    ? storeMembers.filter((m) => m.visibility !== "hidden").length
-    : 0;
   const currentMember = hydrated ? storeMember : undefined;
   const toggleCollaboration = useCommunityStore((state) => state.toggleCollaboration);
   const isRoleSyncing = useCommunityStore((state) => state.isRoleSyncing);
@@ -168,25 +163,6 @@ export function TopNav() {
                 </span>
                 <i className="not-italic font-mono text-[13px] text-[#6c7982]">→</i>
               </Link>
-
-              <a
-                href="https://opensverige.se"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setToolsOpen(false)}
-                className="grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-3 rounded-[6px] p-2.5 hover:bg-[#eeebe2] transition-colors"
-              >
-                <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[6px] bg-[#0f2331] text-[#f6f4ed] font-mono text-[13px] font-bold">
-                  os
-                </span>
-                <span>
-                  <b className="block text-[14px] text-[#0f2331] font-semibold">opensverige.se</b>
-                  <small className="block text-[12.5px] leading-[1.35] text-[#4d5c66]">
-                    Nätverket, Discord-kanaler &amp; community.
-                  </small>
-                </span>
-                <i className="not-italic font-mono text-[13px] text-[#6c7982]">↗</i>
-              </a>
 
               {/* Mobile Navigation Rows inside Meny */}
               <div className="md:hidden border-t border-[#d7d5ca] mt-1.5 pt-1.5 space-y-0.5">
@@ -357,19 +333,6 @@ export function TopNav() {
           </Link>
         )}
 
-        {/* Solid Baltic Navy Discord Pill */}
-        <a
-          href="https://discord.gg/ZbV4qB34um"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 h-[38px] px-3 sm:px-4 rounded-full bg-[#0f2331] hover:bg-[#173549] text-white text-[14px] font-bold tracking-[-0.01em] transition-colors shrink-0 group"
-        >
-          <DiscordIcon className="h-[17px] w-[17px] text-white group-hover:text-[#8a93f7] transition-colors" />
-          <span className="hidden sm:inline">Discord</span>
-          <span className="font-mono text-[11px] font-normal opacity-70 tabular-nums">
-            {membersCount}
-          </span>
-        </a>
       </div>
 
       <CommandPalette isOpen={commandOpen} onClose={() => setCommandOpen(false)} />

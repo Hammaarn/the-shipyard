@@ -1,7 +1,7 @@
 # The Shipyard (Varvet)
 
 > **Nordic Builder Harbor for Knowledge Exchange & Partner Matchmaking**
-> Operated in partnership with **OpenSverige**
+> **Showcase mode:** the site can be explored, but profiles, ships and missions stay in the visitor's own browser.
 
 [![Next.js 16](https://img.shields.io/badge/Next.js-16%20Turbopack-000?style=flat-square&logo=next.js)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react)](https://react.dev/)
@@ -83,4 +83,7 @@ npx next start -p 3000
 ### Vercel Hosting
 1. Connect this GitHub repository in **Vercel -> Add New Project**.
 2. Configure **Root Directory**: `site` (Framework Preset: **Next.js**).
-3. Deploy — all UI, 3D WebGPU/WebGL ocean scenes, matchmaking, onboarding, and API routes work out of the box. Optionally set `DISCORD_PUBLIC_KEY` in Vercel Environment Variables if connecting a live Discord app webhook.
+3. Deploy. The UI and the 3D ocean work without any environment variables.
+
+### Showcase mode
+`SHOWCASE_MODE` in `site/src/lib/showcase.ts` turns off shared storage, Discord login and the Discord slash commands. `POST /api/community` has no login or ownership check, so leave the switch on until it does. Opening the shared community also needs a Redis store (`KV_REST_API_URL`, `KV_REST_API_TOKEN`), `SESSION_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` and `DISCORD_PUBLIC_KEY`.

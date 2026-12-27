@@ -1,6 +1,6 @@
 # The Shipyard — Architecture & Engineering Guide
 
-Community matchmaking, builder harbor, and 3D WebGPU showcase for **OpenSverige** (`site/` Next.js 16 App Router workspace).
+Community matchmaking, builder harbor, and 3D WebGPU showcase (`site/` Next.js 16 App Router workspace).
 
 ---
 
@@ -34,6 +34,7 @@ Community matchmaking, builder harbor, and 3D WebGPU showcase for **OpenSverige*
 | `/api/discord/interactions` | Ed25519 Discord slash command handler |
 
 ## 5. Verification & Vercel Hosting
+- `SHOWCASE_MODE` (`site/src/lib/showcase.ts`) must stay on until `/api/community` checks login and ownership on every write.
 - Vercel Root Directory: `site`
 - Required local verification in `site/`:
   - `npx vgpu check ./src/components/ocean/shaders/ship-surface.wgsl --require-validation`

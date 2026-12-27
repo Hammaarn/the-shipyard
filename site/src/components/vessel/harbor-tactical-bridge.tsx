@@ -212,13 +212,13 @@ export function HarborTacticalBridge() {
                   <span className="os-pulse" />
                   <span>
                     <b className="text-[#f6f4ed] font-medium mr-1">{liveBerths.length}</b>{" "}
-                    skepp i farleden · Discord &amp; WebGPU
+                    skepp i farleden · WebGPU
                   </span>
                 </div>
               </div>
             </div>
             <p className="text-[16px] sm:text-[17.5px] text-[#a6b8c4] max-w-[52ch] leading-[1.5]">
-              Klicka på en radarblip för att granska skrov mellan Smögen och Sandhamn, eller synka roller direkt i Discord.
+              Klicka på en radarblip för att granska skrov mellan Smögen och Sandhamn.
             </p>
           </div>
 

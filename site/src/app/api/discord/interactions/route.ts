@@ -4,6 +4,7 @@ import {
   getCommunitySnapshot,
   upsertMemberInRepo,
 } from "@/lib/server/community-repo";
+import { SHOWCASE_MODE } from "@/lib/showcase";
 import { getSiteUrl } from "@/lib/site-url";
 
 const INTERACTION_TYPE_PING = 1;
@@ -47,12 +48,15 @@ export async function POST(req: NextRequest) {
     const rawBody = await req.text();
     const publicKey = process.env.DISCORD_PUBLIC_KEY;
 
-    if (publicKey) {
-      const signature = req.headers.get("x-signature-ed25519");
-      const timestamp = req.headers.get("x-signature-timestamp");
-      if (!verifyDiscordSignature(rawBody, signature, timestamp, publicKey)) {
-        return NextResponse.json({ error: "Invalid request signature" }, { status: 401 });
-      }
+    // Without the public key a request cannot be proven to come from Discord, so refuse it.
+    if (SHOWCASE_MODE || !publicKey) {
+      return NextResponse.json({ error: "Discord integration is not enabled" }, { status: 503 });
+    }
+
+    const signature = req.headers.get("x-signature-ed25519");
+    const timestamp = req.headers.get("x-signature-timestamp");
+    if (!verifyDiscordSignature(rawBody, signature, timestamp, publicKey)) {
+      return NextResponse.json({ error: "Invalid request signature" }, { status: 401 });
     }
 
     const body = JSON.parse(rawBody);

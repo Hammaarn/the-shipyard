@@ -66,7 +66,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         title: currentMember?.isOpenForCollaboration
           ? "Växla status: Sätt till 'Bygger solo'"
           : "Växla status: Sätt till 'Öppen för samarbete'",
-        subtitle: "Synkar direkt med dina roller i OpenSverige Discord",
+        subtitle: "Ändrar din lokala profil",
         icon: Anchor,
         action: () => {
           if (currentMember) toggleCollaboration(currentMember.id);

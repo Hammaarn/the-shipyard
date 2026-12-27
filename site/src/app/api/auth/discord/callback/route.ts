@@ -1,11 +1,12 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { upsertMemberInRepo } from "@/lib/server/community-repo";
+import { getSessionSecret } from "@/lib/server/session-secret";
+import { SHOWCASE_MODE } from "@/lib/showcase";
 import { getSiteUrl } from "@/lib/site-url";
 import type { MemberProfile } from "@/types/member";
 
-function signSession(payload: string): string {
-  const secret = process.env.SESSION_SECRET || process.env.DISCORD_CLIENT_SECRET || "dev-shipyard-secret";
+function signSession(payload: string, secret: string): string {
   return crypto.createHmac("sha256", secret).update(payload).digest("hex");
 }
 
@@ -14,6 +15,11 @@ export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state");
   const storedState = req.cookies.get("skeppsvarvet_oauth_state")?.value;
+
+  const sessionSecret = getSessionSecret();
+  if (SHOWCASE_MODE || !sessionSecret) {
+    return NextResponse.redirect(`${siteUrl}/sign-in?oauth=unconfigured`);
+  }
 
   const clientId = process.env.DISCORD_CLIENT_ID;
   const clientSecret = process.env.DISCORD_CLIENT_SECRET;
@@ -83,7 +89,7 @@ export async function GET(req: NextRequest) {
       llms: ["Claude Sonnet 5.6"],
       interests: ["Skärgårdskod", "Open Source"],
       hasVerifiedBacklink: false,
-      isAssociationMember: true,
+      isAssociationMember: false,
       visibility: "public",
       gdprConsentGiven: true,
       gdprConsentAt: nowIso,
@@ -100,7 +106,7 @@ export async function GET(req: NextRequest) {
         discordUsername: profile.discordUsername,
       })
     ).toString("base64url");
-    const sig = signSession(sessionPayload);
+    const sig = signSession(sessionPayload, sessionSecret);
 
     const res = NextResponse.redirect(`${siteUrl}/profil/installningar?welcome=discord`);
     res.cookies.delete("skeppsvarvet_oauth_state");

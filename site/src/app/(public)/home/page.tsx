@@ -13,7 +13,6 @@ import {
   IconClock,
 } from "@tabler/icons-react";
 import { Hammer, Paintbrush, Plus, Ship } from "lucide-react";
-import { DiscordIcon } from "@/components/ui/icons";
 import { useCommunityStore } from "@/lib/store";
 import { useHasHydrated } from "@/lib/utils/use-has-hydrated";
 import { AMBIENT_SAILING_VESSELS } from "@/lib/data/community-data";
@@ -39,7 +38,7 @@ const FALLBACK_VHF_QUOTES = [
     channel: "VHF CH 16 · SMÖGEN VARV",
   },
   {
-    text: "Skärgårdens varv drivs av riktiga byggare — anslut din profil så syns du direkt på sjökortet.",
+    text: "Rigga din profil, välj hemmahamn och följ ditt skepp från köl till öppet hav.",
     channel: "VHF CH 72 · SANDHAMN FYR",
   },
 ];
@@ -917,15 +916,6 @@ export default function HomePage() {
         </div>
 
         <div className="mt-8 flex flex-col sm:flex-row gap-2.5">
-          <a
-            href="https://discord.gg/ZbV4qB34um"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2.5 h-[54px] px-6 rounded-[4px] bg-[#5865F2] hover:bg-[#4752c4] text-white text-[17px] font-bold tracking-[-0.01em] transition-colors btn-tactile"
-          >
-            <DiscordIcon className="h-[22px] w-[22px] text-white" />
-            <span>Gå med i Discord</span>
-          </a>
           <Link
             href="/sign-in"
             className="inline-flex items-center gap-1.5 h-[54px] px-6 rounded-[4px] bg-transparent border border-[#d7d5ca] hover:border-[#0f2331] text-[#0f2331] text-[17px] font-bold tracking-[-0.01em] transition-colors"

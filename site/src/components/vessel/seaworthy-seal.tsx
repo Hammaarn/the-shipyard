@@ -22,7 +22,7 @@ export function SeaworthySeal({
   const [copied, setCopied] = useState(false);
 
   const origin =
-    typeof window !== "undefined" ? window.location.origin : "https://the-shipyard.vercel.app";
+    typeof window !== "undefined" ? window.location.origin : "";
   const badgeUrl = `${origin}/api/badge/seaworthy?member=${encodeURIComponent(
     memberDisplayName || "Sjöduglig"
   )}`;
@@ -127,7 +127,7 @@ export function SeaworthySeal({
                   )}
                   <div className="flex justify-between">
                     <span className="text-[#6c7982]">DESTINATIONSLÄNK:</span>
-                    <span className="text-[#0f2331] font-semibold">skeppsvarvet / opensverige</span>
+                    <span className="text-[#0f2331] font-semibold">skeppsvarvet</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[#6c7982]">STATUS:</span>

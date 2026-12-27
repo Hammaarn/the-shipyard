@@ -157,8 +157,8 @@ function UppdragMarketplaceContent() {
       vesselName: currentMember?.activeVessel?.name,
     });
 
-    toast.success("Efterlysningen har publicerats på marknaden!", {
-      description: "Andra utvecklare på varvet kan nu se och mönstra på uppdraget.",
+    toast.success("Efterlysningen är sparad", {
+      description: "Under förhandsvisningen syns den bara i din webbläsare.",
     });
 
     setShowCreateModal(false);
@@ -171,7 +171,7 @@ function UppdragMarketplaceContent() {
     if (!applyingMission) return;
 
     applyToMission(applyingMission.id, currentMember?.displayName || "Skeppare");
-    toast.success("Mönstring registrerad!", {
+    toast.success("Intresset är sparat i din webbläsare", {
       description: `Du har anmält intresse för "${applyingMission.title}". Kontakta @${applyingMission.authorDiscord} på Discord.`,
     });
     setApplyingMission(null);
@@ -202,14 +202,12 @@ function UppdragMarketplaceContent() {
 
   return (
     <div className="py-10 px-[var(--gut,20px)] text-[#0f2331]">
-      {/* OpenSverige Editorial Header */}
+      {/* Editorial Header */}
       <div className="mb-8 pb-6 border-b border-[#d7d5ca] flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#b3381c] mb-2">
             <IconBriefcase size={14} strokeWidth={1.75} />
             <span>Marknaden · Efterlysningar &amp; Uppdrag</span>
-            <span className="text-[#d7d5ca]">·</span>
-            <span className="text-[#4d5c66]">OpenSverige Varvet</span>
           </div>
           <h1 className="font-sans text-[clamp(30px,5.5vw,48px)] font-bold tracking-[-0.04em] leading-[1.03] text-[#0f2331]">
             Projektuppdrag &amp;{" "}

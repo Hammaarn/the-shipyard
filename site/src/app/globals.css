@@ -69,13 +69,13 @@ code, pre, kbd {
   font-family: var(--font-mono);
 }
 
-/* Themed browser surfaces (OpenSverige Paper + Vermilion Accent) */
+/* Themed browser surfaces (Paper + Vermilion Accent) */
 ::selection {
   background: var(--accent);
   color: #ffffff;
 }
 
-/* Focus ring — OpenSverige vermilion accent */
+/* Focus ring — vermilion accent */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -99,7 +99,7 @@ code, pre, kbd {
   top: 0;
 }
 
-/* OpenSverige Architectural 1360px Rail Shell */
+/* Architectural 1360px Rail Shell */
 .os-shell {
   max-width: 1360px;
   margin-left: auto;
@@ -699,7 +699,7 @@ code, pre, kbd {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   OPENSVERIGE & SHIPYARD CRAFT UTILITIES
+   SHIPYARD CRAFT UTILITIES
    ═══════════════════════════════════════════════════════════════════ */
 
 /* Physical button key displacement on press */

@@ -13,12 +13,10 @@ import {
   IconLayoutGrid,
   IconList,
   IconX,
-  IconTerminal2,
   IconArrowUpRight,
   IconArrowsExchange,
   IconCpu,
 } from "@tabler/icons-react";
-import { DiscordIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils/cn";
 import { useCommunityStore } from "@/lib/store";
 import { useHasHydrated } from "@/lib/utils/use-has-hydrated";
@@ -171,12 +169,12 @@ function MedlemmarDirectoryContent() {
 
   return (
     <div className="py-10 px-[var(--gut,20px)] text-[#0f2331]">
-      {/* OpenSverige Editorial Header */}
+      {/* Editorial Header */}
       <div className="mb-8 pb-6 border-b border-[#d7d5ca] flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#b3381c] mb-2">
             <IconAnchor size={14} strokeWidth={1.75} />
-            <span>OpenSverige Varvsregister</span>
+            <span>Varvsregister</span>
             <span className="text-[#d7d5ca]">·</span>
             <span className="text-[#4d5c66]">{fellowBuildersCount} anslutna byggare</span>
           </div>
@@ -635,34 +633,6 @@ function MedlemmarDirectoryContent() {
           )}
         </div>
       )}
-
-      {/* Dark OpenSverige Discord Bridge Strip */}
-      <div className="rounded-[7px] bg-[#0f2331] border border-[#262422] p-6 flex flex-col md:flex-row items-center justify-between gap-6 mb-4 text-white">
-        <div className="flex items-center gap-4">
-          <div className="h-10 w-10 rounded-[5px] bg-[#262422] flex items-center justify-center text-[#b3381c] shrink-0">
-            <IconTerminal2 size={20} strokeWidth={1.75} />
-          </div>
-          <div>
-            <h4 className="text-sm font-bold text-white">
-              Sök direkt i Discord med snabbkommando
-            </h4>
-            <p className="text-xs text-[#a09a92] mt-0.5">
-              Skriv <code className="text-[#f2f0ec] font-mono bg-[#262422] px-1.5 py-0.5 rounded-[2px]">/hitta &lt;teknik&gt;</code> i valfri kanal för att hitta lagkamrater direkt i chatten.
-            </p>
-          </div>
-        </div>
-
-        <a
-          href="https://discord.gg/ZbV4qB34um"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full bg-[#5865F2] hover:bg-[#4752c4] text-white px-5 py-2.5 text-xs font-bold transition-colors whitespace-nowrap"
-        >
-          <DiscordIcon className="h-4 w-4 text-white" />
-          <span>Gå med i Discord</span>
-          <IconArrowUpRight size={13} />
-        </a>
-      </div>
 
       <BuilderDrawer
         member={selectedMember}

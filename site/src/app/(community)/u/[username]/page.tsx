@@ -408,8 +408,7 @@ export default function MemberProfilePage({
                     <span>Sjöduglig · Verifierad Hamn</span>
                   </div>
                   <p className="text-[#4d5c66] leading-relaxed mt-1">
-                    Denna medlems egen portfolio länkar tillbaka till OpenSverige.
-                    Tillsammans stärker vi det svenska öppna utvecklarnätverket.
+                    Denna medlems egen portfolio länkar tillbaka till Skeppsvarvet.
                   </p>
                 </div>
               )}
