@@ -1,5 +1,7 @@
 import { VesselStatus, VesselType } from "@/types/member";
 
+import type { Dome, Footprint, TreePoint } from "./terrain";
+
 export interface MeshBuffers {
   vertexData: Float32Array;
   indices: Uint32Array;
@@ -31,6 +33,7 @@ type Vec3 = readonly [number, number, number];
 class MeshBuilder {
   private verts: number[] = [];
   private idxs: number[] = [];
+  readonly footprints: Footprint[] = [];
 
   addVertex(pos: Vec3, norm: Vec3, col: Vec3, matType: number, animMask = 0): number {
     const idx = this.verts.length / 11;
@@ -166,8 +169,8 @@ class MeshBuilder {
     col: Vec3,
     matType = 2,
     animMask = 1,
-    segsU = 6,
-    segsV = 6
+    segsU = 16,
+    segsV = 16
   ) {
     const grid: number[][] = [];
     for (let iv = 0; iv <= segsV; iv++) {
@@ -189,9 +192,15 @@ class MeshBuilder {
         const py = ty * (1 - v) + by * v + camberVec[1] * belly;
         const pz = tz * (1 - v) + bz * v + camberVec[2] * belly;
 
-        // Approximate outward canvas normal
-        const edgeU: Vec3 = [topR[0] - topL[0], topR[1] - topL[1], topR[2] - topL[2]];
-        const edgeV: Vec3 = [botL[0] - topL[0], botL[1] - topL[1], botL[2] - topL[2]];
+        // True normal of the bellied cloth
+        const wu = Math.PI * Math.cos(Math.PI * u) * Math.sin(Math.PI * v);
+        const wv = Math.PI * Math.sin(Math.PI * u) * Math.cos(Math.PI * v);
+        const edgeU: Vec3 = [
+          (topR[0] - topL[0]) * (1 - v) + (botR[0] - botL[0]) * v + camberVec[0] * wu,
+          (topR[1] - topL[1]) * (1 - v) + (botR[1] - botL[1]) * v + camberVec[1] * wu,
+          (topR[2] - topL[2]) * (1 - v) + (botR[2] - botL[2]) * v + camberVec[2] * wu,
+        ];
+        const edgeV: Vec3 = [bx - tx + camberVec[0] * wv, by - ty + camberVec[1] * wv, bz - tz + camberVec[2] * wv];
         const baseNorm = normalize(cross(edgeU, edgeV));
         // Pin edge factor in animMask: 0 along top/luff/clew attachment, 1 in belly
         const edgeMotion = belly * animMask;
@@ -224,7 +233,7 @@ class MeshBuilder {
     col: Vec3,
     matType = 2,
     animMask = 1,
-    segs = 5
+    segs = 14
   ) {
     const grid: number[][] = [];
     for (let iv = 0; iv <= segs; iv++) {
@@ -241,9 +250,20 @@ class MeshBuilder {
         const py = head[1] * (1 - v) + footY * v + camberVec[1] * belly;
         const pz = head[2] * (1 - v) + footZ * v + camberVec[2] * belly;
 
-        const e1: Vec3 = [tack[0] - head[0], tack[1] - head[1], tack[2] - head[2]];
-        const e2: Vec3 = [clew[0] - head[0], clew[1] - head[1], clew[2] - head[2]];
-        const norm = normalize(cross(e1, e2));
+        const vv = Math.max(v, 0.02);
+        const wu = Math.PI * Math.cos(Math.PI * u) * Math.sin(Math.PI * vv) * vv;
+        const wv = Math.sin(Math.PI * u) * (Math.PI * Math.cos(Math.PI * vv) * vv + Math.sin(Math.PI * vv));
+        const du: Vec3 = [
+          (clew[0] - tack[0]) * vv + camberVec[0] * wu,
+          (clew[1] - tack[1]) * vv + camberVec[1] * wu,
+          (clew[2] - tack[2]) * vv + camberVec[2] * wu,
+        ];
+        const dv: Vec3 = [
+          footX - head[0] + camberVec[0] * wv,
+          footY - head[1] + camberVec[1] * wv,
+          footZ - head[2] + camberVec[2] * wv,
+        ];
+        const norm = normalize(cross(dv, du));
         row.push(this.addVertex([px, py, pz], norm, col, matType, belly * animMask));
       }
       grid.push(row);
@@ -327,9 +347,70 @@ interface HullStation {
   railHalfW: number;
 }
 
+/** Extra frames between the drawn stations, so the sheer line runs in a fair curve. */
+function fairStations(s: readonly HullStation[], per = 6): HullStation[] {
+  const keys = ["x", "keelY", "bilgeY", "deckY", "railY", "bilgeHalfW", "deckHalfW", "railHalfW"] as const;
+  const out: HullStation[] = [];
+  for (let i = 0; i < s.length - 1; i++) {
+    const p = (k: number) => s[Math.min(s.length - 1, Math.max(0, k))];
+    for (let j = 0; j < per; j++) {
+      const t = j / per;
+      const st = {} as HullStation;
+      for (const k of keys) {
+        const [a, b, c, d] = [p(i - 1)[k], p(i)[k], p(i + 1)[k], p(i + 2)[k]];
+        st[k] = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+        if (k.endsWith("HalfW")) st[k] = Math.max(0.006, st[k]);
+      }
+      out.push(st);
+    }
+  }
+  out.push(s[s.length - 1]);
+  return out;
+}
+
+/** One side of the hull as a smooth curved surface from keel over the bilge to the rail. */
+function addHullSide(solid: MeshBuilder, st: readonly HullStation[], side: 1 | -1, low: Vec3, upper: Vec3, upperMat: number) {
+  const rows = 12;
+  const at = (s: HullStation, t: number): Vec3 => {
+    const cy = 2 * s.bilgeY - 0.5 * (s.keelY + s.railY);
+    const cw = 2 * s.bilgeHalfW - 0.5 * s.railHalfW;
+    const u = 1 - t;
+    return [s.x, u * u * s.keelY + 2 * u * t * cy + t * t * s.railY, side * Math.max(0, 2 * u * t * cw + t * t * s.railHalfW)];
+  };
+  const grid = st.map((s) => Array.from({ length: rows + 1 }, (_, j) => at(s, j / rows)));
+  const split = 5;
+  const normalAt = (i: number, j: number): Vec3 => {
+    const a = grid[Math.max(0, i - 1)][j];
+    const b = grid[Math.min(st.length - 1, i + 1)][j];
+    const c = grid[i][Math.max(0, j - 1)];
+    const d = grid[i][Math.min(rows, j + 1)];
+    const nrm = normalize(cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - c[0], d[1] - c[1], d[2] - c[2]]));
+    return nrm[2] * side < 0 ? [-nrm[0], -nrm[1], -nrm[2]] : nrm;
+  };
+  const strip = (from: number, to: number, col: Vec3, mat: number) => {
+    const ids = grid.map((row, i) =>
+      Array.from({ length: to - from + 1 }, (_, k) => solid.addVertex(row[from + k], normalAt(i, from + k), col, mat))
+    );
+    for (let i = 0; i < st.length - 1; i++) {
+      for (let k = 0; k < to - from; k++) {
+        const [a, b, c, d] = [ids[i][k], ids[i + 1][k], ids[i + 1][k + 1], ids[i][k + 1]];
+        if (side > 0) {
+          solid.addTriangle(a, b, c);
+          solid.addTriangle(a, c, d);
+        } else {
+          solid.addTriangle(b, a, d);
+          solid.addTriangle(b, d, c);
+        }
+      }
+    }
+  };
+  strip(0, split, low, 0);
+  strip(split, rows, upper, upperMat);
+}
+
 function buildLoftedHull(
   solid: MeshBuilder,
-  stations: HullStation[],
+  drawnStations: HullStation[],
   sternOverhang = true,
   paintUpperHull = false
 ) {
@@ -340,19 +421,13 @@ function buildLoftedHull(
   const brassTrim: Vec3 = [0.88, 0.68, 0.26];
   const upperMat = paintUpperHull ? 5 : 0;
   const upperCol = paintUpperHull ? hullPainted : hullMid;
+  const stations = fairStations(drawnStations);
+  addHullSide(solid, stations, 1, hullDark, upperCol, upperMat);
+  addHullSide(solid, stations, -1, hullDark, upperCol, upperMat);
 
   for (let i = 0; i < stations.length - 1; i++) {
     const a = stations[i];
     const b = stations[i + 1];
-
-    // Cross-section points (Starboard +Z and Port -Z)
-    const aKeel: Vec3 = [a.x, a.keelY, 0];
-    const bKeel: Vec3 = [b.x, b.keelY, 0];
-
-    const aBilgeS: Vec3 = [a.x, a.bilgeY, a.bilgeHalfW];
-    const bBilgeS: Vec3 = [b.x, b.bilgeY, b.bilgeHalfW];
-    const aBilgeP: Vec3 = [a.x, a.bilgeY, -a.bilgeHalfW];
-    const bBilgeP: Vec3 = [b.x, b.bilgeY, -b.bilgeHalfW];
 
     const aDeckS: Vec3 = [a.x, a.deckY, a.deckHalfW];
     const bDeckS: Vec3 = [b.x, b.deckY, b.deckHalfW];
@@ -363,14 +438,6 @@ function buildLoftedHull(
     const bRailS: Vec3 = [b.x, b.railY, b.railHalfW];
     const aRailP: Vec3 = [a.x, a.railY, -a.railHalfW];
     const bRailP: Vec3 = [b.x, b.railY, -b.railHalfW];
-
-    // Starboard side (+Z): outward normal points +Z / -Y
-    solid.addFlatQuad(aKeel, bKeel, bBilgeS, aBilgeS, hullDark, 0);
-    solid.addFlatQuad(aBilgeS, bBilgeS, bRailS, aRailS, upperCol, upperMat);
-
-    // Port side (-Z): outward normal points -Z / -Y
-    solid.addFlatQuad(bKeel, aKeel, aBilgeP, bBilgeP, hullDark, 0);
-    solid.addFlatQuad(bBilgeP, aBilgeP, aRailP, bRailP, upperCol, upperMat);
 
     // Brass sheer rubbing strake along upper rail
     solid.addFlatQuad(
@@ -724,68 +791,32 @@ export function buildShipMeshSet(type: VesselType): ShipMeshSet {
   };
 }
 
+export const ISLAND_DOMES: Record<Exclude<ArchipelagoVariant, "fishing_boat">, readonly Dome[]> = {
+  fishing_cove: [
+    { cx: 0, cz: 0, rx: 2.25, rz: 1.65, peak: 1.15, seed: 0.8 },
+    { cx: -1.35, cz: 0.55, rx: 1.05, rz: 0.85, peak: 0.62, seed: 2.1 },
+    { cx: 1.45, cz: -0.45, rx: 0.95, rz: 0.8, peak: 0.52, seed: 3.4 },
+  ],
+  lighthouse_skerry: [
+    { cx: 0, cz: 0, rx: 1.75, rz: 1.45, peak: 0.88, seed: 1.5 },
+    { cx: -1.1, cz: -0.25, rx: 0.82, rz: 0.68, peak: 0.44, seed: 4.2 },
+  ],
+  slipway: [
+    { cx: -2.5, cz: -0.2, rx: 1.75, rz: 1.5, peak: 0.62, seed: 1.1 },
+    { cx: -1.5, cz: -1.35, rx: 1.2, rz: 0.8, peak: 0.5, seed: 3.7 },
+  ],
+  outer_reef: [
+    { cx: 0, cz: 0, rx: 2.6, rz: 1.2, peak: 0.72, seed: 2.9 },
+    { cx: 1.6, cz: 0.2, rx: 1.2, rz: 0.75, peak: 0.48, seed: 5.1 },
+  ],
+};
+
 export type ArchipelagoVariant =
   | "fishing_cove"
   | "lighthouse_skerry"
   | "outer_reef"
+  | "slipway"
   | "fishing_boat";
-
-function addGraniteDome(
-  solid: MeshBuilder,
-  cx: number,
-  cz: number,
-  rx: number,
-  rz: number,
-  peakH: number,
-  seed: number,
-  graniteWarm: Vec3,
-  graniteWet: Vec3
-) {
-  const rings = 7;
-  const segs = 16;
-  const grid: number[][] = [];
-
-  for (let ir = 0; ir <= rings; ir++) {
-    const rFrac = ir / rings;
-    const row: number[] = [];
-    for (let is = 0; is <= segs; is++) {
-      const a = (is / segs) * Math.PI * 2;
-      const lobe =
-        1.0 +
-        0.18 * Math.sin(a * 2 + seed) +
-        0.11 * Math.cos(a * 3 - seed * 1.3) +
-        0.06 * Math.sin(a * 5 + seed * 0.7);
-      const radiusScale = rFrac * lobe;
-      const px = cx + Math.cos(a) * rx * radiusScale;
-      const pz = cz + Math.sin(a) * rz * radiusScale;
-
-      // Glaciated Bohuslän/Stockholm whaleback profile dipping cleanly below water
-      const bell = Math.cos(rFrac * Math.PI * 0.5);
-      const rockRidge = 0.08 * Math.sin(a * 3 + rFrac * 4 + seed) * rFrac * (1 - rFrac * 0.5);
-      const py = -0.35 + (peakH + 0.35) * Math.pow(Math.max(bell, 0), 1.35) + rockRidge;
-
-      const matType = py < 0.25 ? 0 : 1;
-      const col = py < 0.25 ? graniteWet : graniteWarm;
-      const nx = Math.cos(a) * rFrac * 0.6;
-      const nz = Math.sin(a) * rFrac * 0.6;
-      const ny = Math.max(0.25, 1.0 - rFrac * 0.75);
-      const n = normalize([nx, ny, nz]);
-      row.push(solid.addVertex([px, py, pz], n, col, matType, 0));
-    }
-    grid.push(row);
-  }
-
-  for (let ir = 0; ir < rings; ir++) {
-    for (let is = 0; is < segs; is++) {
-      const a = grid[ir][is];
-      const b = grid[ir + 1][is];
-      const c = grid[ir + 1][is + 1];
-      const d = grid[ir][is + 1];
-      solid.addTriangle(a, b, c);
-      solid.addTriangle(a, c, d);
-    }
-  }
-}
 
 function addSjobod(
   solid: MeshBuilder,
@@ -799,7 +830,7 @@ function addSjobod(
 ) {
   const faluRed: Vec3 = [0.66, 0.17, 0.10];
   const whiteTrim: Vec3 = [0.95, 0.94, 0.90];
-  const slateRoof: Vec3 = [0.16, 0.18, 0.21];
+  const clayTile: Vec3 = [0.42, 0.20, 0.13];
   const warmPane: Vec3 = [2.1, 1.25, 0.45];
   const timberDoor: Vec3 = [0.28, 0.18, 0.11];
 
@@ -814,6 +845,15 @@ function addSjobod(
   const hw = w * 0.5;
   const hd = d * 0.5;
   const ridgeH = h * 0.46;
+
+  solid.footprints.push({ kind: "house", x: cx, z: cz, halfW: hw + 0.05, halfD: hd + 0.05, rot: rotY, top: cy + h + ridgeH, floor: cy });
+  // Stone plinth down into the rock
+  const plinth: Vec3 = [0.36, 0.35, 0.34];
+  const foot = -0.07;
+  solid.addFlatQuad(p(-hw, foot, hd), p(hw, foot, hd), p(hw, 0, hd), p(-hw, 0, hd), plinth, 1);
+  solid.addFlatQuad(p(hw, foot, -hd), p(-hw, foot, -hd), p(-hw, 0, -hd), p(hw, 0, -hd), plinth, 1);
+  solid.addFlatQuad(p(hw, foot, hd), p(hw, foot, -hd), p(hw, 0, -hd), p(hw, 0, hd), plinth, 1);
+  solid.addFlatQuad(p(-hw, foot, -hd), p(-hw, foot, hd), p(-hw, 0, hd), p(-hw, 0, -hd), plinth, 1);
 
   // Falu red walls
   solid.addFlatQuad(p(-hw, 0, hd), p(hw, 0, hd), p(hw, h, hd), p(-hw, h, hd), faluRed, 5);
@@ -830,16 +870,16 @@ function addSjobod(
     p(0, h + ridgeH, hd + over),
     p(0, h + ridgeH, -hd - over),
     p(-hw - over, h - 0.02, -hd - over),
-    slateRoof,
-    0
+    clayTile,
+    7
   );
   solid.addFlatQuad(
     p(0, h + ridgeH, hd + over),
     p(hw + over, h - 0.02, hd + over),
     p(hw + over, h - 0.02, -hd - over),
     p(0, h + ridgeH, -hd - over),
-    slateRoof,
-    0
+    clayTile,
+    7
   );
 
   // Crisp Swedish white corner boards (knutar) + window & timber gable door
@@ -868,55 +908,116 @@ function addSjobod(
     timberDoor,
     1
   );
-  // Glowing small window pane in gable loft & side
-  solid.addFlatQuad(
-    p(-hw * 0.18, h * 0.78, hd + 0.012),
-    p(hw * 0.18, h * 0.78, hd + 0.012),
-    p(hw * 0.18, h * 1.02, hd + 0.012),
-    p(-hw * 0.18, h * 1.02, hd + 0.012),
-    warmPane,
-    4
-  );
-}
-
-function addCoastalPine(solid: MeshBuilder, cx: number, cy: number, cz: number, scale: number) {
-  const bark: Vec3 = [0.34, 0.21, 0.12];
-  const pineDeep: Vec3 = [0.10, 0.22, 0.14];
-  const pineLit: Vec3 = [0.15, 0.31, 0.19];
-
-  solid.addCylinderSegment(
-    [cx, cy - 0.05, cz],
-    [cx + 0.05 * scale, cy + 0.52 * scale, cz],
-    0.045 * scale,
-    0.025 * scale,
-    6,
-    bark,
-    1
-  );
-  const tiers = [
-    { y: 0.42, r: 0.24, h: 0.28, col: pineDeep },
-    { y: 0.62, r: 0.19, h: 0.25, col: pineLit },
-    { y: 0.79, r: 0.13, h: 0.20, col: pineLit },
-  ];
-  for (const t of tiers) {
-    solid.addCylinderSegment(
-      [cx + 0.04 * scale, cy + t.y * scale, cz],
-      [cx + 0.05 * scale, cy + (t.y + t.h) * scale, cz],
-      t.r * scale,
-      0.01,
-      7,
-      t.col,
-      1
-    );
+  // White window frames, bargeboards and a side window with glazing bars
+  const pane = (at: (a: number, b: number, o: number) => Vec3, w2: number, y0: number, y1: number) => {
+    const f = 0.022;
+    solid.addFlatQuad(at(-w2 - f, y0 - f, 0.008), at(w2 + f, y0 - f, 0.008), at(w2 + f, y1 + f, 0.008), at(-w2 - f, y1 + f, 0.008), whiteTrim, 2);
+    solid.addFlatQuad(at(-w2, y0, 0.012), at(w2, y0, 0.012), at(w2, y1, 0.012), at(-w2, y1, 0.012), warmPane, 4);
+    const m = (y0 + y1) / 2;
+    solid.addFlatQuad(at(-0.006, y0, 0.016), at(0.006, y0, 0.016), at(0.006, y1, 0.016), at(-0.006, y1, 0.016), whiteTrim, 2);
+    solid.addFlatQuad(at(-w2, m - 0.006, 0.016), at(w2, m - 0.006, 0.016), at(w2, m + 0.006, 0.016), at(-w2, m + 0.006, 0.016), whiteTrim, 2);
+  };
+  pane((a, b, o) => p(hw + o, b, -a), hd * 0.24, h * 0.36, h * 0.72);
+  pane((a, b, o) => p(-hw - o, b, a), hd * 0.24, h * 0.36, h * 0.72);
+  pane((a, b, o) => p(a, b, hd + o), hw * 0.18, h * 0.8, h * 1.04);
+  for (const sx of [-1, 1]) {
+    const lo = p(sx * (hw + over), h - 0.03, hd + over + 0.006);
+    const hi = p(0, h + ridgeH, hd + over + 0.006);
+    const hi2 = p(0, h + ridgeH - 0.05, hd + over + 0.006);
+    const lo2 = p(sx * (hw + over), h - 0.08, hd + over + 0.006);
+    if (sx > 0) solid.addFlatQuad(lo2, lo, hi, hi2, whiteTrim, 2);
+    else solid.addFlatQuad(lo, lo2, hi2, hi, whiteTrim, 2);
   }
 }
 
-export function buildArchipelagoMeshSet(variant: ArchipelagoVariant): ShipMeshSet {
+/** Archipelago pine: a bent trunk carrying ragged, wind-flattened layers. */
+function addCoastalPine(solid: MeshBuilder, cx: number, cy: number, cz: number, scale: number, lean = 0.05, fine = true) {
+  const bark: Vec3 = [0.36, 0.22, 0.14];
+  const barkTop: Vec3 = [0.52, 0.27, 0.13];
+  solid.footprints.push({ kind: "tree", x: cx, z: cz, halfW: 0.24 * scale, halfD: 0.24 * scale, rot: 0, top: cy + 1.02 * scale });
+  const spine = (t: number): Vec3 => [cx + lean * scale * t * t, cy + t * scale, cz + lean * 0.4 * scale * Math.sin(t * 3)];
+  const steps = fine ? 5 : 2;
+  for (let i = 0; i < steps; i++) {
+    const a = -0.08 + (i / steps) * 1.0;
+    const b = -0.08 + ((i + 1) / steps) * 1.0;
+    solid.addCylinderSegment(spine(a), spine(b), 0.036 * scale * (1.05 - a), 0.036 * scale * (1.05 - b), fine ? 8 : 5, a < 0.35 ? bark : barkTop, 1);
+  }
+  const layers = fine ? 9 : 5;
+  const sides = fine ? 18 : 9;
+  for (let k = 0; k < layers; k++) {
+    const t = k / (layers - 1);
+    const y = 0.3 + t * 0.66;
+    const r = (0.27 * Math.pow(1 - t, 0.72) + 0.03) * scale;
+    const droop = (0.085 - t * 0.02) * scale;
+    const crown = spine(y + 0.11);
+    const hub = spine(y);
+    const shade = 0.72 + t * 0.55;
+    const col: Vec3 = [0.115 * shade, 0.225 * shade, 0.115 * shade];
+    const rim: number[] = [];
+    const under: number[] = [];
+    for (let i = 0; i <= sides; i++) {
+      const w = i % sides;
+      const wob = Math.sin(w * 12.9898 + k * 78.233 + cx * 37.7 + cz * 11.3) * 43758.5453;
+      const rnd = wob - Math.floor(wob);
+      const ang = (w / sides) * Math.PI * 2 + k * 0.7;
+      const reach = r * (w % 2 === 0 ? 0.82 + rnd * 0.42 : 0.48 + rnd * 0.22);
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      const pt: Vec3 = [hub[0] + ca * reach, hub[1] - droop * (0.45 + rnd * 0.8), hub[2] + sa * reach];
+      rim.push(solid.addVertex(pt, normalize([ca * 0.75, 0.66, sa * 0.75]), col, 6, t));
+      under.push(solid.addVertex(pt, normalize([ca * 0.5, -0.8, sa * 0.5]), [col[0] * 0.5, col[1] * 0.5, col[2] * 0.5], 6, t));
+    }
+    const tip = solid.addVertex(crown, [0, 1, 0], col, 6, t);
+    const core = solid.addVertex([hub[0], hub[1] + 0.02 * scale, hub[2]], [0, -1, 0], [col[0] * 0.4, col[1] * 0.4, col[2] * 0.4], 6, t);
+    for (let i = 0; i < sides; i++) {
+      solid.addTriangle(rim[i + 1], rim[i], tip);
+      solid.addTriangle(under[i], under[i + 1], core);
+    }
+  }
+}
+
+/** Trees and juniper scattered by the terrain, in world metres. */
+export function buildForestMesh(points: readonly TreePoint[]): MeshBuffers {
+  const solid = new MeshBuilder();
+  for (const t of points) {
+    if (t.kind === "pine") {
+      addCoastalPine(solid, t.x, t.y, t.z, t.scale, t.lean, t.z > -110);
+      continue;
+    }
+    const col: Vec3 = [0.10, 0.19, 0.11];
+    const rings = 5;
+    const sides = 11;
+    const grid: number[][] = [];
+    for (let j = 0; j <= rings; j++) {
+      const a = (j / rings) * Math.PI * 0.5;
+      grid.push(
+        Array.from({ length: sides + 1 }, (_, i) => {
+          const w = i % sides;
+          const s = Math.sin(w * 7.1 + j * 3.3 + t.x * 5.1) * 0.18 + 1;
+          const b = (w / sides) * Math.PI * 2;
+          const nrm: Vec3 = normalize([Math.cos(b) * Math.cos(a), Math.sin(a) + 0.15, Math.sin(b) * Math.cos(a)]);
+          return solid.addVertex(
+            [t.x + Math.cos(b) * Math.cos(a) * t.scale * s, t.y - 0.15 + Math.sin(a) * t.scale * 0.8 * s, t.z + Math.sin(b) * Math.cos(a) * t.scale * s],
+            nrm, col, 6, 0.3
+          );
+        })
+      );
+    }
+    for (let j = 0; j < rings; j++) {
+      for (let i = 0; i < sides; i++) {
+        solid.addTriangle(grid[j][i], grid[j + 1][i], grid[j + 1][i + 1]);
+        solid.addTriangle(grid[j][i], grid[j + 1][i + 1], grid[j][i + 1]);
+      }
+    }
+  }
+  return solid.build();
+}
+
+export function buildArchipelagoMeshSet(variant: ArchipelagoVariant): ShipMeshSet & { footprints: readonly Footprint[] } {
   const solid = new MeshBuilder();
   const sails = new MeshBuilder();
 
   const graniteWarm: Vec3 = [0.64, 0.56, 0.52];
-  const graniteWet: Vec3 = [0.34, 0.32, 0.33];
   const dockTimber: Vec3 = [0.42, 0.29, 0.18];
   const buoyOrange: Vec3 = [0.88, 0.32, 0.11];
   const faluRed: Vec3 = [0.66, 0.17, 0.10];
@@ -927,9 +1028,6 @@ export function buildArchipelagoMeshSet(variant: ArchipelagoVariant): ShipMeshSe
 
   if (variant === "fishing_cove") {
     // Glaciated Bohuslän granite main skerry + leeward cobble outcrop
-    addGraniteDome(solid, 0, 0, 2.25, 1.65, 1.15, 0.8, graniteWarm, graniteWet);
-    addGraniteDome(solid, -1.35, 0.55, 1.05, 0.85, 0.62, 2.1, graniteWarm, graniteWet);
-    addGraniteDome(solid, 1.45, -0.45, 0.95, 0.80, 0.52, 3.4, graniteWarm, graniteWet);
 
     // Classic red Falu sjöbodar nestled near shore
     addSjobod(solid, 0.65, 0.22, 0.72, -0.25, 0.68, 0.44, 0.76);
@@ -954,14 +1052,13 @@ export function buildArchipelagoMeshSet(variant: ArchipelagoVariant): ShipMeshSe
     addCoastalPine(solid, 0.18, 0.96, -0.34, 0.96);
   } else if (variant === "lighthouse_skerry") {
     // Stepped outer rocky granite skerry
-    addGraniteDome(solid, 0, 0, 1.75, 1.45, 0.88, 1.5, graniteWarm, graniteWet);
-    addGraniteDome(solid, -1.1, -0.25, 0.82, 0.68, 0.44, 4.2, graniteWarm, graniteWet);
 
     // Swedish Coastal Lighthouse ("Fyr") — granite base, white tower, Falu band, rotating beacon
-    solid.addCylinderSegment([0.1, 0.55, 0.05], [0.1, 0.95, 0.05], 0.34, 0.30, 10, graniteWarm, 1);
-    solid.addCylinderSegment([0.1, 0.95, 0.05], [0.1, 1.75, 0.05], 0.28, 0.22, 12, whiteWash, 2);
-    solid.addCylinderSegment([0.1, 1.75, 0.05], [0.1, 2.02, 0.05], 0.22, 0.20, 12, faluRed, 5);
-    solid.addCylinderSegment([0.1, 2.02, 0.05], [0.1, 2.16, 0.05], 0.20, 0.19, 12, whiteWash, 2);
+    solid.addCylinderSegment([0.1, 0.55, 0.05], [0.1, 0.95, 0.05], 0.34, 0.30, 28, graniteWarm, 1);
+    solid.addCylinderSegment([0.1, 0.95, 0.05], [0.1, 1.75, 0.05], 0.28, 0.22, 36, whiteWash, 2);
+    solid.addCylinderSegment([0.1, 1.75, 0.05], [0.1, 2.02, 0.05], 0.22, 0.20, 36, faluRed, 8);
+    solid.addCylinderSegment([0.1, 2.02, 0.05], [0.1, 2.16, 0.05], 0.20, 0.19, 36, whiteWash, 2);
+    solid.footprints.push({ kind: "tower", x: 0.1, z: 0.05, halfW: 0.26, halfD: 0.26, rot: 0, top: 2.7 });
     // Iron watch gallery ring
     solid.addCylinderSegment([0.1, 2.16, 0.05], [0.1, 2.22, 0.05], 0.27, 0.27, 12, [0.12, 0.14, 0.16], 0);
     // Glowing animated lighthouse lantern lens (animMask=1.0 triggers Fyrkaraktär pulse)
@@ -976,10 +1073,35 @@ export function buildArchipelagoMeshSet(variant: ArchipelagoVariant): ShipMeshSe
     // Adjacent pilot boathouse ("Lotsstuga")
     addSjobod(solid, -0.58, 0.44, 0.22, 0.35, 0.56, 0.36, 0.62);
     addCoastalPine(solid, -0.96, 0.42, -0.20, 0.72);
+  } else if (variant === "slipway") {
+    // Stapelbadd: granite shore, timber ways running down +X into the water, sheerlegs crane and boat sheds
+    for (const z of [-0.26, 0.26]) {
+      solid.addCylinderSegment([-2.7, 0.66, z], [1.5, -0.24, z], 0.05, 0.05, 6, dockTimber, 1);
+    }
+    for (let i = 0; i < 11; i++) {
+      const x = -2.6 + i * 0.36;
+      solid.addBox(x, 0.57 - (x + 2.7) * 0.2143, 0, 0.09, 0.06, 0.92, [0.35, 0.24, 0.15], 1);
+    }
+    for (const x of [-1.9, -1.0, -0.1]) {
+      for (const z of [-0.36, 0.36]) {
+        solid.addCylinderSegment([x, -0.4, z], [x, 0.6 - (x + 2.7) * 0.2143, z], 0.045, 0.04, 6, dockTimber, 1);
+      }
+    }
+    // Mast crane
+    solid.addCylinderSegment([-2.0, 0.2, 1.0], [-1.35, 2.5, 0.12], 0.05, 0.035, 7, dockTimber, 1);
+    solid.addCylinderSegment([-2.0, 0.2, -1.0], [-1.35, 2.5, -0.12], 0.05, 0.035, 7, dockTimber, 1);
+    solid.addCylinderSegment([-1.6, 1.62, 0.46], [-1.6, 1.62, -0.46], 0.03, 0.03, 6, dockTimber, 1);
+    solid.addCylinderSegment([-1.35, 2.5, 0], [-1.35, 1.5, 0], 0.008, 0.008, 4, [0.2, 0.18, 0.16], 1);
+    solid.addBox(-1.35, 1.46, 0, 0.06, 0.1, 0.06, brassGold, 3);
+    addSjobod(solid, -3.0, 0.5, -0.72, 0.3, 0.95, 0.62, 0.95);
+    addSjobod(solid, -2.5, 0.42, 1.05, -0.2, 0.56, 0.42, 0.66);
+    addCoastalPine(solid, -3.7, 0.4, 0.1, 1.15);
+    addCoastalPine(solid, -2.0, 0.42, -1.5, 0.95);
+    addCoastalPine(solid, -1.3, 0.38, -1.6, 0.8);
+    solid.addCylinderSegment([-0.7, -0.3, 0.75], [-0.7, 0.72, 0.75], 0.022, 0.016, 6, dockTimber, 1);
+    solid.addBox(-0.7, 0.74, 0.75, 0.08, 0.1, 0.08, [2.4, 1.5, 0.6], 4);
   } else if (variant === "outer_reef") {
     // Low horizon archipelago silhouette with pine ridge and red wooden daymark (båk)
-    addGraniteDome(solid, 0, 0, 2.6, 1.2, 0.72, 2.9, graniteWarm, graniteWet);
-    addGraniteDome(solid, 1.6, 0.2, 1.2, 0.75, 0.48, 5.1, graniteWarm, graniteWet);
     addCoastalPine(solid, -0.6, 0.56, 0.1, 0.95);
     addCoastalPine(solid, 0.05, 0.64, -0.1, 1.05);
     addCoastalPine(solid, 0.55, 0.54, 0.15, 0.85);
@@ -1009,5 +1131,6 @@ export function buildArchipelagoMeshSet(variant: ArchipelagoVariant): ShipMeshSe
   return {
     solid: solid.build(),
     sails: sails.build(),
+    footprints: solid.footprints,
   };
 }

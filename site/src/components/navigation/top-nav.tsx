@@ -69,6 +69,7 @@ export function TopNav() {
 
   const navLinks = [
     { href: "/home", label: "Skärgården" },
+    { href: "/bygg", label: "Bygg" },
     { href: "/uppdrag", label: "Uppdrag" },
     { href: "/medlemmar", label: "Besättning" },
   ];

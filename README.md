@@ -17,16 +17,16 @@
 
 - **Drydock & Harbor Metaphor:** Projects progress from exploratory builds in the drydock (`Slup`, `Skonare`, `Galeon`) to shipped vessels sailing across a live 3D ocean horizon.
 - **Knowledge & Partner Matching (`/home#matchning`):** A deterministic bidirectional matching engine pairs builders who offer what you want to learn with partners who need what you already know, weighted by shared AI workflows (`Claude Opus 5.6`, `Claude Sonnet 5.6`, `GPT-6 Astra`, `Gemini 4 Neon`, `DeepSeek-V4.1`, `Qwen4-Max`, `Llama 4 Scout`, `Mistral Large 4`, `Ollama / Lokalt`), collaboration commitment, and team goals.
-- **Live 3D WebGPU / WebGL Ships (`SailingShipsFleet`):** Procedural 3D ships ride real-time Gerstner/FFT ocean waves with depth testing, sail subsurface lighting, lantern glow, and automatic Three.js/R3F WebGL fallback.
+- **Live 3D scene (WebGPU):** Procedural ships, boathouses, pines and bedrock in an FFT ocean, lit by the real sun over Stockholm, with snow and ice in winter. Browsers without WebGPU see pictures of the same scene.
 
 ---
 
 ## 2. Core Features
 
-1. **Interactive 3D Sailing Fleet (`site/src/components/ocean/`):**
-   - `fft-ocean-scene.ts` + `ship-mesh.ts` + WGSL shaders (`ship-surface.wgsl`) render 3D vessels synchronized with ocean waves and wake physics.
-   - `webgl-harbor-fallback.tsx` provides automatic WebGL/R3F GLSL wave & ship rendering on browsers without WebGPU.
-   - Projected 3D labels allow inspecting each shipped project, tech stack, and captain.
+1. **The voyage (`/home`) and the yard (`/bygg`):**
+   - Scrolling builds a ship plank by plank, launches it and ends at the lighthouse at night. The scene follows the real light and season in Stockholm.
+   - In the yard, visitors name, paint and launch their own ship, which then joins the fleet on the home page.
+   - Browsers without WebGPU see pictures of the same scene.
 2. **Bidirectional Knowledge & Partner Matchmaker (`knowledge-partner-matcher.tsx` + `matching.ts`):**
    - Interactive two-pane workbench with instant rig presets, complementarity breakdown (*Du tillför partnern* / *Partnern tillför dig*), availability badges, exchange topics, and persistent match proposals.
 3. **Missions & Samarbetsbörs (`/uppdrag`):**

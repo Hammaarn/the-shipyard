@@ -106,6 +106,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     const pages = [
       { path: "/home", title: "Varvets Startsida", subtitle: "Översikt, 3D-flotta och matchningsmotor", icon: Ship },
       { path: "/home#matchning", title: "Kunskaps- & Partnermatcharen", subtitle: "Para ihop kompetens och modeller med byggpartners", icon: Sparkles },
+      { path: "/bygg", title: "Bygg ditt skepp", subtitle: "Namnge, måla och sjösätt ett projekt", icon: Ship },
       { path: "/uppdrag", title: "Uppdrag & Efterlysningar", subtitle: "Kunskapsutbyte, medgrundare och samarbeten", icon: Briefcase },
       { path: "/medlemmar", title: "Varvskatalogen", subtitle: "Sök och hitta verifierade byggare", icon: Users },
       { path: "/om-integritet", title: "GDPR & Integritetspolicy", subtitle: "Strikt opt-in, dataportabilitet och radering", icon: ShieldCheck },

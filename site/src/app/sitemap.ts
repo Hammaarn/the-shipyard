@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/home`, lastModified: now, changeFrequency: "daily", priority: 1 },
+    { url: `${siteUrl}/bygg`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${siteUrl}/medlemmar`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteUrl}/uppdrag`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteUrl}/om-integritet`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },

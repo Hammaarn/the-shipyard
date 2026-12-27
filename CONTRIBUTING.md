@@ -55,17 +55,17 @@ npm run lint
 npm run build
 ```
 
-If you changed `ship-surface.wgsl`, also run:
+If you changed a shader, also run this for each file you changed:
 
 ```bash
-npx vgpu check ./src/components/ocean/shaders/ship-surface.wgsl --require-validation
+npx vgpu check ./src/components/ocean/shaders/<file>.wgsl --require-validation
 ```
 
 ## The pull request
 
 - Keep it to one change.
 - For visual changes, include before and after screenshots on desktop and mobile, and one sentence on how the change fits the theme.
-- If you touched the 3D ocean, check it both with WebGPU and with the WebGL fallback. The build does not catch errors in the fallback's shaders, so look at it in a browser.
+- If you touched the 3D scene, compare its speed before and after with `?perf=1`, and check that the page still works in a browser without WebGPU. If the look changed, take [new stills](plans/scene-stills/stills.md).
 - Explain any new dependency.
 - Never commit keys, tokens or real people's personal data.
 - Don't add invented members, quotes or statistics. Example content must be clearly marked as an example.

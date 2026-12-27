@@ -10,9 +10,12 @@ Community matchmaking, builder harbor, and 3D WebGPU showcase (`site/` Next.js 1
 - **Palette (`site/src/styles/tokens.css`):** sea-chart linen canvas (`#f6f4ed`), white cards (`#ffffff`), hairlines (`#d7d5ca`), Baltic navy ink (`#0f2331`), Falu-red accent (`#b3381c`) and coastal spruce green (`#1f6b53`).
 
 ## 2. Architecture Overview
-- **3D WebGPU / WebGL Ocean (`site/src/components/ocean/`):**
-  - `fft-ocean-scene.ts`, `ship-mesh.ts`, `shaders/ship-surface.wgsl`: WebGPU FFT/Gerstner ocean with procedural 3D ships (`sloop`, `schooner`, `galleon`), depth testing, and camera projection pins.
-  - `webgl-harbor-fallback.tsx`: Three.js + React Three Fiber WebGL fallback for non-WebGPU browsers.
+- **The scene (`site/src/components/ocean/`), WebGPU:**
+  - `fft-ocean-scene.ts` builds sea, rock, buildings and ships. `terrain.ts` is one height field: the rock mesh, the shoreline foam, the shallows and the shadows all read it.
+  - `land.ts` runs in `land-worker.ts`, started by `load-land.ts`. Keep them apart: a worker that imports the file that starts it hangs `next build`.
+  - `swedish-light.ts` gives the real sun over Stockholm and the season from the clock. No location is asked for.
+  - `fft-ocean-canvas.tsx` takes a `director` that returns camera, light and ship poses for each frame. It draws at most 60 frames a second, stops off screen, and lowers its resolution if frames come late. Add `?perf=1` to lift the cap and measure.
+- **The voyage (`site/src/components/voyage/`):** `home-voyage.tsx` ties scrolling to the scene, `course.ts` holds the camera positions, the build steps and the ship's course, and `stills.tsx` shows pictures of the scene while it loads and where WebGPU is missing (`plans/scene-stills/stills.md`).
 - **Matchmaking Engine (`site/src/lib/matching.ts`, `knowledge-partner-matcher.tsx`):**
   - Computes mutual complementary skill coverage, desired learning overlap, shared AI models, commitment tempo, and collaboration intent.
 - **State Persistence (`site/src/lib/store.ts`):**
@@ -24,7 +27,8 @@ Community matchmaking, builder harbor, and 3D WebGPU showcase (`site/` Next.js 1
 ## 4. Routes
 | Route | Purpose |
 | :--- | :--- |
-| `/home` | 3D WebGPU harbor, Knowledge & Partner Matchmaker, featured missions, Harbor Bridge |
+| `/home` | The voyage: scroll from ribs to launch to the night lighthouse, then partner matching, missions and harbors |
+| `/bygg` | Build, paint and launch a ship in the yard. Saved in the visitor's browser |
 | `/uppdrag` | Multi-filter developer missions, co-founder searches & knowledge swaps |
 | `/medlemmar` | Match-sorted builder directory + manifest view + `BuilderDrawer` |
 | `/sign-in` | Self-service builder onboarding (`displayName`, availability, exchange topics, AI stack) |
@@ -38,7 +42,7 @@ Community matchmaking, builder harbor, and 3D WebGPU showcase (`site/` Next.js 1
 - `SHOWCASE_MODE` (`site/src/lib/showcase.ts`) must stay on until `/api/community` checks login and ownership on every write.
 - Vercel Root Directory: `site`
 - Required local verification in `site/`:
-  - `npx vgpu check ./src/components/ocean/shaders/ship-surface.wgsl --require-validation`
+  - `npx vgpu check ./src/components/ocean/shaders/<file>.wgsl --require-validation` for every shader you changed
   - `npx tsc --noEmit`
   - `npm run lint`
   - `npm run build`

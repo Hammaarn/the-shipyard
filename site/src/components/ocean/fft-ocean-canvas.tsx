@@ -3,9 +3,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { ShippedVessel } from "@/types/member";
+import { loadLand } from "./load-land";
 import {
   buildOcean,
   OCEAN_CAMERA,
+  type DirectorFrame,
   type OceanScene,
   type OceanWeatherPreset,
   type ProjectedLandmarkAnchor,
@@ -17,6 +19,8 @@ const WebglHarborFallback = dynamic(
   { ssr: false }
 );
 
+const MAX_PIXELS = 2560 * 1440;
+
 interface FftOceanCanvasProps {
   className?: string;
   intensity?: number;
@@ -26,6 +30,11 @@ interface FftOceanCanvasProps {
   onLandmarksUpdate?: (landmarks: ProjectedLandmarkAnchor[]) => void;
   onSelectVessel?: (vessel: ShippedVessel) => void;
   onSelectHarborIsland?: (islandId: string) => void;
+  /** Takes over camera, light and ships every frame. */
+  director?: (dt: number) => DirectorFrame;
+  bare?: boolean;
+  /** Shown while the scene loads, and instead of it where WebGPU is missing. */
+  stills?: React.ReactNode;
 }
 
 export function FftOceanCanvas({
@@ -37,13 +46,26 @@ export function FftOceanCanvas({
   onLandmarksUpdate,
   onSelectVessel,
   onSelectHarborIsland,
+  director,
+  bare = false,
+  stills,
 }: FftOceanCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<OceanScene | null>(null);
   const vesselsRef = useRef(vessels);
   const anchorsCallbackRef = useRef(onAnchorsUpdate);
   const landmarksCallbackRef = useRef(onLandmarksUpdate);
+  const directorRef = useRef(director);
+  useEffect(() => {
+    directorRef.current = director;
+  }, [director]);
   const [hasWebGpu, setHasWebGpu] = useState<boolean | null>(null);
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    if (!hasWebGpu) return;
+    const t = window.setTimeout(() => setCovered(true), 1100);
+    return () => window.clearTimeout(t);
+  }, [hasWebGpu]);
 
   useEffect(() => {
     vesselsRef.current = vessels;
@@ -74,13 +96,17 @@ export function FftOceanCanvas({
 
       try {
         const adapter = await navigator.gpu.requestAdapter();
-        if (!adapter || disposed) {
+        if (disposed) return;
+        if (!adapter) {
           setHasWebGpu(false);
           return;
         }
 
-        const { clock, frameLoop, surface, init } = await import("vgpu");
+        const slipway = Boolean(directorRef.current);
+        const landReady = loadLand(slipway);
+        const { frameLoop, surface, init } = await import("vgpu");
         const { perspectiveCamera } = await import("vgpu/scene");
+        const land = await landReady;
         if (disposed || !canvasRef.current) return;
 
         const gpu = await init();
@@ -90,8 +116,8 @@ export function FftOceanCanvas({
         }
 
         const canvas = canvasRef.current;
-        const output = surface(gpu, canvas, { dpr: [1, 1.5] });
-        const scene = buildOcean(gpu, output.size);
+        const output = surface(gpu, canvas, { dpr: [1, 2] });
+        const scene = buildOcean(gpu, output.size, { slipway, land });
         sceneRef.current = scene;
         scene.setShips(vesselsRef.current);
 
@@ -100,9 +126,18 @@ export function FftOceanCanvas({
           aspect: output.size[0] / output.size[1],
         });
 
+        // Internal resolution: at most about 2560x1440, lowered in steps if frames come late
+        let quality = /intel|qualcomm|arm/i.test(adapter.info?.vendor ?? "") ? 0.72 : 1;
+        const renderSize = (): [number, number] => {
+          const [w, h] = output.size;
+          const k = quality * Math.min(1, Math.sqrt(MAX_PIXELS / (w * h)));
+          return [Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k))];
+        };
+        scene.resize(renderSize());
+
         const resize = () => {
           if (disposed || !scene || !camera || !output) return;
-          scene.resize(output.size);
+          scene.resize(renderSize());
           camera.set({ aspect: output.size[0] / output.size[1] });
         };
         const unsubResize = output.onResize(resize);
@@ -119,18 +154,62 @@ export function FftOceanCanvas({
         };
         window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
-        const time = clock(gpu);
+        // ?perf=1 lifts the cap so the real cost of a frame can be measured
+        const uncapped = new URLSearchParams(window.location.search).has("perf");
+        let onScreen = true;
+        const watcher = new IntersectionObserver(([entry]) => {
+          onScreen = entry.isIntersecting;
+        });
+        watcher.observe(canvas);
+        let last = performance.now();
+        let late = 0;
+        let odd = false;
+        let drawn = performance.now();
+        let counted = 0;
+
         const loop = frameLoop(gpu, (currentFrame) => {
           if (disposed || !output || !scene || !camera) return;
-          const dt = Math.min(time.deltaTime, 0.05);
+          const now = performance.now();
+          const gap = now - last;
+          last = now;
+          if (!onScreen || document.hidden) return;
+          // Half rate while the visitor works in another window
+          odd = !odd;
+          if (!uncapped && odd && !document.hasFocus()) return;
+          // Time since the last drawn frame, so skipped frames never slow the scene down
+          const dt = Math.min((now - drawn) / 1000, 0.1);
+          drawn = now;
 
-          camera.set({
-            position: [
-              OCEAN_CAMERA.position[0] + mouseX,
-              OCEAN_CAMERA.position[1] + mouseY,
-              OCEAN_CAMERA.position[2],
-            ],
-          });
+          // Judge a second and a half at a time, ignoring long pauses such as a switched tab
+          if (gap < 250) {
+            counted++;
+            if (gap > 24) late++;
+            if (counted >= 90) {
+              if (late > 45 && quality > 0.55) {
+                quality *= 0.84;
+                scene.resize(renderSize());
+              }
+              late = 0;
+              counted = 0;
+            }
+          }
+
+          const shot = directorRef.current?.(dt);
+          if (shot) {
+            scene.direct(shot);
+            camera.set({
+              position: [shot.position[0] + mouseX * 0.18, shot.position[1] - mouseY * 0.25, shot.position[2]],
+            });
+            camera.lookAt([...shot.target]);
+          } else {
+            camera.set({
+              position: [
+                OCEAN_CAMERA.position[0] + mouseX,
+                OCEAN_CAMERA.position[1] + mouseY,
+                OCEAN_CAMERA.position[2],
+              ],
+            });
+          }
 
           scene.simulate(dt);
           scene.updateCamera(camera.viewProjection, camera.worldPosition);
@@ -138,11 +217,13 @@ export function FftOceanCanvas({
           currentFrame.pass(
             { target: scene.hdr, clear: scene.clear, clearDepth: 1 },
             (pass) => {
-              pass.draw(scene.skydome);
-              pass.draw(scene.ocean);
+              // Front to back: hidden sea and sky cost nothing
               for (const shipDraw of scene.shipDraws) {
                 pass.draw(shipDraw);
               }
+              pass.draw(scene.ocean);
+              pass.draw(scene.skydome);
+              if (scene.spray) pass.draw(scene.spray);
             }
           );
           currentFrame.pass(output, scene.composite);
@@ -153,13 +234,14 @@ export function FftOceanCanvas({
           anchorsCallbackRef.current?.(anchors);
           const landmarks = scene.projectLandmarkAnchors(camera.viewProjection, cssW, cssH);
           landmarksCallbackRef.current?.(landmarks);
-        });
+        }, uncapped ? {} : { fps: 60 });
 
         setHasWebGpu(true);
 
         cleanup = () => {
           window.removeEventListener("mousemove", handleMouseMove);
           unsubResize();
+          watcher.disconnect();
           loop.stop();
           sceneRef.current = null;
           scene.destroy();
@@ -181,7 +263,8 @@ export function FftOceanCanvas({
 
   return (
     <div className={`relative h-full w-full overflow-hidden bg-[#0f2331] ${className}`}>
-      {hasWebGpu === false ? (
+      {!covered && stills}
+      {hasWebGpu === false && stills !== undefined ? null : hasWebGpu === false ? (
         <WebglHarborFallback
           vessels={vessels}
           weatherPreset={weatherPreset}
@@ -194,7 +277,7 @@ export function FftOceanCanvas({
         <canvas
           ref={canvasRef}
           data-renderer={hasWebGpu ? "webgpu" : "initializing"}
-          className={`block h-full w-full touch-none transition-opacity duration-700 ${
+          className={`relative block h-full w-full touch-none transition-opacity duration-700 ${
             hasWebGpu ? "opacity-100" : "opacity-0"
           }`}
           style={{ opacity: hasWebGpu ? intensity : 0 }}
@@ -202,8 +285,12 @@ export function FftOceanCanvas({
       )}
 
       {/* Atmospheric Edge Vignette & Seamless Baltic Midnight Navy #0f2331 Blend */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0f2331] via-[#0f2331]/75 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#0f2331]/55 to-transparent" />
+      {!bare && (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0f2331] via-[#0f2331]/75 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#0f2331]/55 to-transparent" />
+        </>
+      )}
     </div>
   );
 }

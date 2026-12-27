@@ -751,3 +751,8 @@ code, pre, kbd {
   animation: radar-ping 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
+/* Stills of the scene: a slow drift, like standing on a jetty */
+@keyframes still-drift {
+  from { transform: scale(1.02) translate3d(-0.6%, 0, 0); }
+  to { transform: scale(1.06) translate3d(0.8%, -0.6%, 0); }
+}

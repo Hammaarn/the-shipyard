@@ -1,0 +1,51 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useState } from "react";
+import type { DirectorFrame } from "@/components/ocean/fft-ocean-scene";
+import { SUMMER } from "@/components/ocean/swedish-light";
+import { ambientPoses, buildAt, heroPoses, heroVessels, SEA, TALL, WIDE, YARD } from "@/components/voyage/course";
+import { AMBIENT_SAILING_VESSELS } from "@/lib/data/community-data";
+import type { VesselPaintId, VesselType } from "@/types/member";
+
+const Ocean = dynamic(() => import("@/components/ocean/fft-ocean-canvas").then((m) => m.FftOceanCanvas), { ssr: false });
+
+const SUN = {
+  night: { sunElevation: -11, sunAzimuth: 300 },
+  dusk: { sunElevation: 7, sunAzimuth: 235 },
+  day: { sunElevation: 46, sunAzimuth: 215 },
+} as const;
+const STOP_SUN = [SUN.dusk, { sunElevation: 8, sunAzimuth: 240 }, { sunElevation: 16, sunAzimuth: 246 }, { sunElevation: 46, sunAzimuth: 256 }, SUN.night];
+
+/** Takes the pictures in public/scene. Read by the capture script, not by visitors. */
+export default function StillsPage() {
+  const [q, setQ] = useState<URLSearchParams | null>(null);
+  useEffect(() => {
+    queueMicrotask(() => setQ(new URLSearchParams(window.location.search)));
+  }, []);
+  const type = (q?.get("type") ?? "schooner") as VesselType;
+  const vessels = useMemo(() => [...AMBIENT_SAILING_VESSELS, ...heroVessels(type, "")], [type]);
+  if (!q) return null;
+
+  const paint = (q.get("paint") ?? "falu") as VesselPaintId;
+  const stage = q.get("stage");
+  const stop = Number(q.get("stop") ?? 0);
+  const tall = q.has("tall");
+  const season = q.has("snow") ? { snow: 0.95, ice: 0.6, green: 0, autumn: 0 } : SUMMER;
+
+  const director = (): DirectorFrame => {
+    if (stage) {
+      const at = ["ribs", "planked", "painted", "rigged", "sea"].indexOf(stage);
+      const s = { frames: 1, planks: at >= 1 ? 1 : 0, paint: at >= 2 ? 1 : 0, rig: at >= 3 ? 1 : 0, sails: at === 4 ? 1 : 0, slide: at === 4 ? 1 : 0, sail: at === 4 ? 0.36 : 0 };
+      return { ...(at === 4 ? SEA : YARD), season, poses: { ...ambientPoses(8), ...heroPoses(s, paint) } };
+    }
+    const light = SUN[(q.get("light") ?? "") as keyof typeof SUN] ?? STOP_SUN[stop];
+    return { ...(tall ? TALL : WIDE)[stop], ...light, season, poses: { ...ambientPoses(8), ...heroPoses(buildAt(stop), paint) } };
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] bg-[#0f2331]">
+      <Ocean className="!absolute inset-0" intensity={1} vessels={vessels} director={director} bare />
+    </div>
+  );
+}

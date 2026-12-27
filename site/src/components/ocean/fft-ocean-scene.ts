@@ -20,15 +20,20 @@ import fftRowWgsl from "./shaders/fft-row.wgsl";
 import oceanSurfaceWgsl from "./shaders/ocean-surface.wgsl";
 import shipSurfaceWgsl from "./shaders/ship-surface.wgsl";
 import skydomeWgsl from "./shaders/skydome.wgsl";
+import sunShadeWgsl from "./shaders/sun-shade.wgsl";
+import sprayWgsl from "./shaders/spray.wgsl";
+import terrainWgsl from "./shaders/terrain.wgsl";
 import spectrumInitWgsl from "./shaders/spectrum-init.wgsl";
 import spectrumUpdateWgsl from "./shaders/spectrum-update.wgsl";
 import {
   buildArchipelagoMeshSet,
   buildDockStageMeshSet,
   buildShipMeshSet,
-  type ArchipelagoVariant,
   type MeshBuffers,
 } from "./ship-mesh";
+import { seasonOf, type Season } from "./swedish-light";
+import { ARCHIPELAGO_PLACEMENTS, placementsFor, type Land } from "./land";
+import { GROUND } from "./terrain";
 
 export const OCEAN_CAMERA = {
   fov: 44,
@@ -76,7 +81,40 @@ export interface ProjectedLandmarkAnchor {
   visible: boolean;
 }
 
+/** Where one ship is and how far it is built. Hull units: keel is about -0.2, rail 0.35, masthead 2.3. */
+export interface ShipPose {
+  x: number;
+  z: number;
+  heading: number;
+  scale?: number;
+  lift?: number;
+  ashore?: number;
+  pitch?: number;
+  /** Paint covers the hull only up to this height; raw oak above. */
+  paintedTo?: number;
+  accent?: [number, number, number];
+  /** Show the hull only up to this height. */
+  builtTo?: number;
+  /** Show the sails only down to this height. */
+  sailsDownTo?: number;
+  hidden?: boolean;
+}
+
+/** One frame of direction: camera, light, sea and ship poses. */
+export interface DirectorFrame {
+  position: readonly [number, number, number];
+  target: readonly [number, number, number];
+  sunElevation?: number;
+  sunAzimuth?: number;
+  waves?: number;
+  season?: Season;
+  /** Where a hull has just hit the water, and how many seconds ago. */
+  splash?: { x: number; z: number; heading: number; age: number; strength: number };
+  poses?: Record<string, ShipPose>;
+}
+
 interface ShipEntity {
+  pose?: ShipPose;
   vessel: ShippedVessel;
   solidDraw: Draw;
   sailsDraw: Draw | null;
@@ -91,12 +129,15 @@ interface ShipEntity {
   hullAccent: [number, number, number];
   worldX: number;
   worldZ: number;
+  speed?: number;
+  lastX?: number;
+  lastZ?: number;
 }
 
 const N = 256;
 const COMPLEX_BYTES = N * N * 2 * 4;
 const VEC4_BYTES = N * N * 4 * 4;
-const GRID = 512;
+const GRID = 336;
 const WORLD_SIZE = 1000;
 const SKY_RADIUS = 6000;
 const DEG = Math.PI / 180;
@@ -120,70 +161,6 @@ const HARBOR_BERTHS = [
   { harbor: "Vaxholm",   worldX: 28,  worldZ: -32, heading: -0.28 },
 ] as const;
 
-interface IslandPlacement {
-  id: string;
-  variant: ArchipelagoVariant;
-  worldX: number;
-  worldZ: number;
-  scale: number;
-  heading: number;
-  draftOffset: number;
-  isStatic: boolean;
-}
-
-const ARCHIPELAGO_PLACEMENTS: readonly IslandPlacement[] = [
-  {
-    id: "island-smogen-cove",
-    variant: "fishing_cove",
-    worldX: -74,
-    worldZ: -12,
-    scale: 12.0,
-    heading: 0.36,
-    draftOffset: -0.6,
-    isStatic: true,
-  },
-  {
-    id: "island-landsort-fyr",
-    variant: "lighthouse_skerry",
-    worldX: 76,
-    worldZ: -18,
-    scale: 11.5,
-    heading: -0.44,
-    draftOffset: -0.5,
-    isStatic: true,
-  },
-  {
-    id: "island-ytterskar-w",
-    variant: "outer_reef",
-    worldX: -18,
-    worldZ: -74,
-    scale: 16.0,
-    heading: 0.12,
-    draftOffset: -0.5,
-    isStatic: true,
-  },
-  {
-    id: "island-ytterskar-e",
-    variant: "outer_reef",
-    worldX: 38,
-    worldZ: -86,
-    scale: 14.0,
-    heading: 2.28,
-    draftOffset: -0.5,
-    isStatic: true,
-  },
-  {
-    id: "moored-fiskesnipa",
-    variant: "fishing_boat",
-    worldX: -52,
-    worldZ: 10,
-    scale: 6.0,
-    heading: 0.46,
-    draftOffset: -0.1,
-    isStatic: false,
-  },
-];
-
 const CLASS_ACCENT: Record<VesselType, [number, number, number]> = {
   sloop: [0.22, 0.74, 0.97],
   schooner: [0.18, 0.82, 0.58],
@@ -202,7 +179,8 @@ const CLASS_MAST_LOCAL: Record<VesselType, number> = {
   galleon: 2.52,
 };
 
-export function buildOcean(gpu: Gpu, size: Size) {
+export function buildOcean(gpu: Gpu, size: Size, options: { slipway: boolean; land: Land }) {
+  const placements = placementsFor(options.slipway);
   const resources = new Set<object>();
   const own = <T extends object>(resource: T): T => {
     resources.add(resource);
@@ -215,6 +193,12 @@ export function buildOcean(gpu: Gpu, size: Size) {
 
   try {
     const params: OceanParams = { ...DEFAULT_PARAMS };
+    let simTime = 0;
+    let realTime = 0;
+    let season: Season = seasonOf(new Date());
+    let splash: NonNullable<DirectorFrame["splash"]> | null = null;
+    const NO_WAKE = [0, 0, 0, 0] as const;
+    const seasonVec = () => [season.snow, season.ice, season.green, season.autumn] as const;
     const windDir = (): [number, number] => {
       const angle = params.windAngle * DEG;
       return [Math.cos(angle), Math.sin(angle)];
@@ -240,7 +224,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
       viewProj: Float32Array,
       camPos: readonly [number, number, number],
       sun = sunDir()
-    ) => ({ viewProj, camPos, radius: SKY_RADIUS, sunDir: sun, _pad: 0 });
+    ) => ({ viewProj, camPos, radius: SKY_RADIUS, sunDir: sun, time: realTime });
 
     let h0 = own(storage(gpu, VEC4_BYTES, "read-write"));
     const specX = own(storage(gpu, COMPLEX_BYTES, "read-write"));
@@ -284,13 +268,39 @@ export function buildOcean(gpu: Gpu, size: Size) {
       set: { disp: displacement },
     });
 
+    let shipEntities: ShipEntity[] = [];
+    const wakes = () =>
+      Array.from({ length: 8 }, (_, i) => {
+        const s = shipEntities.filter((e) => !e.isDocked && !e.pose?.hidden && (e.speed ?? 0) > 0.15)[i];
+        return s ? ([s.worldX, s.worldZ, s.heading, s.scale * 1.15 * Math.min(1, (s.speed ?? 0) / 0.9)] as const) : NO_WAKE;
+      });
+
+    // Rock, trees and the ground map come from one height field
+    const propMeshes = new Map(
+      [...new Set(placements.map((p) => p.variant))].map((v) => [v, buildArchipelagoMeshSet(v)] as const)
+    );
+    const land = options.land.terrain;
+    const casters = own(storage(gpu, land.ground.byteLength, "read"));
+    casters.write(land.ground as Float32Array<ArrayBuffer>);
+    const ground = own(storage(gpu, land.ground.byteLength, "read-write"));
+    const shadePass = compute(gpu, sunShadeWgsl, { set: { casters, field: ground, sun: { dir: sunDir(), _pad: 0 } } });
+    let shadedFor: readonly [number, number, number] | null = null;
+    /** Shadows are worked out again only when the sun has moved about a sixth of a degree. */
+    const refreshShade = () => {
+      const s = sunDir();
+      if (shadedFor && Math.hypot(s[0] - shadedFor[0], s[1] - shadedFor[1], s[2] - shadedFor[2]) < 0.003) return;
+      shadedFor = s;
+      shadePass.set({ sun: { dir: s, _pad: 0 } });
+      shadePass.dispatch(GROUND.size / 8, GROUND.size / 8);
+    };
+
     const skyGeometry = own(geometry(gpu, sphere({ radius: 1 })));
     const identity = new Float32Array(16);
     const skydome = draw(gpu, {
       shader: skydomeWgsl,
       geometry: skyGeometry,
       cull: "front",
-      depth: { write: false, compare: "always" },
+      depth: { write: false, compare: "less-equal" },
       set: { u: skyUniform(identity, [0, 0, 0]) },
     });
     const ocean = draw(gpu, {
@@ -302,6 +312,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
         u: oceanUniform(identity, [0, 0, 0]),
         disp: displacementTarget,
         dispSamp: displacementSampler,
+        ground,
       },
     });
 
@@ -365,29 +376,33 @@ export function buildOcean(gpu: Gpu, size: Size) {
     };
 
     const archipelagoMeshSets = {
+      slipway: (() => {
+        const m = propMeshes.get("slipway") ?? buildArchipelagoMeshSet("slipway");
+        return { solid: uploadMesh(m.solid, "slipway-solid"), sails: null };
+      })(),
       fishing_cove: (() => {
-        const m = buildArchipelagoMeshSet("fishing_cove");
+        const m = propMeshes.get("fishing_cove") ?? buildArchipelagoMeshSet("fishing_cove");
         return {
           solid: uploadMesh(m.solid, "island-cove-solid"),
           sails: m.sails.vertexCount > 0 ? uploadMesh(m.sails, "island-cove-extra") : null,
         };
       })(),
       lighthouse_skerry: (() => {
-        const m = buildArchipelagoMeshSet("lighthouse_skerry");
+        const m = propMeshes.get("lighthouse_skerry") ?? buildArchipelagoMeshSet("lighthouse_skerry");
         return {
           solid: uploadMesh(m.solid, "island-fyr-solid"),
           sails: m.sails.vertexCount > 0 ? uploadMesh(m.sails, "island-fyr-extra") : null,
         };
       })(),
       outer_reef: (() => {
-        const m = buildArchipelagoMeshSet("outer_reef");
+        const m = propMeshes.get("outer_reef") ?? buildArchipelagoMeshSet("outer_reef");
         return {
           solid: uploadMesh(m.solid, "island-reef-solid"),
           sails: m.sails.vertexCount > 0 ? uploadMesh(m.sails, "island-reef-extra") : null,
         };
       })(),
       fishing_boat: (() => {
-        const m = buildArchipelagoMeshSet("fishing_boat");
+        const m = propMeshes.get("fishing_boat") ?? buildArchipelagoMeshSet("fishing_boat");
         return {
           solid: uploadMesh(m.solid, "fishing-boat-solid"),
           sails: m.sails.vertexCount > 0 ? uploadMesh(m.sails, "fishing-boat-pennant") : null,
@@ -395,7 +410,6 @@ export function buildOcean(gpu: Gpu, size: Size) {
       })(),
     };
 
-    let shipEntities: ShipEntity[] = [];
 
     function shipUniform(
       viewProj: Float32Array,
@@ -406,9 +420,15 @@ export function buildOcean(gpu: Gpu, size: Size) {
       >,
       time: number,
       sun = sunDir(),
-      isStaticIsland = 0
+      isStaticIsland = 0,
+      pose?: ShipPose,
+      part: "solid" | "sails" = "solid"
     ) {
+      const cut = part === "solid" ? pose?.builtTo : pose?.sailsDownTo;
       return {
+        reveal: [cut === undefined ? 0 : part === "solid" ? 1 : 2, cut ?? 0, pose?.paintedTo === undefined ? 0 : 1, pose?.paintedTo ?? 0] as const,
+        season: seasonVec(),
+        pose: [pose?.lift ?? 0, pose?.ashore ?? 0, pose?.pitch ?? 0, 0] as const,
         viewProj,
         camPos,
         shipScale: entity.scale,
@@ -426,7 +446,65 @@ export function buildOcean(gpu: Gpu, size: Size) {
       };
     }
 
-    const islandDraws = ARCHIPELAGO_PLACEMENTS.map((p) => {
+    const terrainUniform = (viewProj: Float32Array, camPos: readonly [number, number, number], sun = sunDir()) => ({
+      viewProj,
+      camPos,
+      time: realTime,
+      sunDir: sun,
+      worldSize: WORLD_SIZE,
+      season: seasonVec(),
+    });
+    const terrain = draw(gpu, {
+      shader: terrainWgsl,
+      cull: "none",
+      label: "terrain",
+      geometry: own(
+        geometry(gpu, {
+          label: "terrain",
+          buffers: [
+            {
+              attributes: { position: "float32x3", normal: "float32x3" },
+              data: land.vertexData as Float32Array<ArrayBuffer>,
+            },
+          ],
+          indices: land.indices as Uint32Array<ArrayBuffer>,
+        })
+      ),
+      set: { u: terrainUniform(identity, [0, 0, 0]), ground },
+    });
+    const FOREST = { scale: 1, heading: 0, hullAccent: [1, 1, 1] as [number, number, number], worldX: 0, worldZ: 0, draftOffset: 0 };
+    const forest = draw(gpu, {
+      shader: shipSurfaceWgsl,
+      geometry: uploadMesh(options.land.forest, "forest"),
+      cull: "none",
+      label: "forest",
+      set: {
+        u: shipUniform(identity, [0, 0, 0], FOREST, 0, sunDir(), 1),
+        disp: displacementTarget,
+        dispSamp: displacementSampler,
+        ground,
+      },
+    });
+    const sprayUniform = (viewProj: Float32Array, camPos: readonly [number, number, number], sun = sunDir()) => ({
+      viewProj,
+      camPos,
+      age: splash?.age ?? -1,
+      sunDir: sun,
+      strength: splash?.strength ?? 0,
+      origin: [splash?.x ?? 0, 0.4, splash?.z ?? 0] as const,
+      heading: splash?.heading ?? 0,
+    });
+    const spray = draw(gpu, {
+      shader: sprayWgsl,
+      vertices: 6,
+      instances: 2600,
+      blend: "alpha",
+      depth: { write: false, compare: "less-equal" },
+      label: "spray",
+      set: { u: sprayUniform(identity, [0, 0, 0]) },
+    });
+
+    const islandDraws = placements.map((p) => {
       const geomSet = archipelagoMeshSets[p.variant];
       const staticFlag = p.isStatic ? 1.0 : 0.0;
       const initState = {
@@ -440,12 +518,13 @@ export function buildOcean(gpu: Gpu, size: Size) {
       const solidDraw = draw(gpu, {
         shader: shipSurfaceWgsl,
         geometry: geomSet.solid,
-        cull: p.isStatic ? "none" : "back",
+        cull: "none",
         label: `${p.id}-solid`,
         set: {
           u: shipUniform(identity, [0, 0, 0], initState, 0, sunDir(), staticFlag),
           disp: displacementTarget,
           dispSamp: displacementSampler,
+          ground,
         },
       });
       const extraDraw =
@@ -459,6 +538,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
                 u: shipUniform(identity, [0, 0, 0], initState, 0, sunDir(), staticFlag),
                 disp: displacementTarget,
                 dispSamp: displacementSampler,
+                ground,
               },
             })
           : null;
@@ -510,6 +590,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
             u: shipUniform(identity, [0, 0, 0], initState, 0, sunDir(), 0),
             disp: displacementTarget,
             dispSamp: displacementSampler,
+            ground,
           },
         });
 
@@ -522,6 +603,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
             u: shipUniform(identity, [0, 0, 0], initState, 0, sunDir(), 0),
             disp: displacementTarget,
             dispSamp: displacementSampler,
+            ground,
           },
         });
 
@@ -581,6 +663,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
             u: shipUniform(identity, [0, 0, 0], initState, 0, sunDir(), 0),
             disp: displacementTarget,
             dispSamp: displacementSampler,
+            ground,
           },
         });
 
@@ -610,6 +693,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
         size: [size[0], size[1]],
         format: "rgba16float",
         depth: true,
+        msaa: true,
       })
     );
     const linearSampler = sampler(gpu, {
@@ -619,8 +703,6 @@ export function buildOcean(gpu: Gpu, size: Size) {
     const composite = effect(gpu, compositeWgsl, {
       set: { src: hdr, samp: linearSampler },
     });
-    let simTime = 0;
-    let realTime = 0;
     let destroyed = false;
 
     initPass.set({ sim: simUniform(0) });
@@ -635,15 +717,20 @@ export function buildOcean(gpu: Gpu, size: Size) {
       ocean,
       get shipDraws(): readonly Draw[] {
         const list: Draw[] = [];
+        for (const s of shipEntities) {
+          if (s.pose?.hidden) continue;
+          list.push(s.solidDraw);
+          if (s.sailsDraw) list.push(s.sailsDraw);
+        }
         for (const isl of islandDraws) {
           list.push(isl.solidDraw);
           if (isl.extraDraw) list.push(isl.extraDraw);
         }
-        for (const s of shipEntities) {
-          list.push(s.solidDraw);
-          if (s.sailsDraw) list.push(s.sailsDraw);
-        }
+        list.push(terrain, forest);
         return list;
+      },
+      get spray(): Draw | null {
+        return splash && splash.age >= 0 && splash.age < 3.2 ? spray : null;
       },
       composite,
       clear: CLEAR,
@@ -697,6 +784,26 @@ export function buildOcean(gpu: Gpu, size: Size) {
         h0 = nextH0;
         release(previous);
       },
+      direct(f: DirectorFrame) {
+        if (f.sunElevation !== undefined) params.sunElevation = f.sunElevation;
+        if (f.sunAzimuth !== undefined) params.sunAzimuth = f.sunAzimuth;
+        if (f.waves !== undefined) {
+          params.heightScale = DEFAULT_PARAMS.heightScale * f.waves;
+          params.choppyScale = DEFAULT_PARAMS.choppyScale * f.waves;
+        }
+        if (f.season) season = f.season;
+        splash = f.splash ?? null;
+        for (const s of shipEntities) {
+          const pose = f.poses?.[s.vessel.id];
+          s.pose = pose;
+          if (!pose) continue;
+          s.worldX = pose.x;
+          s.worldZ = pose.z;
+          s.heading = pose.heading;
+          if (pose.scale) s.scale = pose.scale;
+          if (pose.accent) s.hullAccent = pose.accent;
+        }
+      },
       simulate(dt: number) {
         realTime += dt;
         simTime += dt * params.timeScale;
@@ -705,16 +812,24 @@ export function buildOcean(gpu: Gpu, size: Size) {
         rowPass.dispatch(N, 1);
         colPass.dispatch(N, 1);
         bake.draw(displacementTarget);
+        refreshShade();
 
         // Advance cruising ships along open lanes; docked harbor builds stay moored beside their cove
         for (const s of shipEntities) {
-          if (s.isDocked) continue;
+          if (s.pose || s.isDocked) continue;
           const loopSec = 64;
           const progress = ((realTime / loopSec) + s.phaseOffset) % 1;
           const dir = s.vessel.direction !== "right-to-left" ? 1 : -1;
           const x = dir * (-s.halfSpanX + progress * (s.halfSpanX * 2));
           s.worldX = x;
           s.worldZ = s.laneZ + Math.sin(progress * Math.PI * 2) * 2.0;
+        }
+        for (const s of shipEntities) {
+          const moved = Math.hypot(s.worldX - (s.lastX ?? s.worldX), s.worldZ - (s.lastZ ?? s.worldZ));
+          const now = dt > 0 && moved < 6 && !s.pose?.ashore ? moved / dt : 0;
+          s.speed = (s.speed ?? 0) + (now - (s.speed ?? 0)) * Math.min(1, dt * 2);
+          s.lastX = s.worldX;
+          s.lastZ = s.worldZ;
         }
       },
       updateCamera(viewProj: Float32Array, camPos: Float32Array) {
@@ -726,6 +841,9 @@ export function buildOcean(gpu: Gpu, size: Size) {
         const sun = sunDir();
         skydome.set({ u: skyUniform(viewProj, position, sun) });
         ocean.set({ u: oceanUniform(viewProj, position, sun) });
+        terrain.set({ u: terrainUniform(viewProj, position, sun) });
+        forest.set({ u: shipUniform(viewProj, position, FOREST, realTime, sun, 1) });
+        spray.set({ u: sprayUniform(viewProj, position, sun) });
 
         for (const isl of islandDraws) {
           const p = isl.placement;
@@ -749,9 +867,8 @@ export function buildOcean(gpu: Gpu, size: Size) {
         }
 
         for (const s of shipEntities) {
-          const u = shipUniform(viewProj, position, s, realTime, sun, 0);
-          s.solidDraw.set({ u });
-          s.sailsDraw?.set({ u });
+          s.solidDraw.set({ u: shipUniform(viewProj, position, s, realTime, sun, 0, s.pose, "solid") });
+          s.sailsDraw?.set({ u: shipUniform(viewProj, position, s, realTime, sun, 0, s.pose, "sails") });
         }
       },
       projectShipAnchors(
@@ -761,7 +878,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
       ): ProjectedShipAnchor[] {
         return shipEntities.map((s) => {
           const mastWorldY = (s.mastHeightLocal + s.draftOffset) * s.scale;
-          const hullWorldY = (0.35 + s.draftOffset) * s.scale;
+          const hullWorldY = (0.35 + s.draftOffset) * s.scale + (s.pose?.lift ?? 0);
 
           const mastProj = projectPoint(viewProj, s.worldX, mastWorldY, s.worldZ, width, height);
           const hullProj = projectPoint(viewProj, s.worldX, hullWorldY, s.worldZ, width, height);
@@ -822,6 +939,7 @@ export function buildOcean(gpu: Gpu, size: Size) {
             size: [newSize[0], newSize[1]],
             format: "rgba16float",
             depth: true,
+            msaa: true,
           })
         );
         try {
@@ -856,7 +974,10 @@ export function buildOcean(gpu: Gpu, size: Size) {
         heightScale: params.heightScale,
         choppyScale: params.choppyScale,
         foamScale: params.foamScale,
-        _pad: 0,
+        time: realTime,
+        season: seasonVec(),
+        splash: [splash?.x ?? 0, splash?.z ?? 0, splash?.age ?? -1, splash?.strength ?? 0] as const,
+        wakes: wakes(),
       };
     }
   } catch (error) {
