@@ -23,10 +23,11 @@
   --color-text-secondary: var(--text-secondary);
   --color-text-tertiary: var(--text-tertiary);
 
-  --font-display: var(--font-next-display), 'Newsreader', Georgia, serif;
-  --font-heading: var(--font-next-body), 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-body: var(--font-next-body), 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-sans: var(--font-next-body), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: var(--font-next-display), 'Instrument Serif', Georgia, serif;
+  --font-serif: var(--font-next-display), 'Instrument Serif', Georgia, serif;
+  --font-heading: var(--font-next-body), 'Familjen Grotesk', -apple-system, Helvetica, sans-serif;
+  --font-body: var(--font-next-body), 'Familjen Grotesk', -apple-system, Helvetica, sans-serif;
+  --font-sans: var(--font-next-body), 'Familjen Grotesk', -apple-system, Helvetica, sans-serif;
   --font-mono: var(--font-next-mono), 'JetBrains Mono', ui-monospace, monospace;
 
   --radius-sm: var(--radius-sm);
@@ -41,41 +42,42 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--accent);
+  scrollbar-width: thin;
+  scrollbar-color: #cfcac2 var(--bg);
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
 }
 
 .font-display {
   font-family: var(--font-display);
 }
 
+.font-serif {
+  font-family: var(--font-serif);
+}
+
 code, pre, kbd {
   font-family: var(--font-mono);
 }
 
-/* Themed browser surfaces (State-of-the-Art Frontend Craft) */
+/* Themed browser surfaces (OpenSverige Paper + Vermilion Accent) */
 ::selection {
-  background: rgba(14, 165, 233, 0.28);
-  color: #f8fafc;
+  background: var(--accent);
+  color: #ffffff;
 }
 
-body {
-  caret-color: var(--ocean);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(30, 41, 59, 0.8) #031424;
-}
-
-/* Focus ring — consistent across all interactive elements */
+/* Focus ring — OpenSverige vermilion accent */
 :focus-visible {
-  outline: 2px solid var(--ocean);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -87,14 +89,100 @@ body {
   left: 0;
   z-index: 100;
   padding: var(--space-3) var(--space-4);
-  background: var(--gold);
-  color: var(--text-inverse);
+  background: var(--ink);
+  color: #ffffff;
   font-weight: 600;
   text-decoration: none;
 }
 
 .skip-nav:focus {
   top: 0;
+}
+
+/* OpenSverige Architectural 1360px Rail Shell */
+.os-shell {
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 1000px) {
+  .os-shell {
+    border-left: 1px solid var(--hair);
+    border-right: 1px solid var(--hair);
+  }
+}
+
+/* OpenSverige Sonoma Dark Window (.loop) */
+.os-window {
+  position: relative;
+  border-radius: 11px;
+  background: #151515;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 2px 4px rgba(0, 0, 0, 0.15),
+    0 14px 30px -10px rgba(0, 0, 0, 0.3),
+    0 44px 88px -28px rgba(0, 0, 0, 0.52);
+}
+
+.os-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 42%);
+}
+
+.os-window > * {
+  position: relative;
+  z-index: 1;
+}
+
+.os-wbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(180deg, #343437, #272728);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.62);
+}
+
+.os-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2), inset 0 1px 0.5px rgba(255, 255, 255, 0.4);
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+.os-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  flex: none;
+}
+
+@keyframes drift-qc {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.os-drift {
+  animation: drift-qc 9s ease-in-out infinite;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -595,47 +683,46 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: #d3cec5;
   border-radius: var(--radius-full);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-tertiary);
+  background: var(--faint);
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   TACTICAL NAUTICAL CRAFT UTILITIES (State-of-the-Art Frontend Craft)
+   OPENSVERIGE & SHIPYARD CRAFT UTILITIES
    ═══════════════════════════════════════════════════════════════════ */
 
 /* Physical button key displacement on press */
 .btn-tactile {
-  transition: transform 60ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease, background-color 150ms ease;
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-tactile:active {
-  transform: translateY(1.5px) scale(0.985);
+  transform: scale(0.98);
 }
 
-/* Nautical Liquid Glass Card */
+/* Warm Paper Hairline Card */
 .card-glass-nautical {
-  background: linear-gradient(180deg, rgba(8, 16, 28, 0.85) 0%, rgba(4, 10, 18, 0.95) 100%);
-  border: 1px solid rgba(14, 165, 233, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 30px -4px rgba(2, 8, 15, 0.65);
-  backdrop-filter: blur(16px);
+  background: #ffffff;
+  border: 1px solid #e4e2dc;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
-/* Technical Blueprint Drafting Grid */
+/* Technical Nautical Blueprint Drafting Grid (used inside Blueprint Showcase) */
 .blueprint-canvas {
-  background-color: #06111e;
+  background-color: #151515;
   background-image: 
-    linear-gradient(rgba(14, 165, 233, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(14, 165, 233, 0.12) 1px, transparent 1px),
-    linear-gradient(rgba(14, 165, 233, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(14, 165, 233, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(228, 226, 220, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(228, 226, 220, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(228, 226, 220, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(228, 226, 220, 0.03) 1px, transparent 1px);
   background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
   background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
 }

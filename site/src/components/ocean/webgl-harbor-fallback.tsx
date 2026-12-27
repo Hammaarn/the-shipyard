@@ -204,7 +204,7 @@ export function WebglHarborFallback({
   onSelectVessel,
 }: WebglHarborFallbackProps) {
   return (
-    <div className="relative h-full w-full bg-gradient-to-b from-[#060b18] via-[#131728] to-[#050912]">
+    <div className="relative h-full w-full bg-gradient-to-b from-[#1a1816] via-[#1f1b18] to-[#151515]">
       <Canvas
         dpr={[1, 1.5]}
         camera={{ position: [0, 5.2, 16], fov: 44, near: 0.5, far: 250 }}

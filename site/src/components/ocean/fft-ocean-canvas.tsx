@@ -161,7 +161,7 @@ export function FftOceanCanvas({
   }, []);
 
   return (
-    <div className={`relative h-full w-full overflow-hidden bg-[#050912] ${className}`}>
+    <div className={`relative h-full w-full overflow-hidden bg-[#151515] ${className}`}>
       {hasWebGpu === false ? (
         <WebglHarborFallback
           vessels={vessels}
@@ -179,9 +179,9 @@ export function FftOceanCanvas({
         />
       )}
 
-      {/* Atmospheric Edge Vignette & Seamless Bedrock Fade */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050912] via-[#050912]/70 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#050912]/55 to-transparent" />
+      {/* Atmospheric Edge Vignette & Seamless OpenSverige #151515 Blend */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#151515] via-[#151515]/75 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#151515]/50 to-transparent" />
     </div>
   );
 }

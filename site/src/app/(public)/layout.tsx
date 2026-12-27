@@ -9,20 +9,15 @@ export default function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Key on pathname forces full unmount/remount of children on route change.
-  // This is necessary because framer-motion's internal animation state
-  // (whileInView, initial) doesn't reset on Next.js client-side back-navigation,
-  // leaving elements stuck at opacity:0. The key change destroys and recreates
-  // the entire page component, giving framer-motion a fresh start.
   const pathname = usePathname();
 
   return (
-    <>
+    <div className="flex min-h-screen flex-col bg-[#fbfaf7] text-[#151515] selection:bg-[#b72c07] selection:text-white">
       <TopNav />
-      <div key={pathname}>
+      <div key={pathname} className="flex-1 os-shell w-full">
         {children}
       </div>
       <Footer />
-    </>
+    </div>
   );
 }

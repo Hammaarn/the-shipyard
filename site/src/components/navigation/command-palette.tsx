@@ -6,13 +6,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Users,
-  Compass,
   ShieldCheck,
   Anchor,
   Ship,
   Sparkles,
-  ExternalLink,
-  ArrowRight,
   CornerDownLeft,
   X,
   Code2,
@@ -35,7 +32,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const currentMember = useCommunityStore((state) => state.getCurrentMember());
   const toggleCollaboration = useCommunityStore((state) => state.toggleCollaboration);
 
-  // Close on Escape or click outside
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
@@ -51,7 +47,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     setSelectedIndex(0);
   };
 
-  // Aggregate searchable items
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
 
@@ -64,32 +59,17 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       action: () => void;
     }> = [];
 
-    // Quick Actions
     if (!q || "öppen samarbete status".includes(q)) {
       results.push({
         id: "act-collab",
         category: "Snabbåtgärder",
         title: currentMember?.isOpenForCollaboration
-          ? "Växla status: Sätt till 'Upptagen / Bygger'"
+          ? "Växla status: Sätt till 'Bygger solo'"
           : "Växla status: Sätt till 'Öppen för samarbete'",
         subtitle: "Synkar direkt med dina roller i OpenSverige Discord",
         icon: Anchor,
         action: () => {
           if (currentMember) toggleCollaboration(currentMember.id);
-          onClose();
-        },
-      });
-    }
-
-    if (!q || "redigera profil studio inställningar".includes(q)) {
-      results.push({
-        id: "act-studio",
-        category: "Snabbåtgärder",
-        title: "Öppna Båtbyggarstudion",
-        subtitle: "Hantera dina tekniker, skepp och backlänk",
-        icon: Sparkles,
-        action: () => {
-          router.push("/profil/installningar");
           onClose();
         },
       });
@@ -109,12 +89,25 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       });
     }
 
-    // Navigation Pages
+    if (!q || "redigera profil studio inställningar".includes(q)) {
+      results.push({
+        id: "act-studio",
+        category: "Snabbåtgärder",
+        title: "Öppna Båtbyggarstudion",
+        subtitle: "Hantera tekniker, skepp, utbytesämnen och backlänk",
+        icon: Sparkles,
+        action: () => {
+          router.push("/profil/installningar");
+          onClose();
+        },
+      });
+    }
+
     const pages = [
-      { path: "/home", title: "Varvets Startsida", subtitle: "Översikt, seglande flotta och skeppsbygge", icon: Ship },
-      { path: "/home#matchning", title: "Kunskaps- & Partnermatcharen", subtitle: "Para ihop din kompetens och LLM-stack med byggpartners", icon: Sparkles },
-      { path: "/uppdrag", title: "Uppdrag & Efterlysningar", subtitle: "Marknad för utvecklare, medgrundare och AI-byggare", icon: Briefcase },
-      { path: "/medlemmar", title: "Varvskatalogen", subtitle: "Sök och hitta alla verifierade byggare", icon: Users },
+      { path: "/home", title: "Varvets Startsida", subtitle: "Översikt, 3D-flotta och matchningsmotor", icon: Ship },
+      { path: "/home#matchning", title: "Kunskaps- & Partnermatcharen", subtitle: "Para ihop kompetens och modeller med byggpartners", icon: Sparkles },
+      { path: "/uppdrag", title: "Uppdrag & Efterlysningar", subtitle: "Kunskapsutbyte, medgrundare och samarbeten", icon: Briefcase },
+      { path: "/medlemmar", title: "Varvskatalogen", subtitle: "Sök och hitta verifierade byggare", icon: Users },
       { path: "/om-integritet", title: "GDPR & Integritetspolicy", subtitle: "Strikt opt-in, dataportabilitet och radering", icon: ShieldCheck },
     ];
 
@@ -134,7 +127,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       }
     });
 
-    // Members matching query
     if (q) {
       members.forEach((m) => {
         const matchesName = m.displayName.toLowerCase().includes(q);
@@ -157,7 +149,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       });
     }
 
-    // Popular Skills Matching
     const matchingSkills = CANONICAL_SKILLS.filter(
       (s) => !q || s.displayName.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)
     ).slice(0, 4);
@@ -166,7 +157,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       results.push({
         id: `skill-${s.slug}`,
         category: "Tekniker & Sök",
-        title: `Sök efter byggare inom ${s.displayName}`,
+        title: `Sök byggare inom ${s.displayName}`,
         subtitle: `Kategori: ${s.category}`,
         icon: Code2,
         action: () => {
@@ -179,7 +170,6 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     return results;
   }, [query, members, currentMember, toggleCollaboration, router, onClose]);
 
-  // Keyboard navigation through search results
   const handleKeyDownList = useCallback(
     (e: React.KeyboardEvent) => {
       if (items.length === 0) return;
@@ -203,43 +193,43 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#151515]/55 backdrop-blur-sm">
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -10 }}
+            initial={{ opacity: 0, scale: 0.97, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -10 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-2xl rounded-2xl border border-white/10 bg-[#090e18] shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+            exit={{ opacity: 0, scale: 0.97, y: -8 }}
+            transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
+            className="w-full max-w-2xl rounded-[7px] border border-[#e4e2dc] bg-[#ffffff] shadow-[0_24px_56px_-18px_rgba(20,8,4,0.35)] overflow-hidden flex flex-col max-h-[80vh]"
             onKeyDown={handleKeyDownList}
           >
             {/* Input Bar */}
-            <div className="relative flex items-center px-4 py-3.5 border-b border-white/10 bg-[#060a12]">
-              <Search className="h-5 w-5 text-emerald-400 mr-3 shrink-0" />
+            <div className="relative flex items-center px-4 py-3.5 border-b border-[#e4e2dc] bg-[#fbfaf7]">
+              <Search className="h-4 w-4 text-[#b72c07] mr-3 shrink-0" />
               <input
                 type="text"
                 autoFocus
                 value={query}
                 onChange={(e) => handleQueryChange(e.target.value)}
-                placeholder="Sök byggare, tekniker, hackathons eller snabbåtgärder..."
-                className="w-full bg-transparent text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none"
+                placeholder="Sök byggare, tekniker, skepp eller snabbåtgärder..."
+                className="w-full bg-transparent text-sm sm:text-base text-[#151515] placeholder-[#767169] focus:outline-none"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => handleQueryChange("")}
-                  className="p-1 rounded-md text-slate-500 hover:text-white"
+                  className="p-1 rounded text-[#767169] hover:text-[#151515] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               ) : (
-                <kbd className="hidden sm:inline-block rounded bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-[10px] font-mono text-slate-400">
+                <kbd className="hidden sm:inline-block rounded-[3px] bg-[#f1efeb] border border-[#e4e2dc] px-1.5 py-0.5 text-[10px] font-mono text-[#5b5651]">
                   ESC
                 </kbd>
               )}
             </div>
 
             {/* Results List */}
-            <div className="overflow-y-auto p-2 divide-y divide-white/5 space-y-1">
+            <div className="overflow-y-auto p-2 divide-y divide-[#e4e2dc]/60">
               {items.length > 0 ? (
                 items.map((item, idx) => {
                   const isSelected = idx === selectedIndex;
@@ -250,28 +240,28 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                       type="button"
                       onClick={item.action}
                       onMouseEnter={() => setSelectedIndex(idx)}
-                      className={`w-full text-left flex items-center justify-between p-3 rounded-xl transition-all ${
+                      className={`w-full text-left flex items-center justify-between p-3 rounded-[4px] transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-emerald-500/15 border border-emerald-500/30 text-white"
-                          : "text-slate-300 hover:bg-slate-800/40 border border-transparent"
+                          ? "bg-[#f5f3ef] text-[#151515]"
+                          : "text-[#2b2724] hover:bg-[#fbfaf7]"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 border ${
+                          className={`h-8 w-8 rounded-[4px] flex items-center justify-center shrink-0 border ${
                             isSelected
-                              ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
-                              : "bg-slate-900 border-slate-800 text-slate-400"
+                              ? "bg-[#151515] border-[#151515] text-white"
+                              : "bg-[#fbfaf7] border-[#e4e2dc] text-[#5b5651]"
                           }`}
                         >
                           <Icon className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-semibold truncate text-white">
+                          <p className="text-xs sm:text-sm font-semibold truncate text-[#151515]">
                             {item.title}
                           </p>
                           {item.subtitle && (
-                            <p className="text-[11px] text-slate-400 truncate">
+                            <p className="text-[12px] text-[#5b5651] truncate">
                               {item.subtitle}
                             </p>
                           )}
@@ -279,37 +269,37 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                       </div>
 
                       <div className="flex items-center gap-2 pl-2 shrink-0">
-                        <span className="text-[10px] uppercase font-mono tracking-wider text-slate-500 hidden sm:inline">
+                        <span className="text-[10px] uppercase font-mono tracking-[0.11em] text-[#767169] hidden sm:inline">
                           {item.category}
                         </span>
                         {isSelected && (
-                          <CornerDownLeft className="h-3.5 w-3.5 text-emerald-400" />
+                          <CornerDownLeft className="h-3.5 w-3.5 text-[#b72c07]" />
                         )}
                       </div>
                     </button>
                   );
                 })
               ) : (
-                <div className="py-10 text-center text-xs text-slate-500">
-                  Inga resultat matchade &quot;{query}&quot;. Testa att söka på en teknik som &quot;rust&quot;, &quot;next.js&quot; eller &quot;astrid&quot;.
+                <div className="py-10 text-center text-xs text-[#5b5651]">
+                  Inga resultat matchade &quot;{query}&quot;. Testa att söka på &quot;rust&quot;, &quot;next.js&quot; eller &quot;astrid&quot;.
                 </div>
               )}
             </div>
 
-            {/* Footer Navigation Hints */}
-            <div className="px-4 py-2 border-t border-white/5 bg-[#05080e] flex items-center justify-between text-[11px] text-slate-500 font-mono">
+            {/* Footer Hints */}
+            <div className="px-4 py-2.5 border-t border-[#e4e2dc] bg-[#fbfaf7] flex items-center justify-between text-[11px] text-[#767169] font-mono">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
-                  <kbd className="rounded bg-slate-800 px-1 py-0.5 text-[9px] border border-slate-700">↑</kbd>
-                  <kbd className="rounded bg-slate-800 px-1 py-0.5 text-[9px] border border-slate-700">↓</kbd>
+                  <kbd className="rounded bg-white px-1 py-0.5 text-[9px] border border-[#e4e2dc]">↑</kbd>
+                  <kbd className="rounded bg-white px-1 py-0.5 text-[9px] border border-[#e4e2dc]">↓</kbd>
                   <span>Navigera</span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="rounded bg-slate-800 px-1 py-0.5 text-[9px] border border-slate-700">↵</kbd>
+                  <kbd className="rounded bg-white px-1 py-0.5 text-[9px] border border-[#e4e2dc]">↵</kbd>
                   <span>Välj</span>
                 </span>
               </div>
-              <span>The Shipyard Command Palette</span>
+              <span>the shipyard • kommandopanel</span>
             </div>
           </motion.div>
         </div>

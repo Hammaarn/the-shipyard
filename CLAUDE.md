@@ -4,9 +4,9 @@ Community matchmaking, builder harbor, and 3D WebGPU showcase for **OpenSverige*
 
 ---
 
-## 1. Typography & Visual Direction
-- **Fonts:** Editorial serif `Newsreader` (`.font-display`) for monumental display headings, `Plus Jakarta Sans` (`--font-heading` & `--font-body`) for clean scannable headings and body text, and `JetBrains Mono` (`--font-mono`) for telemetry, coordinates, and model tags.
-- **Palette (`site/src/styles/tokens.css`):** Tinted midnight void (`#050912` / `#0a1120`), brass gold (`#d49b35`), fjord emerald (`#10b981`), and ocean cyan (`#0ea5e9`).
+## 1. Typography & Visual Direction (OpenSverige Editorial × Maritime)
+- **Fonts:** `Familjen Grotesk` (`--font-sans` & `--font-heading`) for crisp display titles and UI copy, `Instrument Serif` (`--font-display`) for editorial italics and serif marks, and `JetBrains Mono` (`--font-mono`) for coordinates, tags, and telemetry.
+- **Palette (`site/src/styles/tokens.css`):** OpenSverige warm paper canvas (`#fbfaf7`), crisp card surfaces (`#ffffff`), structural hairlines (`#e4e2dc`), near-black ink (`#151515`), vermilion focal accent (`#b72c07`), verified green (`#2a7743`), and Discord blue (`#5865F2`), contrasted with `#151515` deep-sea WebGPU horizons and Sonoma dark windows.
 
 ## 2. Architecture Overview
 - **3D WebGPU / WebGL Ocean (`site/src/components/ocean/`):**

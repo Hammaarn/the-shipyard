@@ -7,9 +7,9 @@ export default function CommunityLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#050912] text-slate-100 selection:bg-emerald-500/25 selection:text-emerald-200">
+    <div className="flex min-h-screen flex-col bg-[#fbfaf7] text-[#151515] selection:bg-[#b72c07] selection:text-white">
       <TopNav />
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 os-shell w-full">{children}</div>
       <Footer />
     </div>
   );

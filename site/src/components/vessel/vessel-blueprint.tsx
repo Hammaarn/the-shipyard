@@ -62,22 +62,22 @@ export function VesselBlueprint({
   return (
     <div
       className={cn(
-        "relative rounded-2xl border border-cyan-500/30 overflow-hidden blueprint-canvas text-cyan-100 shadow-2xl",
+        "relative rounded-[7px] border border-[#262422] overflow-hidden blueprint-canvas text-[#f2f0ec] shadow-[0_18px_40px_-18px_rgba(20,8,4,0.3)]",
         className
       )}
     >
       {/* Drafting Header Bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-cyan-500/20 bg-[#06111e]/90 px-4 py-3 backdrop-blur-md">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#262422] bg-[#151515] px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-950/60 text-cyan-300">
+          <div className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#3d3935] bg-[#111010] text-[#b72c07]">
             <Compass className="h-4 w-4 animate-spin-slow" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-cyan-400/80">
-                VARVSRITNING • KONTRAKT {vessel.hullDesignation || "OS-2026"}
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#a09a92]">
+                VARVSRITNING · KONTRAKT {vessel.hullDesignation || "OS-2026"}
               </span>
-              <span className="rounded bg-cyan-950 px-1.5 py-0.2 font-mono text-[9px] text-cyan-300 border border-cyan-800">
+              <span className="rounded-[2px] bg-[#262422] px-1.5 py-0.2 font-mono text-[9px] text-[#f2f0ec]">
                 REV. B
               </span>
             </div>
@@ -91,54 +91,57 @@ export function VesselBlueprint({
         <div className="flex items-center gap-2">
           <div
             className={cn(
-              "flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider border",
+              "flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider border",
               isShipped
-                ? "bg-emerald-950/80 border-emerald-500/50 text-emerald-300"
-                : "bg-amber-950/80 border-amber-500/50 text-amber-300"
+                ? "bg-[#2a7743]/20 border-[#2a7743]/40 text-[#7ae09b]"
+                : "bg-[#b72c07]/20 border-[#b72c07]/40 text-[#ff9f86]"
             )}
           >
             <span
               className={cn(
                 "h-1.5 w-1.5 rounded-full",
-                isShipped ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
+                isShipped ? "bg-[#2a7743]" : "bg-[#b72c07]"
               )}
             />
             <span>
-              {isShipped ? "Sjöduglig • Satt segel" : "I Torrdocka • Bygge pågår"}
+              {isShipped ? "Sjöduglig · Satt segel" : "I Torrdocka · Bygge pågår"}
             </span>
           </div>
 
           {/* View Mode Tabs */}
-          <div className="hidden sm:flex rounded-lg border border-cyan-500/30 bg-[#040b14] p-0.5 text-xs">
+          <div className="hidden sm:flex rounded-full border border-[#262422] bg-[#111010] p-0.5 text-xs">
             <button
+              type="button"
               onClick={() => setActiveTab("profile")}
               className={cn(
-                "rounded px-2 py-0.5 font-mono transition-colors",
+                "rounded-full px-2.5 py-0.5 font-mono transition-colors cursor-pointer",
                 activeTab === "profile"
-                  ? "bg-cyan-500/20 text-cyan-200 font-bold"
-                  : "text-slate-400 hover:text-cyan-300"
+                  ? "bg-[#ffffff] text-[#151515] font-medium"
+                  : "text-[#8b857e] hover:text-white"
               )}
             >
               Ritning
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab("cargo")}
               className={cn(
-                "rounded px-2 py-0.5 font-mono transition-colors",
+                "rounded-full px-2.5 py-0.5 font-mono transition-colors cursor-pointer",
                 activeTab === "cargo"
-                  ? "bg-cyan-500/20 text-cyan-200 font-bold"
-                  : "text-slate-400 hover:text-cyan-300"
+                  ? "bg-[#ffffff] text-[#151515] font-medium"
+                  : "text-[#8b857e] hover:text-white"
               )}
             >
               Last ({vessel.cargo?.length || 0})
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab("crew")}
               className={cn(
-                "rounded px-2 py-0.5 font-mono transition-colors",
+                "rounded-full px-2.5 py-0.5 font-mono transition-colors cursor-pointer",
                 activeTab === "crew"
-                  ? "bg-cyan-500/20 text-cyan-200 font-bold"
-                  : "text-slate-400 hover:text-cyan-300"
+                  ? "bg-[#ffffff] text-[#151515] font-medium"
+                  : "text-[#8b857e] hover:text-white"
               )}
             >
               Besättning ({vessel.crewRolesNeeded?.length || 0})

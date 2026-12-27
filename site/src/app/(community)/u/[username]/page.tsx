@@ -4,12 +4,9 @@ import { use, useMemo } from "react";
 import Link from "next/link";
 import {
   IconAnchor,
-  IconCompass,
   IconShip,
   IconSparkles,
-  IconExternalLink,
   IconWorld,
-  IconCircleCheck,
   IconBrandDiscord,
   IconBrandGithub,
   IconShieldCheck,
@@ -44,15 +41,15 @@ export default function MemberProfilePage({
 
   if (!member || member.visibility === "hidden") {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
-        <IconAnchor size={48} className="text-slate-600 mb-4 animate-bounce" />
-        <h1 className="text-2xl font-bold text-white">Skeppet hittades inte</h1>
-        <p className="mt-2 text-slate-400 max-w-sm text-sm">
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4 text-[#151515]">
+        <IconAnchor size={44} className="text-[#767169] mb-4" />
+        <h1 className="text-2xl font-bold text-[#151515]">Skeppet hittades inte</h1>
+        <p className="mt-2 text-[#5b5651] max-w-sm text-sm">
           Det finns ingen aktiv medlemsprofil med användarnamnet &quot;{username}&quot;, eller så har profilen dolts av medlemmen.
         </p>
         <Link
           href="/medlemmar"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] px-4 py-2 text-xs font-semibold text-white transition-colors border border-white/10"
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#151515] hover:bg-[#b72c07] px-5 py-2.5 text-xs font-bold text-white transition-colors"
         >
           <IconArrowLeft size={16} />
           <span>Tillbaka till Varvskatalogen</span>
@@ -64,25 +61,24 @@ export default function MemberProfilePage({
   const isOwnProfile = currentMember?.id === member.id;
 
   return (
-    <div className="relative min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-      {/* Back Button */}
+    <div className="py-10 px-[var(--gut,20px)] max-w-5xl mx-auto text-[#151515]">
       <Link
         href="/medlemmar"
-        className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white mb-6 transition-colors font-mono"
+        className="inline-flex items-center gap-1.5 text-xs text-[#5b5651] hover:text-[#b72c07] mb-6 transition-colors font-mono uppercase tracking-[0.08em]"
       >
-        <IconArrowLeft size={15} />
-        <span>Tillbaka till alla medlemmar</span>
+        <IconArrowLeft size={14} />
+        <span>Tillbaka till alla byggare</span>
       </Link>
 
       {/* Main Profile Showcase Card */}
-      <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#070c16] shadow-2xl">
-        {/* Cover Canvas Area */}
-        <div className="relative h-40 sm:h-52 w-full bg-gradient-to-r from-emerald-950/40 via-cyan-950/30 to-[#070c16] border-b border-white/[0.06] p-6 flex items-end justify-between">
-          <div className="absolute inset-0 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
+      <div className="overflow-hidden rounded-[7px] border border-[#e4e2dc] bg-[#ffffff] shadow-[0_18px_40px_-18px_rgba(20,8,4,0.16)]">
+        {/* Dark OpenSverige Nautical Header Band */}
+        <div className="relative h-36 sm:h-44 w-full bg-[#151515] border-b border-[#e4e2dc] p-6 flex items-end justify-between text-white">
+          <div className="absolute inset-0 blueprint-canvas opacity-60 pointer-events-none" />
 
           {member.activeVessel && (
-            <div className="relative z-10 hidden sm:flex items-center gap-2 rounded-full bg-[#060a12]/80 backdrop-blur-md border border-cyan-500/30 px-3 py-1 text-xs text-cyan-300 font-mono">
-              <IconShip size={14} className="text-cyan-400" />
+            <div className="relative z-10 hidden sm:flex items-center gap-2 rounded-full bg-[#111010] border border-[#3d3935] px-3 py-1 text-xs text-[#f2f0ec] font-mono">
+              <IconShip size={14} className="text-[#b72c07]" />
               <span>
                 {member.activeVessel.status === "shipped"
                   ? `Satt segel: ${member.activeVessel.name}`
@@ -94,9 +90,9 @@ export default function MemberProfilePage({
           {isOwnProfile && (
             <Link
               href="/profil/installningar"
-              className="relative z-10 inline-flex items-center gap-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors"
+              className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-[#ffffff] text-[#151515] hover:bg-[#b72c07] hover:text-white px-4 py-1.5 text-xs font-bold transition-colors"
             >
-              <IconSparkles size={14} className="text-emerald-400" />
+              <IconSparkles size={14} />
               <span>Redigera min profil</span>
             </Link>
           )}
@@ -104,56 +100,37 @@ export default function MemberProfilePage({
 
         {/* Profile Content Body */}
         <div className="relative px-6 pb-8 pt-0 sm:px-10">
-          {/* Avatar and Quick Identity Header */}
-          <div className="relative -mt-16 sm:-mt-20 flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div className="relative -mt-14 sm:-mt-16 flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div className="flex items-end gap-4">
               <div className="relative">
                 <img
                   src={member.discordAvatar}
                   alt={member.displayName}
-                  className="h-28 w-28 sm:h-32 sm:32 rounded-3xl object-cover ring-4 ring-[#070c16] shadow-2xl border border-white/10"
+                  className="h-24 w-24 sm:h-28 sm:w-28 rounded-[7px] object-cover ring-4 ring-[#ffffff] shadow-lg border border-[#e4e2dc] bg-[#151515]"
                 />
                 {member.isOpenForCollaboration && (
                   <span
-                    className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-emerald-400 ring-4 ring-[#070c16]"
+                    className="absolute -bottom-1 -right-1 h-4.5 w-4.5 rounded-full bg-[#2a7743] ring-4 ring-[#ffffff]"
                     title="Öppen för samarbete"
                   />
                 )}
               </div>
 
-              <div className="mb-2">
+              <div className="mb-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  <h1 className="text-2xl sm:text-3xl font-bold text-[#151515] tracking-[-0.03em]">
                     {member.displayName}
                   </h1>
                   {member.isAssociationMember && (
-                    <span className="rounded-md bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[11px] font-mono font-semibold text-amber-300">
+                    <span className="rounded-[2px] bg-[#f6e3dc] px-2 py-0.5 text-[10.5px] font-mono font-medium uppercase tracking-[0.08em] text-[#b72c07]">
                       Föreningsmedlem
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-slate-400 font-mono mt-0.5">
-                  @{member.discordUsername} • <span className="text-slate-300">{member.location}</span>
+                <p className="text-sm text-[#5b5651] font-mono mt-0.5">
+                  @{member.discordUsername} · <span className="text-[#151515]">{member.location}</span>
                 </p>
               </div>
-
-              {/* Exchange Topics Card */}
-              {member.exchangeTopics && member.exchangeTopics.length > 0 && (
-                <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4 space-y-2">
-                  <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                    <IconArrowsExchange size={15} />
-                    <span>Kunskapsutbyte &amp; Sparring</span>
-                  </h3>
-                  <ul className="space-y-1 text-xs sm:text-sm text-slate-200">
-                    {member.exchangeTopics.map((topic) => (
-                      <li key={topic} className="flex items-center gap-2">
-                        <span className="text-amber-400">•</span>
-                        <span>{topic}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
 
             {/* Direct Connect CTA */}
@@ -165,7 +142,7 @@ export default function MemberProfilePage({
                   navigator.clipboard.writeText(shareUrl);
                   toast.success("Profillänk kopierad", { description: shareUrl });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e2dc] bg-[#fbfaf7] hover:border-[#151515] px-4 py-2.5 text-xs font-bold text-[#151515] transition-colors cursor-pointer"
               >
                 <IconShare size={15} />
                 <span>Dela profil</span>
@@ -174,40 +151,40 @@ export default function MemberProfilePage({
                 href={`https://discord.com/users/${member.discordUserId}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all cursor-pointer active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#5865F2] hover:bg-[#4752c4] px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer btn-tactile"
               >
                 <IconBrandDiscord size={18} />
-                <span>Mönstra på (Kontakta i Discord)</span>
+                <span>Mönstra på (Discord)</span>
               </a>
             </div>
           </div>
 
           {/* Status Bar */}
-          <div className="flex flex-wrap items-center gap-3 py-3 border-y border-white/[0.06] text-xs text-slate-400 mb-6">
+          <div className="flex flex-wrap items-center gap-3 py-3 border-y border-[#e4e2dc] text-xs text-[#5b5651] mb-6">
             <span className="flex items-center gap-1.5">
               <span
                 className={cn(
-                  "h-2.5 w-2.5 rounded-full",
-                  member.isOpenForCollaboration ? "bg-emerald-400 animate-pulse" : "bg-slate-500"
+                  "h-2 w-2 rounded-full",
+                  member.isOpenForCollaboration ? "bg-[#2a7743]" : "bg-[#767169]"
                 )}
               />
-              <span className="font-semibold text-white">
+              <span className="font-semibold text-[#151515]">
                 {member.isOpenForCollaboration ? "Öppen för samarbete" : "Ej tillgänglig just nu"}
               </span>
             </span>
 
-            <span className="text-slate-700">•</span>
+            <span className="text-[#e4e2dc]">·</span>
 
             <span className="flex items-center gap-1">
-              <IconMapPin size={14} className="text-slate-400" />
+              <IconMapPin size={14} className="text-[#767169]" />
               <span>{member.location}</span>
             </span>
 
             {member.commitment && (
               <>
-                <span className="text-slate-700">•</span>
-                <span className="flex items-center gap-1 font-mono text-cyan-300">
-                  <IconClock size={14} />
+                <span className="text-[#e4e2dc]">·</span>
+                <span className="flex items-center gap-1 font-mono text-[#151515]">
+                  <IconClock size={14} className="text-[#b72c07]" />
                   <span>{member.commitment}</span>
                 </span>
               </>
@@ -215,12 +192,12 @@ export default function MemberProfilePage({
 
             {member.websiteUrl && (
               <>
-                <span className="text-slate-700">•</span>
+                <span className="text-[#e4e2dc]">·</span>
                 <a
                   href={member.websiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-slate-300 hover:text-emerald-400 transition-colors font-mono"
+                  className="flex items-center gap-1 text-[#151515] hover:text-[#b72c07] transition-colors font-mono"
                 >
                   <IconWorld size={14} />
                   <span>{new URL(member.websiteUrl).hostname}</span>
@@ -237,12 +214,12 @@ export default function MemberProfilePage({
 
             {member.githubUsername && (
               <>
-                <span className="text-slate-700">•</span>
+                <span className="text-[#e4e2dc]">·</span>
                 <a
                   href={`https://github.com/${member.githubUsername}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-slate-300 hover:text-white transition-colors font-mono"
+                  className="flex items-center gap-1 text-[#151515] hover:text-[#b72c07] transition-colors font-mono"
                 >
                   <IconBrandGithub size={14} />
                   <span>github/{member.githubUsername}</span>
@@ -253,29 +230,27 @@ export default function MemberProfilePage({
 
           {/* Grid: Bio, Skills & Vessel */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Left 2 Cols: Bio & Active Vessel */}
+            {/* Left 2 Cols */}
             <div className="lg:col-span-2 space-y-6">
-              {/* Bio */}
               <div>
-                <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                <h2 className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-[#767169] mb-2">
                   Om byggaren
                 </h2>
-                <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-sans whitespace-pre-line">
+                <p className="text-sm sm:text-base text-[#2b2724] leading-relaxed whitespace-pre-line">
                   {member.bio}
                 </p>
               </div>
 
-              {/* Exchange Topics Card */}
               {member.exchangeTopics && member.exchangeTopics.length > 0 && (
-                <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4 space-y-2">
-                  <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                <div className="rounded-[4px] border border-[#e4e2dc] border-l-2 border-l-[#b72c07] bg-[#fbfaf7] p-4 space-y-2">
+                  <h3 className="text-[11px] font-mono font-medium uppercase tracking-[0.13em] text-[#b72c07] flex items-center gap-1.5">
                     <IconArrowsExchange size={15} />
                     <span>Kunskapsutbyte &amp; Sparring</span>
                   </h3>
-                  <ul className="space-y-1 text-xs sm:text-sm text-slate-200">
+                  <ul className="space-y-1 text-xs sm:text-sm text-[#151515] font-medium">
                     {member.exchangeTopics.map((topic) => (
                       <li key={topic} className="flex items-center gap-2">
-                        <span className="text-amber-400">•</span>
+                        <span className="text-[#b72c07]">•</span>
                         <span>{topic}</span>
                       </li>
                     ))}
@@ -283,14 +258,13 @@ export default function MemberProfilePage({
                 </div>
               )}
 
-              {/* Active Vessel Technical Blueprint */}
               {member.activeVessel && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
+                    <h2 className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-[#767169]">
                       Skepp i Torrdocka / Till Sjöss
                     </h2>
-                    <span className="font-mono text-xs text-cyan-400">
+                    <span className="font-mono text-xs text-[#b72c07]">
                       {member.activeVessel.hullDesignation || "VARV-01"}
                     </span>
                   </div>
@@ -303,10 +277,9 @@ export default function MemberProfilePage({
                 </div>
               )}
 
-              {/* What I am Seeking & Offering */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-white/[0.06] bg-[#05080f] p-4">
-                  <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-400 mb-2">
+                <div className="rounded-[4px] border border-[#e4e2dc] bg-[#fbfaf7] p-4">
+                  <h3 className="text-[11px] font-mono font-medium uppercase tracking-[0.13em] text-[#2a7743] mb-2">
                     Vad jag söker
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
@@ -321,7 +294,7 @@ export default function MemberProfilePage({
                       return (
                         <span
                           key={intent}
-                          className="rounded-lg bg-emerald-950/40 border border-emerald-500/30 px-2.5 py-1 text-xs text-emerald-300"
+                          className="rounded-[2px] bg-[#dcefe2] px-2.5 py-1 text-xs font-medium text-[#2a7743]"
                         >
                           {labels[intent] || intent}
                         </span>
@@ -330,40 +303,39 @@ export default function MemberProfilePage({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.06] bg-[#05080f] p-4">
-                  <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                <div className="rounded-[4px] border border-[#e4e2dc] bg-[#fbfaf7] p-4">
+                  <h3 className="text-[11px] font-mono font-medium uppercase tracking-[0.13em] text-[#151515] mb-2">
                     Vad jag kan erbjuda
                   </h3>
-                  <ul className="space-y-1.5 text-xs text-slate-300">
+                  <ul className="space-y-1.5 text-xs text-[#5b5651]">
                     {member.offering.length > 0 ? (
                       member.offering.map((off, idx) => (
                         <li key={idx} className="flex items-center gap-2">
-                          <span className="text-emerald-400">•</span>
+                          <span className="text-[#b72c07]">•</span>
                           <span>{off}</span>
                         </li>
                       ))
                     ) : (
-                      <li className="text-slate-500">Inga specifika erbjudanden angivna</li>
+                      <li className="text-[#767169]">Inga specifika erbjudanden angivna</li>
                     )}
                   </ul>
                 </div>
               </div>
             </div>
 
-            {/* Right Col: Skills & Verification Metadata */}
+            {/* Right Col */}
             <div className="space-y-6">
-              {/* LLM Models Card */}
               {member.llms && member.llms.length > 0 && (
-                <div className="rounded-2xl border border-white/[0.06] bg-[#05080f] p-5">
-                  <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-400 mb-3 flex items-center gap-1.5">
-                    <IconCpu size={16} />
-                    <span>LLM- & AI-modeller</span>
+                <div className="rounded-[5px] border border-[#e4e2dc] bg-[#fbfaf7] p-5">
+                  <h3 className="text-[11px] font-mono font-medium uppercase tracking-[0.13em] text-[#b72c07] mb-3 flex items-center gap-1.5">
+                    <IconCpu size={15} />
+                    <span>LLM- &amp; AI-modeller</span>
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
                     {member.llms.map((llm) => (
                       <span
                         key={llm}
-                        className="rounded-lg bg-indigo-500/15 border border-indigo-500/30 px-3 py-1 text-xs font-medium text-indigo-200 font-mono"
+                        className="rounded-[2px] bg-[#151515] px-3 py-1 text-xs font-medium text-white font-mono"
                       >
                         {llm}
                       </span>
@@ -372,18 +344,17 @@ export default function MemberProfilePage({
                 </div>
               )}
 
-              {/* Skills Palette */}
-              <div className="rounded-2xl border border-white/[0.06] bg-[#05080f] p-5 space-y-4">
+              <div className="rounded-[5px] border border-[#e4e2dc] bg-[#fbfaf7] p-5 space-y-4">
                 <div>
-                  <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-                    <IconStack2 size={16} className="text-emerald-400" />
+                  <h3 className="text-[11px] font-mono font-medium uppercase tracking-[0.13em] text-[#767169] mb-3 flex items-center gap-1.5">
+                    <IconStack2 size={15} className="text-[#151515]" />
                     <span>Kompetenser &amp; Tekniker</span>
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
                     {member.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="rounded-lg bg-white/[0.04] border border-white/[0.06] px-3 py-1 text-xs font-medium text-slate-200 font-mono"
+                        className="rounded-[2px] bg-[#ffffff] border border-[#e4e2dc] px-3 py-1 text-xs font-medium text-[#151515] font-mono"
                       >
                         {skill}
                       </span>
@@ -392,15 +363,15 @@ export default function MemberProfilePage({
                 </div>
 
                 {member.knowledgeWanted && member.knowledgeWanted.length > 0 && (
-                  <div className="pt-3 border-t border-white/[0.06]">
-                    <h4 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-amber-300 mb-2">
+                  <div className="pt-3 border-t border-[#e4e2dc]">
+                    <h4 className="text-[11px] font-mono font-medium uppercase tracking-[0.13em] text-[#b72c07] mb-2">
                       Söker partner inom
                     </h4>
                     <div className="flex flex-wrap gap-1.5">
                       {member.knowledgeWanted.map((wanted) => (
                         <span
                           key={wanted}
-                          className="rounded-lg bg-amber-500/10 border border-amber-500/25 px-2.5 py-1 text-xs font-medium text-amber-200 font-mono"
+                          className="rounded-[2px] bg-[#f6e3dc] px-2.5 py-1 text-xs font-medium text-[#b72c07] font-mono"
                         >
                           + {wanted}
                         </span>
@@ -410,48 +381,28 @@ export default function MemberProfilePage({
                 )}
               </div>
 
-              {/* Verified Backlink Badge Card */}
               {member.hasVerifiedBacklink && (
-                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-5 text-xs text-slate-300">
-                  <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-1">
+                <div className="rounded-[5px] border border-[#2a7743]/30 bg-[#dcefe2]/40 p-5 text-xs text-[#2b2724]">
+                  <div className="flex items-center gap-2 text-[#2a7743] font-bold text-sm mb-1">
                     <IconAnchor size={16} />
-                    <span>Sjöduglig • Verifierad Hamn</span>
+                    <span>Sjöduglig · Verifierad Hamn</span>
                   </div>
-                  <p className="text-slate-400 leading-relaxed mt-1">
-                    Denna medlems egen portfolio länkar tillbaka till OpenSverige. 
-                    Tillsammans bygger vi ett starkare svenskt utvecklarnätverk.
+                  <p className="text-[#5b5651] leading-relaxed mt-1">
+                    Denna medlems egen portfolio länkar tillbaka till OpenSverige.
+                    Tillsammans stärker vi det svenska öppna utvecklarnätverket.
                   </p>
                 </div>
               )}
 
-              {/* Data Transparency Box */}
-              <div className="rounded-2xl border border-white/[0.06] bg-[#04070e] p-4 text-[11px] text-slate-500 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-slate-400 font-semibold font-mono">
-                  <IconShieldCheck size={15} className="text-emerald-400" />
-                  <span>Opt-in & Dataskydd</span>
+              <div className="rounded-[5px] border border-[#e4e2dc] bg-[#f5f3ef] p-4 text-[11px] text-[#5b5651] space-y-1.5">
+                <div className="flex items-center gap-1.5 text-[#151515] font-semibold font-mono">
+                  <IconShieldCheck size={15} className="text-[#2a7743]" />
+                  <span>Opt-in &amp; Dataskydd</span>
                 </div>
                 <p className="leading-relaxed">
                   Denna profil publiceras med uttryckligt samtycke (GDPR Art. 6.1(a)). Medlemmen kan när som helst ändra synlighet eller radera sina uppgifter med ett klick.
                 </p>
               </div>
-
-              {/* Exchange Topics Card */}
-              {member.exchangeTopics && member.exchangeTopics.length > 0 && (
-                <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4 space-y-2">
-                  <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                    <IconArrowsExchange size={15} />
-                    <span>Kunskapsutbyte &amp; Sparring</span>
-                  </h3>
-                  <ul className="space-y-1 text-xs sm:text-sm text-slate-200">
-                    {member.exchangeTopics.map((topic) => (
-                      <li key={topic} className="flex items-center gap-2">
-                        <span className="text-amber-400">•</span>
-                        <span>{topic}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
           </div>
         </div>
