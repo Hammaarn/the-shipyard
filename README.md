@@ -87,3 +87,9 @@ npx next start -p 3000
 
 ### Showcase mode
 `SHOWCASE_MODE` in `site/src/lib/showcase.ts` turns off shared storage, Discord login and the Discord slash commands. `POST /api/community` has no login or ownership check, so leave the switch on until it does. Opening the shared community also needs a Redis store (`KV_REST_API_URL`, `KV_REST_API_TOKEN`), `SESSION_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` and `DISCORD_PUBLIC_KEY`.
+
+---
+
+## 5. Contributing
+
+Pull requests are welcome. Anything that changes the look, motion or wording must fit the theme: a shipyard in the Swedish archipelago, as a metaphor for shipping real projects. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.

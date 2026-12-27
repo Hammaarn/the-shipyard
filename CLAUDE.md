@@ -4,9 +4,10 @@ Community matchmaking, builder harbor, and 3D WebGPU showcase (`site/` Next.js 1
 
 ---
 
-## 1. Typography & Visual Direction (OpenSverige Editorial × Maritime)
+## 1. Typography & Visual Direction (Svensk skärgård × Shipyard)
+- **Theme rule:** every change to look, motion or wording must fit the metaphor: a shipyard in the Swedish archipelago, where building and launching ships stands for shipping real projects. See `CONTRIBUTING.md`.
 - **Fonts:** `Familjen Grotesk` (`--font-sans` & `--font-heading`) for crisp display titles and UI copy, `Instrument Serif` (`--font-display`) for editorial italics and serif marks, and `JetBrains Mono` (`--font-mono`) for coordinates, tags, and telemetry.
-- **Palette (`site/src/styles/tokens.css`):** OpenSverige warm paper canvas (`#fbfaf7`), crisp card surfaces (`#ffffff`), structural hairlines (`#e4e2dc`), near-black ink (`#151515`), vermilion focal accent (`#b72c07`), verified green (`#2a7743`), and Discord blue (`#5865F2`), contrasted with `#151515` deep-sea WebGPU horizons and Sonoma dark windows.
+- **Palette (`site/src/styles/tokens.css`):** sea-chart linen canvas (`#f6f4ed`), white cards (`#ffffff`), hairlines (`#d7d5ca`), Baltic navy ink (`#0f2331`), Falu-red accent (`#b3381c`) and coastal spruce green (`#1f6b53`).
 
 ## 2. Architecture Overview
 - **3D WebGPU / WebGL Ocean (`site/src/components/ocean/`):**
