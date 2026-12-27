@@ -117,7 +117,7 @@ export function VesselBlueprint({
                 "rounded-full px-2.5 py-0.5 font-mono transition-colors cursor-pointer",
                 activeTab === "profile"
                   ? "bg-[#f6f4ed] text-[#0f2331] font-medium"
-                  : "text-[#8fa3b0] hover:text-white"
+                  : "text-[#c5d4dd] hover:text-white hover:bg-[#163042]"
               )}
             >
               Ritning
@@ -129,7 +129,7 @@ export function VesselBlueprint({
                 "rounded-full px-2.5 py-0.5 font-mono transition-colors cursor-pointer",
                 activeTab === "cargo"
                   ? "bg-[#f6f4ed] text-[#0f2331] font-medium"
-                  : "text-[#8fa3b0] hover:text-white"
+                  : "text-[#c5d4dd] hover:text-white hover:bg-[#163042]"
               )}
             >
               Last ({vessel.cargo?.length || 0})
@@ -141,7 +141,7 @@ export function VesselBlueprint({
                 "rounded-full px-2.5 py-0.5 font-mono transition-colors cursor-pointer",
                 activeTab === "crew"
                   ? "bg-[#f6f4ed] text-[#0f2331] font-medium"
-                  : "text-[#8fa3b0] hover:text-white"
+                  : "text-[#c5d4dd] hover:text-white hover:bg-[#163042]"
               )}
             >
               Besättning ({vessel.crewRolesNeeded?.length || 0})
@@ -165,20 +165,20 @@ export function VesselBlueprint({
                 <line
                   x1="10"
                   y1="110"
-                  x2="410"
+                  x2="404"
                   y2="110"
                   stroke="#b3381c"
                   strokeDasharray="4 3"
                   strokeWidth="1.2"
                 />
                 <text
-                  x="15"
-                  y="105"
+                  x="410"
+                  y="113"
                   fill="#e07257"
                   fontFamily="monospace"
                   fontSize="8"
                 >
-                  VATTENLINJE (DWL)
+                  DWL
                 </text>
 
                 {/* Plimsoll Seaworthiness Mark on hull */}
@@ -186,12 +186,13 @@ export function VesselBlueprint({
                   <circle r="7" stroke="#d4a259" strokeWidth="1.2" />
                   <line x1="-12" y1="0" x2="12" y2="0" stroke="#d4a259" strokeWidth="1.2" />
                   <text
-                    x="-19"
-                    y="3"
+                    x="0"
+                    y="19"
                     fill="#d4a259"
                     fontFamily="monospace"
                     fontSize="7"
                     fontWeight="bold"
+                    textAnchor="middle"
                   >
                     SV
                   </text>
@@ -294,7 +295,9 @@ export function VesselBlueprint({
             <div className="w-full md:w-64 space-y-3 font-mono text-xs border-t md:border-t-0 md:border-l border-[#203a4c] pt-4 md:pt-0 md:pl-5">
               <div className="flex justify-between border-b border-[#203a4c] pb-1">
                 <span className="text-[#8fa3b0]">TYP / KLASS:</span>
-                <span className="font-bold text-white uppercase">{vessel.type}</span>
+                <span className="font-bold text-white uppercase">
+                  {vessel.type === "sloop" ? "Slup" : vessel.type === "schooner" ? "Skonare" : "Galeon"}
+                </span>
               </div>
               <div className="flex justify-between border-b border-[#203a4c] pb-1">
                 <span className="text-[#8fa3b0]">TOTAL LÄNGD:</span>

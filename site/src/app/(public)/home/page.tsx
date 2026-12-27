@@ -10,7 +10,6 @@ import {
   IconArrowUpRight,
   IconCompass,
   IconShip,
-  IconSailboat,
   IconClock,
 } from "@tabler/icons-react";
 import { DiscordIcon } from "@/components/ui/icons";
@@ -22,7 +21,6 @@ import {
   INITIAL_SHIPPED_VESSELS,
 } from "@/lib/data/community-data";
 import { buildMatchProfile, computeMissionMatch } from "@/lib/matching";
-import { VesselBlueprint } from "@/components/vessel/vessel-blueprint";
 import { SeaworthySeal } from "@/components/vessel/seaworthy-seal";
 import { HarborTacticalBridge } from "@/components/vessel/harbor-tactical-bridge";
 import { SailingShipsFleet } from "@/components/ocean/sailing-ships-fleet";
@@ -132,7 +130,6 @@ export default function HomePage() {
   const currentMember = hydrated ? storeCurrentMember : INITIAL_MEMBERS[0];
 
   const [heroSearch, setHeroSearch] = useState("");
-  const [blueprintClass, setBlueprintClass] = useState<"sloop" | "schooner" | "galleon">("schooner");
   const [quoteIdx, setQuoteIdx] = useState(0);
 
   useEffect(() => {
@@ -162,45 +159,6 @@ export default function HomePage() {
     } else {
       router.push("/medlemmar");
     }
-  };
-
-  const blueprintPresets = {
-    sloop: {
-      id: "showcase-sloop",
-      type: "sloop" as const,
-      name: "S/Y Snabbbris (Solo AI-Agent)",
-      description: "Lättgående slup för snabb prototyping av lokala LLM-verktyg och skript.",
-      hullDesignation: "SLUP-01",
-      status: "building" as const,
-      cargo: ["FastAPI", "React", "Ollama / Lokalt", "Tailwind CSS"],
-      crewStationLead: "Skeppare (Solo)",
-      crewRolesNeeded: ["Skotgast (Fullstack)"],
-      crewCount: 1,
-    },
-    schooner: {
-      id: "showcase-schooner",
-      type: "schooner" as const,
-      name: "Kustbåten Borealis (Teamprojekt)",
-      description: "Öppen AI-agent för svensk lagtolkning och myndighetsdata. Byggs i gemensamt team.",
-      hullDesignation: "SKONARE-02",
-      status: "building" as const,
-      cargo: ["Next.js 16", "PyTorch", "Tailwind CSS", "FastAPI", "VectorDB"],
-      crewStationLead: "Teamlead (Arkitekt)",
-      crewRolesNeeded: ["Rorsman (Frontend UI)", "Maskinist (LLM Pipeline)"],
-      crewCount: 3,
-    },
-    galleon: {
-      id: "showcase-galleon",
-      type: "galleon" as const,
-      name: "S/Y Kronan (Community Flaggskepp)",
-      description: "Storskalig svensk öppen AI-infrastruktur och distribuerad klusterkoordinering.",
-      hullDesignation: "GALEON-01",
-      status: "shipped" as const,
-      cargo: ["Rust", "Kubernetes", "PyTorch", "Wasm", "gRPC", "Next.js 16"],
-      crewStationLead: "Flaggkapten (Infrastruktur)",
-      crewRolesNeeded: ["Navigatör (Distributed Systems)", "Kvartersman (DevOps)", "Segelmakare (UI/UX)"],
-      crewCount: 6,
-    },
   };
 
   const activeQuote1 = QUOTE_POOL[quoteIdx % QUOTE_POOL.length];
@@ -509,50 +467,11 @@ export default function HomePage() {
           ))}
         </div>
 
-        {/* Vessel Classification & Interactive Blueprint Inspector */}
-        <div className="px-[var(--gut,20px)] py-12 sm:py-14 mt-8 border-t border-[#d7d5ca]">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-            <div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#b3381c]">
-                Skeppsvarvets Båtklasser
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#0f2331] mt-1">
-                Skeppstyper efter farled och skala
-              </h3>
-              <p className="text-sm text-[#4d5c66] mt-1">
-                Varje projekt riggas som Slup, Skonare eller Galeon utifrån besättning och sjögång.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-[#eeebe2] border border-[#d7d5ca] self-start sm:self-auto">
-              {[
-                { id: "sloop" as const, label: "Slup", tag: "Solo", Icon: IconSailboat },
-                { id: "schooner" as const, label: "Skonare", tag: "Team", Icon: IconShip },
-                { id: "galleon" as const, label: "Galeon", tag: "Plattform", Icon: IconAnchor },
-              ].map(({ id, label, tag, Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setBlueprintClass(id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
-                    blueprintClass === id
-                      ? "bg-[#0f2331] text-white"
-                      : "text-[#4d5c66] hover:text-[#0f2331]"
-                  }`}
-                >
-                  <Icon size={14} />
-                  <span>{label}</span>
-                  <span className="font-mono text-[10px] opacity-70">{tag}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <VesselBlueprint vessel={blueprintPresets[blueprintClass]} />
-
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 p-4 rounded-[5px] bg-[#ffffff] border border-[#d7d5ca]">
+        {/* Compact Seaworthiness Backlink Bar */}
+        <div className="px-[var(--gut,20px)] pt-6 pb-12 sm:pb-14">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-[5px] bg-[#ffffff] border border-[#d7d5ca]">
             <div className="flex items-center gap-3">
-              <IconCompass className="text-[#b3381c]" size={20} />
+              <IconCompass className="text-[#b3381c] shrink-0" size={20} />
               <span className="text-[14px] text-[#23333f]">
                 Skärgårdsvarvets <b className="font-semibold text-[#0f2331]">Sjöduglig</b>-märke ges till skepp med verifierad länk hem till varvet:
               </span>
